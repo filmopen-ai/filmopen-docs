@@ -4,12 +4,12 @@
 
 Renders asked for anywhere in the application, run in one queue that needs no film (Software Specification §6.15). Pure Dart: it depends on `filmopen_jobs` and `filmopen_format` and nothing else of FilmOpen, and imports no Flutter and no library the web build lacks, so that a render can run where no film and no screen is — a peer's request through a later sharing service among them. A test holds that boundary (`test/boundary_test.dart`).
 
-**pure Dart.** 12 files, 4,841 lines under `lib/`; 278 tests in 13 files. Barrel: `lib/filmopen_render.dart`.
+**pure Dart.** 15 files, 5,980 lines under `lib/`; 395 tests in 20 files. Barrel: `lib/filmopen_render.dart`.
 
 ## Depends on
 
 - **filmopen_jobs** — uses `JobAction`, `JobPhase`, `JobUnavailable`, `JobView`, `Produced`, `ProducedItem`, `Producer`, `ProducerEvent`, `ProducerFailed`, `ProducerRun`, `ProducerState`
-- **filmopen_format** — uses `Author`, `EffectiveRead`, `Entity`, `EntityType`, `ExactDecimal`, `FileNameParser`, `FilmProject`, `MediaKind`, `MediaStage`, `Money`, `MoneyBasis`, `RenderTreatment`, `UsageBasis`, `VersionStem`, `baseEpoch`, `chargedFailure`, `effectiveEntityOf`, `frozenJson`, `newUsageId`, `overlaid`, `sameJson`
+- **filmopen_format** — uses `Author`, `EffectiveRead`, `Entity`, `EntityType`, `ExactDecimal`, `FileNameParser`, `FilmProject`, `MediaKind`, `MediaStage`, `Money`, `MoneyBasis`, `RenderActionStamp`, `RenderTreatment`, `UsageBasis`, `UsageRecord`, `UsageRecordLine`, `UsageStatus`, `VersionStem`, `baseEpoch`, `canonicalJson`, `chargedFailure`, `effectiveEntityOf`, `frozenJson`, `newUsageId`, `overlaid`, `sameJson`
 
 ## Used by
 
@@ -24,15 +24,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **typedef** `typedef RenderReport` — A diagnostic a manager reports: a code, and the error where one was caught, which the sink logs with its message.
 - **typedef** `typedef RenderEvent` — A step of an operation the manager reports, as an event and its fields.
 - **class `BackendRenderManager`** — The render manager over a backend, queueing each request on its scheduling resource.
-  - `BackendRenderManager({ required this.backend, required this.journal, this.retry = const Duration(seconds: 5), this.kept = 100, this.report, this.ev…` — A manager using [retry] where a pending job gives no hint and keeping [kept] terminal jobs in its journal.
+  - `BackendRenderManager({ required this.backend, required this.journal, this.retry = const Duration(seconds: 5), this.report, this.events, this.holdSe…` — A manager using [retry] where a pending job gives no hint and retaining every terminal outcome.
   - `final RenderBackend backend` — What runs each render.
   - `final RenderJournal journal` — Where the renders are kept between sessions.
   - `final Duration retry` — The wait before a pending job is asked about again, where its plug-in gives none.
-  - `final int kept` — How many completed renders are retained by completion order, independently of public submission order.
   - `final RenderReport? report` — Told of what went wrong in the manager itself, by code.
   - `final RenderEvent? events` — Told of each operation and its steps: a submission, an admission, a send, a collection, an answer settled, a keep, a finish, an acknowledgement, an action, a write, a close, a person's Stop (`render.stop`), a restore…
   - `final ServerHold? Function(RenderDestination destination)? holdServer` — A claim on the lease of the server a render runs on; the application's server sessions' where none is given.
-  - `static const unclaimedFor` — How long a restored queued render waits for its producer before it is given up, never sent.
   - `static const collectionRetries` — An ordinary unanswered poll gets three automatic retries, after one, two and four seconds.
   - `Future<void> get whenRead` — Completes once the journal is read, at once where no restore began.
   - `bool get restoredWhole` — Whether the last session's journal was read: where it was not, what its renders staged is kept.
@@ -40,10 +38,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/lending_route.dart`
 
-- **function** `bool holdsStack(ServerSession session, String? stack)` — Whether [session] may serve a share of [stack] (revision 18): it holds that stack, or names none — a server from before stacks —, or [stack] is null — the editor asking what a server offers before a stack is chosen.
+- **function** `bool holdsStack(ServerSession session, String? stack)` — Whether [session]'s setup holds the way [stack]; a session with no setup holds none.
 - **function** `ServerSession? runningSession(Iterable<ServerSession> sessions, ({String provider, String offer}) server, {String? stack})` — The running session of [server] among [sessions] that holds [stack], or null: a session of that provider started from that offer whose phase is `running` — not `starting`, whose candidate is not ready yet.
-- **function** `Map<String, Object?> lendingMatch(Iterable<ServerSession> sessions, ({String provider, String offer}) server, String? stack)` — Which running server of [server] serves a share of [stack], and why, as the lending log records it (revision 18): the running sessions of that provider and GPU offer with the stacks they hold, the one chosen, and the…
-- **function** `(RenderRoute, RenderDestination?)? lendingRoute(List<RenderCandidate> candidates, String tag, ({String provider, String offer})? server, String? st…` — The route a job of the plug-in [tag] on [server] runs on, with [stack] — the frozen declaration's — set, and its destination: for this computer ([server] null), the plug-in's candidate with no destination (never a ser…
+- **function** `Map<String, Object?> lendingMatch(Iterable<ServerSession> sessions, ({String provider, String offer}) server, String? stack)` — Which running server of [server] serves a share of [stack], and why, as the lending log records it (revision 18): the running sessions of that provider and GPU offer with the ways they hold (`none` for one with no set…
+- **function** `bool holdsLocally(RenderCandidate candidate, String? stack)` — Whether this computer's [candidate] holds the way [stack] by the ways its setup turns on.
+- **function** `(RenderRoute, RenderDestination?)? lendingRoute(List<RenderCandidate> candidates, String tag, ({String provider, String offer})? server, String? st…` — The route and destination a job of the plug-in [tag] on [server] runs on, with the frozen way [stack] set.
 
 ### `lib/src/render_backend.dart`
 
@@ -62,6 +61,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static const throughOff` — The platform plug-in it runs through is turned off.
   - `static const throughNewerApp` — The platform plug-in it runs through needs a newer FilmOpen.
   - `static const throughMissing` — A plug-in it calls to reach its platform is not installed ([RenderCandidate.through] names it by its tag).
+  - `static const programNotInstalled` — The plug-in's own program is not installed on this device: its adapter alone is, as for lending (§6.11).
 - **class `RenderCandidate`** — One way a model can run here, with whether it can now and the resource it would queue on: a route that can run in several places — the person's own ComfyUI, a server a provider started — is one candidate for each.
   - `const RenderCandidate({ required this.route, this.destination, required this.label, required this.bills, this.funding = 'key', required this.ready,…` — A candidate.
   - `final RenderRoute route` — The plug-in and platform, with the key it would be sent on.
@@ -76,6 +76,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? keyOf` — The plug-in whose own key the route sends on, by its name, where [notReady] is that none is saved; null where the key is the application's own.
   - `final RenderResource resource` — The resource it would queue on.
   - `final bool speaksInVoice` — Whether a line spoken on it is spoken in a voice the character keeps on its platform (Project Specification §9.1): its plug-in makes voices, and a request names the voice by the parameter `voice`.
+  - `final List<String>? ways` — The ways its place's setup turns on; null for a plug-in with no `stacks`, whose ways no setup decides (§6.11).
 - **class `RenderIssue`** — Something that stands in a stack's way or would make it better, as the plug-in said it: its code, which the application acts on, and its words for the person.
   - `const RenderIssue(this.code, this.message)` — An issue.
   - `final String code` — The plug-in's own code: `missing_model`, `out_of_memory`.
@@ -111,7 +112,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Map<String, Object?> receipt` — The backend's record of the work, kept as it came: the plug-in's `Job`, and what the backend keeps with it.
   - `final RenderServicePhase? phase` — Where it is at the service, where the plug-in says.
   - `final double? progress` — 0 to 1, only where the service says.
-  - `final Duration? retryAfter` — The plug-in's hint of when to ask again; the manager keeps it between 1 and 60 seconds.
+  - `final Duration? retryAfter` — The plug-in's hint of when to ask again; the manager waits at least a second.
   - `final bool charged` — Whether a paid service took one of the call's requests on a person's key: the render's job keeps it, so that a later call that fails — refused before it sends, or answered with no success — still says it may have cost.
 - **class `RenderFailed`** — It failed, with its code; its cost is retained for durable terminal Usage settlement.
   - `const RenderFailed(this.code, {this.retryable = false, this.stage, this.charged = false, this.confirmed = false, this.message})` — A failure.
@@ -136,6 +137,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Future<void> settle(RenderJob job)` — Applies a saved terminal payload idempotently by job, without collecting or rendering again.
 - **class `RenderFactsBackend`** — A backend that hands the manager the facts of each render it runs, to be kept on the job as [RenderJob.facts].
   - `void attachKeeper(Future<void> Function(String job, Map<String, Object?> facts, {RenderOutput? staged}) keep)` — Gives the backend [keep], which it calls with a job's facts as they become known, and with the output it [staged] where they belong to one.
+- **class `RenderSetupBackend`** — A backend that says which models it left out for a place's setup (§6.11, *Stacks*).
+  - `Future<bool> leftOutForSetup(String model)` — Whether a plug-in would have made a candidate for [model] at some place but for that place's setup.
+- **class `RenderProvidersBackend`** — A backend that names the offers behind a lent route, for a person to choose one (§6.11).
+  - `Future<({List<RenderDestination> offers, RenderDestination? chosen})> providers(String model, RenderDestination lent, {String? chosen})` — Lists usable offers cheapest first, then by lender and website order, with [chosen] only when still usable.
+
+### `lib/src/render_facts.dart`
+
+- **function** `({Map<String, Object?> item, Map<String, Object?> log}) renderFactsOf(RenderJob job)` — Derives numeric cost and observed time, with the values and reasons for the caller's log.
 
 ### `lib/src/render_job.dart`
 
@@ -171,13 +180,15 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final double? progress` — 0 to 1, only where the service says.
   - `final String? code` — For [RenderPhase.failed]: the failure's code, the plug-in's own or the application's.
   - `final bool charged` — Whether a paid service took one of the render's requests, from the call that took it to its last, so that a failure after it may have been charged.
+  - `final int? elapsedMilliseconds` — The app-observed milliseconds from sending to success, absent for work restored in flight.
+  - `final double? hourlyUsd` — The server's quoted hourly USD rate at success, absent where no server price was quoted.
   - `final Map<String, Object?>? receipt` — The backend's record of work a service accepted — the plug-in's `Job` and what the backend keeps with it — kept as it came and handed back to collect and cancel; null until the service answers pending.
   - `final Map<String, Object?>? facts` — The facts a `RenderFactsBackend` handed its keeper for this render, stored as given and interpreted by nothing here.
   - `final Map<String, Object?> settlement` — The backend's prepared terminal effects, saved before they are applied and replayed idempotently.
   - `final bool settlementApplied` — Whether the prepared terminal effects were applied and that fact was kept in the journal.
-  - `bool get needsAttention` — Whether this render needs a person's retry or dismissal while retaining its resource.
+  - `bool get needsAttention` — Whether this render needs a person's retry or dismissal; unconfirmed collections release their resource.
   - `final List<RenderOutput> outputs` — From [RenderPhase.outputReady]: what it made, staged, in the order the plug-in gave them.
-  - `RenderJob next({ RenderPhase? phase, double? progress, bool clearProgress = false, String? code, bool clearCode = false, bool? charged, Map<String,…` — This job moved on: [phase] and whatever else is given, the rest kept.
+  - `RenderJob next({ RenderPhase? phase, double? progress, bool clearProgress = false, String? code, bool clearCode = false, bool? charged, int? elapse…` — This job moved on: [phase] and whatever else is given, the rest kept.
   - `Map<String, Object?> toJson()` — The job as a manager's journal keeps it.
   - `static RenderJob? fromJson(Object? json)` — A job as [toJson] wrote it, or null for one that is not, in whole or in part.
 
@@ -194,7 +205,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/render_kinds.dart`
 
-- **variable** `const renderEntryKinds` — The catalogue kinds whose models make a medium: a picture's `image`, a clip's `video`, a voice sample's `tts`.
+- **variable** `const renderEntryKinds` — The catalogue kinds whose models make a medium: a picture's `image`, a shot's `video`, a voice sample's `tts`.
 - **function** `MediaKind? renderMediaKindOf(String? entryKind)` — The medium a model of the catalogue kind [entryKind] makes into a place, or null where no place takes it.
 - **variable** `const voiceDesignKind` — The catalogue kind of a voice design model (`ttv`, Project Specification §14.6): previews of a voice described, to keep as a voice of the person's account.
 
@@ -275,8 +286,30 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Map<String, Object?> toJson()` — The quote as a request holds it.
   - `static RenderQuote? fromJson(Object? json)` — A quote as [toJson] wrote it, or null for one that is not: a basis that is not its cost's own, a cost where the basis is unknown, or a date that is not one.
 - **variable** `const renderSeedMost` — The largest seed a render takes, as the interface's `render` does.
-- **class `RenderRequest`** — One render, as the person asked for it, frozen when they did: nothing the dialog, a setting or the film says afterwards changes what it is, and it holds no credential and no address.
+- **class `RenderCall`** — A plug-in function and its JSON arguments, frozen for a relayed job.
+  - `RenderCall({required this.function, Object? args})` — A call whose arguments are copied and frozen without interpreting them.
+  - `final String function` — The plug-in's own function name.
+  - `final Object? args` — The arguments exactly as the host hands them to the function.
+  - `Map<String, Object?> toJson()` — The explicit call as the job's journal holds it.
+  - `static RenderCall? fromJson(Object? json)` — A journaled call, or null where its function is not a nonempty string.
+- **enum `RenderPriceBasis`** — How a [RenderAgreement] is priced: free, an amount per render, a rate per hour of a rented server, or unknown.
+  - values: `free`, `amount`, `hourly`, `unknown`
+- **class `RenderAgreement`** — What a person approves for one render: its model, route, destination, funding and price basis (§6.15).
+  - `const RenderAgreement({required this.model, required this.route, this.destination, this.funding, required this.basis, this.price})` — An agreement; [price] is the amount, or the hourly rate, where known.
+  - `static RenderAgreement? of(Map<String, Object?> request, {String? funding, Money? hourly})` — The agreement a frozen item's [request] holds, or null where it names no model or no route.
+  - `final String model` — The catalogue's model id.
+  - `final RenderRoute route` — The plug-in, platform, key and way of running it.
+  - `final RenderDestination? destination` — Where it runs; null where the request names none.
+  - `final String? funding` — The preparation's funding word — `local`, `plan`, `credit`, `key`, `server`, `lent` —, or null where unknown.
+  - `final RenderPriceBasis basis` — How it is priced.
+  - `final Money? price` — The amount, or the rate per hour, where known.
+  - `String? admits(RenderAgreement actual)` — Null where [actual] is what was agreed, else the first of `model`, `route`, `destination`, `funding`, `price`.
+  - `String? admitsApproximately(RenderAgreement actual)` — [admits], the price taken as the approval's approximation (§9.3): a price alone never refuses, save that an agreement approved as free — free funding, or a price of zero — refuses `price` where [actual] is not free to…
+  - `Map<String, Object?> toLog()` — The agreement as the log keeps it.
+- **class `RenderRequest`** — One render or explicit relayed call, frozen when asked and holding no credential or address.
   - `RenderRequest({ required this.model, required this.route, this.destination, required this.prompt, Map<String, Object?> params = const {}, this.seed…` — A request, whose maps and lists are copied and frozen.
+  - `RenderRequest.relayed({required this.model, required this.route, this.destination, required RenderCall this.call, required DateTime askedAt})` — A relayed function, queued and collected as a remote job without interpreting render fields.
+  - `final RenderCall? call` — The explicit relayed function, or null for an ordinary render request.
   - `final String model` — The catalogue entry's id: `t2i-z-image-turbo`.
   - `final RenderRoute route` — The plug-in, platform, key and stack the render runs on, as the person chose them.
   - `final RenderDestination? destination` — Where it runs, where the route has a choice of servers.
@@ -284,6 +317,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Map<String, Object?> params` — The options chosen, by the catalogue's parameter names; a negative prompt is one of them, `negative_prompt`, where the model takes one.
   - `final int? seed` — The seed the person gave, to make a render again; null for a new one each time.
   - `final Map<String, Object?> inputs` — The film's media given to the model, by the catalogue's input names: a reference, or a list of them.
+  - `final Map<String, String> promptTokens` — The exact substituted prompt token for each named picture, frozen for provenance only.
+  - `final Map<String, List<String>> madeFrom` — The film's takes behind each input or parameter name, copied and frozen.
   - `final RenderQuote? quote` — The price the person was shown, which is the price of this route and these options.
   - `final Map<String, Object?> target` — The place the outputs go, as the insertion's `InsertionTarget` writes itself: its `project`, its `stem`, its place and group, captured when the person asked.
   - `final String? source` — The stem of the version the render is of, where it is of one.
@@ -293,11 +328,24 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? purpose` — What the render is for, in the target's word: `reference`, `sheet`, `first_frame`.
   - `final MediaStage stage` — The stage the person asked at (§12.2): `prototype` unless they chose another.
   - `final Map<String, Object?>? from` — The take the render continues, as the record keeps it; null where it continues none.
+  - `final Map<String, Object?>? batch` — The frozen queue record's stem and item number, kept across a job's restart (§6.7).
   - `final RenderOrigin origin` — Who asked.
   - `final DateTime askedAt` — When the person asked, in UTC.
+  - `final RenderActionStamp? action` — The media action that asked for the render, where one did, which its takes' record keeps (§12.2).
   - `bool isAt(Map<String, Object?> place)` — Whether this request's outputs go to [place], an `InsertionTarget` as it writes itself.
   - `Map<String, Object?> toJson()` — The request as a job's payload holds it: JSON, with no credential and no address.
   - `static RenderRequest? fromJson(Object? json)` — A request as [toJson] wrote it, or null for one that is not, in whole or in part: a job restored from its journal reads it here.
+
+### `lib/src/server_levels.dart`
+
+- **class `ServerGpu`** — One GPU of a catalogue: its class, its words and VRAM, and every offer of it — one a priority — in the provider's order.
+  - `const ServerGpu({required this.gpuClass, required this.label, required this.vramGB, required this.offers})` — A GPU of [offers], which share [gpuClass].
+  - `final String gpuClass` — The provider's id of the GPU.
+  - `final String label` — The provider's words for it: `RTX 4090 (24 GB)`.
+  - `final int? vramGB` — Its memory, in GB; null where the provider names none.
+  - `final List<ServerOffer> offers` — Its offers as the provider gave them.
+- **typedef** `typedef ServerLevelGpus` — The GPUs of one level: those listed, one row a GPU in the provider's order, and those left out with why — `below-level`, `no-vram`, or `no-class` for an offer that names no GPU.
+- **function** `ServerLevelGpus serverGpusOfLevel(List<ServerOffer> offers, double level)` — The GPUs of [offers] with at least [level] GB of VRAM, grouped by GPU class in the order the provider first gave each.
 
 ### `lib/src/server_sessions.dart`
 
@@ -310,42 +358,39 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `const ServerUnanswered(this.code)` — A call with no answer, and why.
   - `final String code` — The application's code: `notFound`, `refused`, `timeout`.
 - **class `ServerProvider`** — An enabled server provider: its plug-in's tag and name, and the platform its key manages servers on.
-  - `const ServerProvider({required this.tag, required this.name, this.platform, this.platformName})` — A provider.
+  - `const ServerProvider({required this.tag, required this.name, this.platform, this.platformName, this.description, this.ownKey = false})` — A provider.
   - `final String tag` — The plug-in's tag: `fo-salad`.
   - `final String name` — The plug-in's name, in the person's language.
   - `final String? platform, platformName` — The platform of the key its servers are made with, and its platform file's name for it: `SaladCloud`.
   - `String get label` — What a person calls it: its platform's name, else the plug-in's.
+  - `final String? description` — The plug-in's own line of what it is for, in the person's language (§9.7a), where it gives one.
+  - `final bool ownKey` — Whether the person has a key for this provider now, rather than using FilmOpen credit.
 - **class `ServerBackend`** — The door from the server sessions to the server-provider plug-ins: the host in the application, a stand-in in a test.
   - `List<ServerProvider> providers()` — The server providers enabled now.
   - `Future<ServerAnswer> call(String provider, String function, Map<String, Object?> args, { DateTime? deadline, Future<void>? cancelled, })` — Calls [function] of the `server-provider` interface on [provider].
   - `Future<void> recordUsage(ServerUsage usage)` — Keeps [usage] in the usage log.
 - **class `ServerCapabilities`** — What a provider does, as its `serverCapabilities` says.
-  - `const ServerCapabilities({ required this.engines, this.idleDefault = 15, this.idleMin = 5, this.idleMax = 60, this.providerStops = false, this.stac…` — Capabilities.
+  - `const ServerCapabilities({ required this.engines, this.idleDefault = 15, this.idleMin = 5, this.idleMax = 60, this.providerStops = false, this.self…` — Capabilities.
   - `final List<String> engines` — The engines its servers run: `comfyui`, `wan2gp`.
-  - `final List<ServerStack> stacks` — The model stacks a server can be deployed with (revision 18); none for a provider that names none.
-  - `final int idleDefault, idleMin, idleMax` — The inactivity minutes a person starts at, and the fewest and most they may choose.
+  - `final int idleDefault, idleMin` — The inactivity minutes a person starts at, and the fewest they may choose.
+  - `final int? idleMax` — The most inactivity minutes a person may choose; null where the provider names no upper bound.
   - `final bool providerStops` — Whether the provider itself stops a server when its lease runs out.
+  - `final int? selfEndMinutes` — After how many minutes with no work the server ends itself, FilmOpen open or not; null where it does not.
+  - `final int? heartbeatMinutes` — How often a running server of it is read while FilmOpen is open, so that its plug-in can tell the server FilmOpen is there; null where nothing needs telling.
+  - `final bool persistentDisk` — Whether a server's disk outlives it, so that a start may find its files there.
+  - `final List<int> storageSteps` — The disks a person may choose a server with, in bytes, ascending; none for a provider that names none, which is quoted and started with no disk.
   - `bool allows(int minutes)` — Whether [minutes] is a lease a person may choose.
   - `static ServerCapabilities? fromJson(Map<String, Object?> json)` — Capabilities as the interface answers them, or null for an answer that says no engine and no idle range.
-- **class `ServerStack`** — One model stack a provider can deploy a server with, as its `serverCapabilities` lists it (revision 18).
-  - `const ServerStack({ required this.id, required this.engine, required this.label, required this.requiredVramGB, this.downloadGB, this.coldStartMinut…` — A stack.
-  - `final String id` — What `deployServer` is sent as `stack`.
-  - `final String engine` — The engine it runs on.
-  - `final String label` — The provider's words for it.
-  - `final double requiredVramGB` — The least VRAM an offer must have to hold it.
-  - `final double? downloadGB, coldStartMinutes` — What a server downloads at boot, and the minutes it takes to start, an estimate; null where not given.
-  - `bool fits(num? vramGB)` — Whether an offer of [vramGB] holds it: one whose VRAM is not given holds none.
-  - `static ServerStack? fromJson(Object? json)` — A stack as the interface lists it, or null for a row without its id, engine, label or VRAM.
-  - `Map<String, Object?> toJson()` — The stack as the log records it.
 - **class `ServerOffer`** — One server configuration in a provider's catalogue, with the whole hourly price of its resources.
-  - `const ServerOffer({ required this.id, required this.label, required this.hourlyUsd, this.gpuClass, this.vramGB, this.priority, this.available, })` — An offer.
+  - `const ServerOffer({ required this.id, required this.label, required this.hourlyUsd, this.gpuClass, this.vramGB, this.priority, this.available, this…` — An offer.
   - `final String id` — What a deployment is given to start one.
   - `final String label` — The provider's words for it: `RTX 4090 (24 GB)`.
   - `final double hourlyUsd` — The whole hourly price, in US dollars.
   - `final String? gpuClass` — The provider's id of its GPU.
   - `final int? vramGB` — Its GPU's memory, in gigabytes.
   - `final String? priority` — The provider's priority for it: `batch`, `low`, `medium`, `high`.
-  - `final int? available` — How many the selected-class check says could start now, or null for unchecked or unknown capacity.
+  - `final int? available` — How many could start now: a selected-class check's count, or a catalogue's estimate; null where unknown.
+  - `final int? storageBytes, memoryMB` — The disk, in bytes, and the RAM, in MB, the provider quoted it with — a class's own minimum may raise either above what was asked; null where not given.
   - `static ServerOffer? fromJson(Object? json)` — An offer as the interface answers it, or null for one with no id, label or price.
 - **enum `ServerQuotaState`** — The state of a provider's optional raw quota.
   - values: `known`, `exhausted`, `malformed`
@@ -355,17 +400,21 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String? get refusal` — Why this quota refuses deployment, or null where capacity remains.
   - `static ServerQuota fromJson(Object? value)` — Decodes a present raw `/quotas` value; unreadable values fail closed.
 - **class `ServerQuote`** — A provider's catalogue or selected-class check, as `serverOffers` answered at [quotedAt].
-  - `ServerQuote({required this.provider, required List<ServerOffer> offers, required DateTime quotedAt, this.checkedOffer, this.quota})` — A quote; its time kept in UTC and its offers frozen.
+  - `ServerQuote({required this.provider, required List<ServerOffer> offers, required DateTime quotedAt, this.checkedOffer, this.quota, this.storageByte…` — A quote; its time kept in UTC and its offers frozen.
   - `static const holds` — How long a quote holds for a deployment: a provider asks for a fresh one after five minutes.
   - `final String provider` — The provider's tag.
   - `final List<ServerOffer> offers` — Its offers, the cheapest first as the provider gave them.
   - `final ServerOffer? checkedOffer` — The uniquely matched offer of a selected check; null for a catalogue.
   - `final ServerQuota? quota` — The optional raw quota decoded; absence leaves the provider's deployment gate in force.
   - `final DateTime quotedAt` — When the prices were read.
+  - `final int? storageBytes, memoryMB` — The disk, in bytes, and the RAM, in MB, it was asked with: the person's, not an offer's (§6.15).
+  - `final Set<String> keptFiles` — The SHA-256 digests of the model files the provider's servers already found on its kept disk: a setup of these alone downloads nothing.
+  - `final bool keptKnown` — Whether the provider answered what its kept disk holds; false where it has no record, so the contents are unknown.
+  - `final int? keptStartMinutes` — About how long a start on kept files takes to be ready, in minutes, as the provider measured it; an estimate.
   - `bool expiredAt(DateTime now)` — Whether the quote no longer holds at [now].
   - `ServerOffer? matching(ServerOffer offer)` — The held offer matching id, GPU class and priority, or null for an ambiguous or missing match.
   - `String? refusalFor(ServerOffer offer)` — Why this quote cannot authorize [offer], including unchecked, unknown or zero capacity and unreadable quota.
-  - `static ServerQuote? fromJson(String provider, Map<String, Object?> json, {ServerOffer? selected})` — Reads a catalogue or check; malformed rows fail closed and catalogue counts are discarded.
+  - `static ServerQuote? fromJson(String provider, Map<String, Object?> json, {ServerOffer? selected, int? storageBytes, int? memoryMB})` — Reads a catalogue or check; malformed rows fail closed, and a catalogue's counts, an unreadable one unknown, are the provider's estimates for the list, which authorize nothing without a check (§6.15).
 - **enum `ServerState`** — A server's state in the interface's words, whatever its provider's own.
   - values: `pending`, `starting`, `running`, `stopping`, `stopped`, `expired`, `unknown`
 - **class `ServerStatus`** — A server as its provider sees it now, the interface's `ServerStatus`, its endpoint left with the host.
@@ -377,7 +426,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final int? running` — How many of its instances run.
   - `final DateTime? expiresAt` — When the provider stops it unless it is kept awake.
   - `final String? engine` — The engine it runs: `comfyui`.
-  - `final String? stack` — The id of the model stack it holds (revision 18), or null where its provider names none.
+  - `final ServerSetup? setup` — What it was started to make, without its files and packs, or null where its provider names none.
+  - `final Map<String, Object?>? boot` — The provider's observed boot facts, including its instance and machine.
   - `String? get name` — Its deployment name: the reference's `name`.
   - `static ServerStatus? fromJson(Object? json)` — A status as the interface answers it, or null for one with no reference.
 - **class `ServerFailure`** — A provider's refusal, as its `Failed` answer says it, or the application's.
@@ -387,15 +437,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static ServerFailure? of(Map<String, Object?> value)` — The refusal in [value], an answer whose `state` is `failed`, or null for an answer that is not one.
 - **class `ServerSessionRefused`** — A refusal of the sessions' own, before anything is asked of a provider.
   - `const ServerSessionRefused(this.code)` — A refusal, with one of [ServerSessions]' codes.
-  - `final String code` — `quoteExpired`, `idleMinutes`, `noOffer`, `busy`, `journal`, `noServer`, `noSession`, `providerOff`.
+  - `final String code` — `quoteExpired`, `quoteDisk`, `idleMinutes`, `noOffer`, `busy`, `journal`, `noServer`, `noSession`, `providerOff`.
 - **enum `ServerSessionPhase`** — Where a server session is.
   - values: `deploying`, `uncertain`, `starting`, `running`, `stopping`, `stopped`, `expired`, `failed`
   - `bool get isOver` — Whether nothing more is spent or can be stopped.
 - **class `ServerSession`** — One server a person started for renders, as the sessions keep it: never an address or a key.
-  - `ServerSession({ required this.name, required this.provider, required this.offerId, required this.offerLabel, required this.hourlyUsd, required this…` — A session; [server] is copied and frozen.
+  - `ServerSession({ required this.name, required this.provider, required this.offerId, required this.offerLabel, this.offerPriority, required this.hour…` — A session; [server] is copied and frozen.
   - `final String name` — Its deployment name, made by the application and kept before the provider is asked: the session's id.
   - `final String provider` — The server provider's tag.
   - `final String offerId, offerLabel` — The offer it was made of, and the provider's words for it.
+  - `final String? offerPriority` — The provider's priority of the offer it was made of (`batch`, `low`, `medium`, `high`); null for a server found at its provider or kept before priorities were.
   - `final double? hourlyUsd` — Its quoted hourly price in US dollars; unknown for a server found at the provider.
   - `final int idleMinutes` — Its lease, in minutes of inactivity.
   - `final DateTime askedAt` — When the person asked for it.
@@ -404,17 +455,28 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? providerState` — The provider's own word for its state.
   - `final DateTime? expiresAt` — When its provider stops it unless it is kept awake, as the provider last said.
   - `final DateTime? runningSince, endedAt` — When it was first seen running, and when it was seen stopped.
+  - `final DateTime? deletedAt` — When deletion was confirmed; deleted sessions are omitted from the session list (§6.15).
+  - `final bool deleteOwed` — Whether deletion remains owed; the last refusal code suppresses unchanged reports across restart (§6.15).
+  - `final String? deleteCode` — The last owed-deletion code, kept for change-only logging and never displayed.
   - `final String? problem, problemText` — The last refusal's code, and the provider's words for it, which are not kept across a restart.
   - `final bool found` — Whether its provider listed it and no session of this application had asked for it.
   - `final String? usage` — The id of its usage's first record, once written.
   - `final bool usageEnded` — Whether its usage's last record is written.
   - `final bool capSaid` — Whether the log has said its start's cap stopped its renewals: said once per session, never kept in the journal.
+  - `final int? startupCapMinutes` — The legacy start window that stopped a server without boot-log observations, kept to explain its end.
+  - `final int startupDownloadBytes` — Download bytes observed at the last startup renewal, retained across restart.
+  - `final int startupVerifiedFiles` — File verifications observed at the last startup renewal, retained across restart.
+  - `final String? startupEndReason` — Why startup renewal was refused, retained to explain the stopped card.
+  - `final int? running` — The instance count in the latest provider status, or null when it reports none.
+  - `final Map<String, Object?>? boot` — The provider's observed boot facts, copied and frozen with this session.
   - `final String? engine` — The engine it runs, as its provider said: `comfyui`, the platform a render's route names.
-  - `final String? stack` — The id of the model stack it holds: as its provider said, else as it was deployed with; null for a server of a provider that names no stacks, which serves any share of its offer.
+  - `final ServerSetup? setup` — What it was started to make, without its files and packs: as it was deployed with, else, for a server found at its provider, as its provider said; null for a server started before setups, which serves any share of its…
   - `final bool stopOwed` — Whether its lease ran out with no instance running while its provider still held it starting or running — a start not yet called off, an instance being placed again — so that its stop is owed until its provider holds…
   - `final DateTime? seenRunningAt` — When its provider was last seen holding it running with an instance counted: a lease that lapsed after it ran until then at least (§6.15).
   - `bool get takesWork` — Whether a render may be sent to it: it starts or runs, and no stop was asked.
   - `bool get unsure` — Whether it was made and its provider no longer lists it: it may still run, and its stop is asked by its name.
+  - `bool get queueIncomplete` — Whether its boot log is read and its download queue has not completed (`queueCompleteAt` absent), §6.15.
+  - `bool get renewsOnDownload` — Whether its download progress renews it as a render does: running with its queue incomplete, supervised (not found, no refusal but a historical log one) and no known bootstrap failure (§6.15, #2016).
   - `DateTime? get deadline` — When its lease runs out: [expiresAt] as its provider last said, else [idleMinutes] after it was asked for; none for a server found at its provider with no [expiresAt] (§6.15).
   - `RenderDestination get destination` — Where a render runs on it: its destination, the same for as long as the session stands.
   - `ServerSession copyWith({ ServerSessionPhase? phase, Map<String, Object?>? server, String? providerState, DateTime? expiresAt, DateTime? runningSinc…` — A copy with what changed.
@@ -443,14 +505,17 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final ServerBackend backend` — The door to the providers.
   - `final RenderJournal journal` — Where the sessions are kept between runs of the application.
   - `final Duration tickEvery` — How often a starting, stopping or held server is looked after.
-  - `final Duration startupCap` — How long a start is kept alive by renewals before only a job can keep it: a start that never finishes must not keep spending.
+  - `final Duration startupCap` — The existing startup window for a server whose provider supplies no boot-log byte observation.
   - `final Duration leaseGrace` — How long past its lease's deadline a server its provider still runs is left to its provider's own schedule before this application asks for its stop (§6.15).
+  - `Future<void> deployEnded(String provider)` — When [provider]'s deployment being asked ends, answered or refused; at once where none is.
   - `List<ServerProvider> get providers` — The providers enabled now, as the backend lists them; reading them changes nothing.
   - `String labelOf(String tag)` — What a person calls the provider [tag]: its label, the last one known — kept in the journal — where it is turned off, else its tag.
+  - `String nameOf(ServerSession session)` — What a person calls [session] (§6.15): its provider's name, its offer's card and its priority — `SaladCloud · RTX 4090 (24 GB) · high` — the priority left out where the session has none.
   - `bool get anyLive` — Whether the servers' panel has anything to show where no provider is on: a server that may still cost.
+  - `Set<String> get liveProviders` — The providers with a session that may still run or still owes its stop or deletion (§6.15).
   - `bool providerOn(String tag)` — Whether the provider [tag] is enabled now.
   - `bool stopNotCarriedOut(ServerSession session)` — Whether [session]'s stop was taken by its provider and not carried out: it still holds it running, an instance counted, and the stop is asked again (§6.15).
-  - `List<ServerSession> get sessions` — Every session, the newest first.
+  - `List<ServerSession> get sessions` — Every session whose deletion is unconfirmed, the newest first.
   - `Stream<List<ServerSession>> get changes` — [sessions], each time one changes.
   - `ServerSession? session(String name)` — The session [name], or null for none.
   - `List<ServerSession> runningEngine(String engine)` — The sessions a render may be sent to whose servers run [engine]: starting or running within their lease, their provider on, newest first — one past its lease is being stopped, and one whose provider is off cannot be k…
@@ -459,18 +524,32 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Duration runningFor(ServerSession session)` — How long [session] has run by now, as its row and its estimate say: no later than its deadline — or than when its provider was last seen running it, past that — while its end is [unconfirmed] (§6.15).
   - `ServerSession? sessionOf(RenderDestination destination)` — The session whose destination [destination] is, or null for none.
   - `Future<ServerCapabilities?> capabilities(String provider, {DateTime? deadline, Future<void>? cancelled})` — What [provider] does, asked once a run.
-  - `Future<(ServerQuote?, ServerFailure?)> quote(String provider, {DateTime? deadline, Future<void>? cancelled})` — Reads [provider]'s catalogue with unchecked availability; nothing starts or is renewed.
-  - `Future<(ServerQuote?, ServerFailure?)> checkOffer(String provider, ServerOffer offer, { DateTime? deadline, Future<void>? cancelled, })` — Checks only [offer]'s GPU class and uniquely matches its id and priority; nothing starts or is renewed.
-  - `Future<ServerSession> deploy(ServerQuote quote, ServerOffer offer, int idleMinutes, {String? engine, String? stack})` — Starts one server of [offer] from [quote], with a lease of [idleMinutes]; answers its session.
-  - `Future<ServerSession> stop(String name)` — Asks [name]'s provider to stop it; the session says `stopping` until its provider says it stopped.
+  - `Future<(ServerQuote?, ServerFailure?)> quote(String provider, {int? storageBytes, int? memoryMB, DateTime? deadline, Future<void>? cancelled})` — Reads [provider]'s catalogue at the disk [storageBytes] where its capabilities name disks, and the RAM [memoryMB] where one is named, with unchecked availability; nothing starts or is renewed.
+  - `Future<(ServerQuote?, ServerFailure?)> checkOffer(String provider, ServerOffer offer, { int? storageBytes, int? memoryMB, DateTime? deadline, Futur…` — Checks only [offer]'s GPU class and uniquely matches its id and priority; nothing starts or is renewed.
+  - `Future<ServerSession> deploy(ServerQuote quote, ServerOffer offer, int idleMinutes, {String? engine, required ServerSetup setup})` — Starts one server of [offer] from [quote], with a lease of [idleMinutes]; answers its session.
+  - `Future<ServerSession> stop(String name)` — Asks [name]'s provider to delete an ended group or stop a live one; confirmed deletion hides it (§6.15).
+  - `Future<ServerSession> addSetup(String name, ServerSetup setup)` — Keeps [setup], without its files and packs, as [name]'s setup — an option added to a running server — journaled and told on [changes]; adoption keeps it against a status that still names the setup of the start (§6.15).
   - `ServerHold? hold(RenderDestination destination)` — A job's claim on [destination]'s lease, renewed while the claim is held; null for a destination of no session.
   - `bool isHeld(String name)` — Whether a job holds [name]'s lease now.
-  - `static const keptFinished` — How many finished sessions each start keeps, the newest: the journal and the GPU page are cut back to them.
-  - `Future<void> restore()` — Reads what the last run left and asks each provider what it has now: a deployment that was being asked is looked for by its name, and a server a provider lists that no session holds is found.
-  - `Future<void> check([String? provider, String reason = 'check'])` — Asks each provider — or [provider] alone — for the servers it has, and brings the sessions to what it says; [reason] is why, for the log: `start`, `tick`, `pluginOn`, `deploy`, `renew`, or `check`; `pluginOn` also for…
-  - `Future<void> tick()` — One round of looking after the servers: a start or a held server's lease renewed before it runs out, and a provider asked about the servers that are starting, stopping or past their lease.
+  - `Future<void> restore()` — Reads sessions and checks live own-key providers only after an unclean end (§6.15).
+  - `Future<void> check([String? provider, String reason = 'check'])` — Asks enabled providers, or [provider] alone, for their lists and reconciles the sessions.
+  - `Future<void> tick()` — Renews eligible leases from holds or startup observations and asks for current provider state.
   - `void start()` — Starts looking after the servers every [tickEvery].
-  - `Future<void> close()` — Stops looking after them; each keeps its lease, which its provider's schedule is to enforce.
+  - `Future<void> close()` — Stops supervision and marks a clean exit once the session journal is written (§6.15).
+
+### `lib/src/server_setup.dart`
+
+- **class `ServerSetup`** — What a rented server is started with, as `deployServer` is handed it and a status answers it.
+  - `ServerSetup({ required this.stack, required List<String> options, required List<String> ways, required List<String> models, required this.vramGB, t…` — A setup; its lists are frozen, and [files] and [packs] handed on untouched.
+  - `final String stack` — The id of the engine's stack.
+  - `final List<String> options, ways, models` — The ids of the options ticked, the ways and the catalogue models they turn on.
+  - `final double vramGB` — The least VRAM the server's GPU must have, in GB.
+  - `final int? bytes, storageBytes, memoryMB` — What the files weigh together, the disk chosen, in bytes, and the RAM the options need, in MB; null where not named.
+  - `final List<Object?>? files, packs` — The plan's `StackFile`s and `StackPack`s as it answered them; null on a setup kept or read back.
+  - `ServerSetup get kept` — The setup without its files and packs: what a session journals and a status answers.
+  - `Map<String, Object?> toJson()` — The setup in the contract's words; the files and packs only where it holds them.
+  - `static ServerSetup? fromJson(Object? json)` — A status's or a journal's `setup`, without files or packs, or null for one without its five required members.
+  - `bool sameAs(ServerSetup other)` — Whether [other] says the same of the server, files and packs aside.
 
 ### `lib/src/source_composition.dart`
 

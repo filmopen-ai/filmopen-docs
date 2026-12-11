@@ -4,7 +4,7 @@
 
 QuickJS-NG, bound for one call at a time. It knows nothing of FilmOpen: the plug-in host (`filmopen_plugin_host`) gives it a script, a function name, JSON arguments and the data `ctx` is built from, and answers the script's requests through a `JsDoor`.
 
-**pure Dart.** 3 files, 571 lines under `lib/`; 62 tests in 2 files. Barrel: `lib/filmopen_js.dart`.
+**pure Dart.** 3 files, 585 lines under `lib/`; 70 tests in 3 files. Barrel: `lib/filmopen_js.dart`.
 
 ## Depends on
 
@@ -21,13 +21,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/js_call.dart`
 
 - **class `JsLimits`** — The limits of one call.
-  - `static const longestWall` — The longest wall the host may grant one call.
-  - `const JsLimits({ this.memoryBytes = 64 * 1024 * 1024, this.stackBytes = 1024 * 1024, this.engineTime = const Duration(seconds: 30), this.wallTime =…` — The limits every call runs under, each of which a test may shorten.
+  - `const JsLimits({ this.memoryBytes = 64 * 1024 * 1024, this.stackBytes = 1024 * 1024, this.engineTime = const Duration(seconds: 30), this.wallTime,…` — The limits every call runs under, each of which a test may shorten.
   - `final int memoryBytes` — What the runtime may allocate, the requests waiting for the doors included.
   - `final int stackBytes` — How deep JavaScript may recurse, in bytes of native stack; capped by what the thread really has.
-  - `final Duration engineTime` — JavaScript's own running time; waiting on a door does not count.
-  - `final Duration? wallTime` — The whole call, waiting included; null removes the wall timer.
-  - `final int resultBytes` — The result's JSON text, in UTF-8 bytes.
+  - `final Duration engineTime` — JavaScript's running time per native entry; waiting on a door does not count.
+  - `final Duration? wallTime` — The whole call, waiting included; null, the default, sets no wall timer (the owner's word 33: a call ends by Stop, its answer or the app's exit), and a caller that names one bounds that call alone.
   - `final Duration cancelGrace` — How long a cancelled call has to end before it is given up as hung.
 - **class `JsSource`** — One file of a call's code: its [name], which is what an error's position reports, and its text.
   - `const JsSource(this.name, this.code)` — The file [name] holding [code].
@@ -41,16 +39,18 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final bool withArgs`
   - `final Map<String, Object?> context` — What `ctx`'s synchronous members read, including `operation`, the host call's frame id.
   - `final JsLimits limits`
+  - `final bool sleepIsDoor` — Whether `sleep` is handed to [JsDoor] as any other request rather than answered by this isolate's timer.
 - **class `JsOutcome`** — What a call came to.
   - `const JsOutcome()`
 - **class `JsValue`** — The function's value, as JSON.
   - `const JsValue(this.value)` — The value the function's promise settled with.
   - `final Object? value`
 - **class `JsFailure`** — Why the call has no value, as a [code].
-  - `const JsFailure(this.code, {this.limit, this.message, this.file, this.line, this.column})` — A failure with its [code], and [limit], [message] or a position where they apply.
+  - `const JsFailure(this.code, {this.limit, this.message, this.file, this.line, this.column, this.stack})` — Keeps the failure code, optional diagnostics and its source position.
   - `final String code`
   - `final String? limit`
   - `final String? message`
+  - `final String? stack` — The complete native stack text, when the failure carries one.
   - `final String? file` — The call's own file the failure came from, and the place in it; null where no frame named one.
   - `final int? line`
   - `final int? column`
@@ -63,12 +63,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Object? details` — The values the refusal carries, as JSON, which the script reads as the error's `details`; null for none.
   - `JsDoorRefusal at(String stage)` — This refusal, said to have happened at [stage].
 - **typedef** `typedef JsDoor` — Answers the script's requests with a JSON value, or throws [JsDoorRefusal].
-- **typedef** `typedef JsNote` — Told of a door the call's own isolate answered, which therefore never reaches [JsDoor]: `sleep` alone today.
+- **typedef** `typedef JsNote` — Told of a door the call's own isolate answered, which therefore never reaches [JsDoor]: `sleep` alone today, where [JsCall.sleepIsDoor] is false.
 - **typedef** `typedef JsDoorFailed` — Told of a door that failed other than by [JsDoorRefusal] — at its `call`, or at the `encode` of its answer — before the script's rejection is built, so that the host can log a failure the script may catch.
 - **class `JsCancel`** — Cancels a call from outside it.
   - `bool get isCancelled`
   - `void cancel()`
-- **function** `Future<JsOutcome> runJs(JsCall call, {required JsDoor doors, JsCancel? cancel, JsNote? note, JsDoorFailed? onDoorFailed})` — Runs [call] in an isolate of its own, with a fresh runtime freed after it unless its isolate dies on an error.
+- **function** `Future<JsOutcome> runJs(JsCall call, {required JsDoor doors, JsCancel? cancel, JsNote? note, JsDoorFailed? onDoorFailed, void Function()? onReleased})` — Runs [call] in an isolate of its own, with a fresh runtime freed after it unless its isolate dies on an error.
 - **variable** `const doorNames` — The doors `ctx` has (the shim's prelude), and nothing else.
 
 ## Internal

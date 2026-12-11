@@ -5,7 +5,7 @@ slug: docs/platforms/openai
 sidebar:
   label: OpenAI
   order: 3
-lastUpdated: 2026-11-09
+lastUpdated: 2026-12-11
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -13,6 +13,7 @@ lastUpdated: 2026-11-09
 - [FilmOpen credit](#filmopen-credit)
 - [Create your own key](#create-your-own-key)
 - [The plugin](#the-plugin)
+- [Pictures through Codex](#pictures-through-codex)
 - [If something goes wrong](#if-something-goes-wrong)
 
 Implemented in plugin [`fo-openai`](#the-plugin).
@@ -23,15 +24,15 @@ OpenAI makes the GPT models. FilmOpen uses it for images, for writing, for readi
 
 | Model | What it does in FilmOpen |
 |---|---|
-| GPT Image 2.5 | Makes an image from a prompt |
+| GPT Image 2.5 | Makes an image from a prompt, or from a prompt and reference pictures |
 | GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Luna, GPT-6 Sol, GPT-5.5 | Write and read text for the assistant, including structured data and tools, on any of the three routes below |
 | GPT-5.6 Terra | Writes and reads text for the assistant, including structured data and tools |
 | GPT-6 Astra | Also describes a picture's style, and a character's reference picture |
 | GPT-Live-Transcribe | Turns your speech into text while you talk |
 
-**Writing can run three ways.** FilmOpen uses the first of these you have set up, in this order: your [**ChatGPT sign-in**](#or-sign-in-with-chatgpt), your own [**Codex**](#or-use-codex) program, then your **OpenAI key** or FilmOpen credit. A call stays on the route it started on: if it is refused it ends there, and never moves to one that costs money. Images, analyses and dictation use the key or FilmOpen credit only.
+**Writing can run three ways.** FilmOpen uses the first of these you have set up, in this order: your [**ChatGPT sign-in**](#or-sign-in-with-chatgpt), your own [**Codex**](#or-use-codex) program, then your **OpenAI key** or FilmOpen credit. A call stays on the route it started on: if it is refused it ends there, and never moves to one that costs money. Images can also be made by your Codex on your plan, with less control: see [Pictures through Codex](#pictures-through-codex). Analyses and dictation use the key or FilmOpen credit only.
 
-Editing a picture from a reference is done on [fal](/docs/platforms/fal/). The [technical notes](/docs/platforms/openai-notes/) cover OpenAI's API in more depth.
+Editing a picture from reference pictures runs on your key, through Codex, or on [fal](/docs/platforms/fal/). The [technical notes](/docs/platforms/openai-notes/) cover OpenAI's API in more depth.
 
 ## Pricing
 
@@ -51,7 +52,7 @@ OpenAI is prepaid: you buy credit before you use the API.
 | GPT-5.5 | $5 per million input tokens, $0.50 cached, $30 output; $10, $1 and $45 above 272,000 input tokens. On Codex it runs only where Codex is signed in with an API key |
 | GPT Image 2.5 | $5 per million text tokens in, $30 per million image tokens out |
 
-- **With a ChatGPT sign-in,** writing comes out of your ChatGPT plan's allowance, not your API credit. **With Codex,** it is billed however you signed Codex in: to your ChatGPT plan, or to your own OpenAI key. Either way FilmOpen charges nothing for those turns, and Usage records the tokens OpenAI reports, labelled **ChatGPT plan** (or **OpenAI key in Codex**, where Codex is signed in with a key), without a dollar price. On 9 November 2026 OpenAI's Codex page listed Plus at $20 a month and Pro from $100 a month ([plans](https://learn.chatgpt.com/codex/pricing)).
+- **With a ChatGPT sign-in,** writing comes out of your ChatGPT plan's allowance, not your API credit. **With Codex,** writing and pictures are billed however you signed Codex in: to your ChatGPT plan, or to your own OpenAI key. Either way FilmOpen charges nothing for those turns, and Usage records the tokens OpenAI reports, labelled **ChatGPT plan** (or **OpenAI key in Codex**, where Codex is signed in with a key), without a dollar price. On 9 November 2026 OpenAI's Codex page listed Plus at $20 a month and Pro from $100 a month ([plans](https://learn.chatgpt.com/codex/pricing)).
 - **Batch requests:** they come back later and cost half.
 - **Usage tiers:** new accounts start at Tier 1 once they have paid $5. Tier 1 allows up to $100 of usage a month, and the limit rises as your spending grows ([rate limits](https://developers.openai.com/api/docs/guides/rate-limits)).
 
@@ -185,11 +186,32 @@ For writing only, FilmOpen can run your own copy of Codex, OpenAI's coding progr
 
 **fo-openai** puts every OpenAI service FilmOpen offers in one plugin. Turn the plugin on in **Settings → Plugins**; [Installing plugins](/docs/guides/plugin-packages/) explains installing and allowing one. Its page is opened with **Configure** on its row, and **Check** under **Can it work?** asks the platform about your key without making anything. With a ChatGPT sign-in it checks that account's models; otherwise it checks Codex where you have set it up and your key, and names each result. A working key doesn't promise every model, a balance, or the organisation verification a model may need. A ChatGPT subscription is not an API key: to use one, sign in on the **ChatGPT** card.
 
-**Images.** GPT Image 2.5 makes one picture per request, from text only. The sizes, qualities and formats you can choose are the catalogue's. Before a render FilmOpen shows its estimate; afterwards Usage records OpenAI's reported token counts at the catalogue's prices, or an unknown cost where those are missing.
+**Images.** GPT Image 2.5 makes one picture per request, from a prompt, or from a prompt and reference pictures. Through Codex it works differently: see [Pictures through Codex](#pictures-through-codex). The sizes, qualities and formats you can choose are the catalogue's. Before a render FilmOpen shows its estimate; afterwards Usage records OpenAI's reported token counts at the catalogue's prices, or an unknown cost where those are missing.
 
 **Writing and reading.** The plugin offers a chat model to the assistant, on any of the three routes, and can call tools. On Codex, Stop ends the turn and records the tokens reported so far, or an unknown count where none arrived. Analyses send only the picture you chose, describe it, and show you the proposed fields to review. **Cancel** writes nothing. Each request runs once: a lost or timed-out answer is reported as uncertain, so check your OpenAI usage before trying again.
 
 **Dictation.** Choose the service under **Settings → General → Speech service**. FilmOpen dictates with one service at a time.
+
+## Pictures through Codex
+
+FilmOpen can also make GPT Image pictures through your own [Codex](#or-use-codex), signed in with ChatGPT. The pictures then come out of your plan's Codex allowance instead of your API credit, which makes them far cheaper. The price of that is control: Codex stands between FilmOpen and the image model, and decides what the image model receives.
+
+**Codex is not an image service.** It is an agent: a text model that reads FilmOpen's request and decides how to use the image tool built into Codex. FilmOpen starts Codex, gives it the prompt and the reference pictures, and asks it to call the image tool once, for one picture. Codex's text model then writes the tool's call itself. FilmOpen asks for GPT-5.6 Terra there, not OpenAI's most capable model.
+
+**What you give up:**
+- **The prompt can be rewritten.** Codex has its own instructions for making images, which tell its model to restructure a detailed prompt into an outline of its own before calling the tool. The image model then follows Codex's version, not FilmOpen's, and a precise instruction — which picture's camera to keep, how far away a wall is, how blurred it should be — can be weakened or lost on the way.
+- **At most five pictures.** Codex's image tool takes at most five input pictures per call. When FilmOpen attaches more, Codex passes five and drops the rest without saying so, while the prompt still names the ones it dropped. Through your OpenAI key, GPT Image 2.5 takes up to 16.
+- **No size, quality or format.** FilmOpen sends none of these on this route; the image tool chooses.
+- **One picture per turn, and not always one.** The text model sometimes ends its turn without calling the image tool. FilmOpen then asks once more, and says no picture was made if the second turn makes none.
+- **Your plan's limits.** Pictures share your plan's Codex allowance with everything else you do in Codex. When it runs out, FilmOpen says when it resets. OpenAI publishes no number of pictures per plan.
+
+**What you get: a low price.** No charge per picture. In FilmOpen's test on 11 December 2026, eight pictures on a $100-a-month Pro plan used less than one percentage point of the plan's weekly Codex allowance: less than 0.125% of a week each. If nothing else used the allowance, that is more than 800 pictures a week, or under about 3 cents a picture at the plan's price. Through your OpenAI key, GPT Image 2.5 costs up to about $0.41 a picture at the prices in FilmOpen's catalogue. OpenAI's page on [API credits with ChatGPT plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), read on 11 December 2026, says Pro plans include monthly API credit that covers images through your key; unused credit expires at the end of each billing cycle.
+
+**Which to use:**
+- **Codex on your plan** for drafts, looks and many tries: pictures from a prompt and a few references, where close is good enough.
+- **Your OpenAI key** where a picture must follow the prompt exactly — a location camera's picture that has to line up with the set's clay frame, say — or needs more than five references, or a chosen size and quality.
+
+**What FilmOpen's tests found.** On 11 December 2026, Codex handed the image tool FilmOpen's prompt word for word, and every picture in order, when it was told in so many words to do exactly that and was given at most five pictures. Told the same with sixteen pictures, it made no picture and answered that its tool takes five. FilmOpen doesn't send that instruction yet.
 
 ## If something goes wrong
 

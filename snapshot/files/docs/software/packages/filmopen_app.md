@@ -4,39 +4,46 @@
 
 A desktop browser for **FilmOpen projects**: a folder of plain JSON files that describes a film completely (characters, outfits, locations, props, styles, the script as folders and scenes, shots, cues, models, platforms, plugins, render batches, commentary and official pointers). Every entity is a versioned file per author, can be forked, and an `_official.json` pointer names the version the project has chosen. See `docs/FilmOpen-Project-Specification v1.0.md`. How the application itself is built is in `docs/software/` (the Software Specification, in parts, with a generated page per package).
 
-**Flutter.** 16 files, 4,863 lines under `lib/`; 1338 tests in 137 files. The application: no barrel; `lib/main.dart` wires the packages together.
+**Flutter.** 27 files, 8,681 lines under `lib/`; 1924 tests in 199 files. The application: no barrel; `lib/main.dart` wires the packages together.
 
 ## Depends on
 
-- **filmopen_comps** — uses `CompsAccessToken`, `CompsAssembler`, `CompsCancellation`, `CompsEvent`, `CompsException`, `CompsPreparedBundle`, `CompsPublisher`, `CompsUploadReceipt`, `PortableCompsMediaPreparer`, `compsFileSource`, `createCompsFileWorkspace`
-- **filmopen_format** — uses `Author`, `BatchStem`, `Catalogue`, `Deliverable`, `Entity`, `FileNameParser`, `FilmProject`, `JsonShape`, `JsonShapeException`, `MediaKind`, `MediaStage`, `SetRecord`, `ShortName`, `VersionStem`, `WarningKind`, `naturalCompare`, `newUsageId`, `numField`, `projectKeyOf`, `stringField`, `takeNamed`
-- **filmopen_store** — uses `AppLog`, `LineLogSink`, `LogLevel`, `UnavailableUsageLog`, `UsageLog`, `openFileLogSink`, `openUsageLog`
+- **filmopen_cloud** — uses `PublicProjectSource`
+- **filmopen_clay** — uses nothing by name the digest could see
+- **filmopen_comps** — uses `CompsAccessToken`, `CompsAssembler`, `CompsCancellation`, `CompsEvent`, `CompsException`, `CompsPreparedBundle`, `CompsPublisher`, `CompsUploadReceipt`, `PortableCompsMediaPreparer`, `compsFileSource`, `compsImageWorkerBound`, `compsSummary`, `createCompsFileWorkspace`
+- **filmopen_format** — uses `Author`, `BatchStem`, `Catalogue`, `ClipType`, `Deliverable`, `Entity`, `ExactDecimal`, `FileNameParser`, `FilmProject`, `JsonShape`, `JsonShapeException`, `MediaEntry`, `MediaKind`, `MediaStage`, `PathValue`, `PluginSettingsGroup`, `ProjectSource`, `RenderBatch`, `SetRecord`, `ShapeProblemCode`, `ShortName`, `UsageChain`, `UsageRecord`, `UsageRecordLine`, `UsageStatus`, `VersionStem`, `canonicalJson`, `flatSettings`, `maxLengthSetting`, `naturalCompare` and 13 more
+- **filmopen_store** — uses `AppLog`, `Guards`, `LineLogSink`, `LogLevel`, `LogSink`, `ProjectLoader`, `UnavailableUsageLog`, `UsageLog`, `logFileWrites`, `openFileLogSink`, `openUsageLog`, `renderUsageTerminalId`
 - **filmopen_l10n** — uses nothing by name the digest could see
-- **filmopen_ui** — uses `Breakpoints`, `ChromeClearance`, `ChromeInsets`, `EmptyState`, `SectionCard`, `ShortNameField`, `SidebarSplitView`, `SlideOut`, `buildTheme`, `kLongMessage`, `kMonoFontFallback`, `showMessage`
-- **filmopen_platform** — uses `AudioSource`, `CredentialStore`, `IncomingLinks`, `KeyVerifier`, `UnavailableAudioSource`, `UnavailableCredentialStore`, `UnavailableIncomingLinks`, `UnavailableKeyVerifier`, `canRevealFiles`, `createDeviceAudioSource`, `createDeviceBackgroundTransfers`, `createDeviceCredentialStore`, `createDeviceIncomingLinks`, `hasAppFiles`, `isDesktop`, `jobsDirectory`, `logFilePath`, `logLevelFromEnvironment`, `readEnvironment`, `revealInFileManager`, `syncDirectory`, `usageDirectory`
-- **filmopen_state** — uses `AccountAuthentication`, `AccountLedger`, `AccountProjects`, `AccountSnapshot`, `AccountSnapshots`, `AutomationHost`, `ClipboardAsksMessenger`, `Command`, `CommandAllowedKeys`, `CommandCaller`, `CommandRegistry`, `CommandValidator`, `CommunityGroups`, `CompPostException`, `CompPostOutcome`, `CompPostState`, `CompPoster`, `CompPosting`, `DeviceRegistration`, `DraftsNotSettledException`, `EntitySelection`, `ExitTasks`, `InsertionAppBinding`, `LeavingOutcome`, `LeavingResult`, `Lending`, `MediaClient`, `NavIndex`, `NoAccountLedger`, `NoAccountProjects` and 77 more
-- **filmopen_media** — uses `MediaStore`, `PlayableFile`, `ProjectMedia`
+- **filmopen_ui** — uses `AppColors`, `Breakpoints`, `ChromeClearance`, `ChromeInsets`, `EmptyState`, `HelpBeside`, `HelpTip`, `ObjectLink`, `SectionCard`, `ShortNameField`, `SidebarSplitView`, `SlideOut`, `buildTheme`, `imageProviderFor`, `kLongMessage`, `kMonoFontFallback`, `releaseFocusOnOpen`, `showMessage`, `showMessageOn`
+- **filmopen_platform** — uses `AudioSource`, `CredentialStore`, `IncomingLinks`, `KeyVerifier`, `UnavailableAudioSource`, `UnavailableCredentialStore`, `UnavailableIncomingLinks`, `UnavailableKeyVerifier`, `canRevealFiles`, `createDeviceAudioSource`, `createDeviceBackgroundTransfers`, `createDeviceCredentialStore`, `createDeviceIncomingLinks`, `hasAppFiles`, `isDesktop`, `jobsDirectory`, `logFilePath`, `logLevelFromEnvironment`, `projectsDirectory`, `projectsInAppFolder`, `readEnvironment`, `revealInFileManager`, `syncDirectory`, `usageDirectory`
+- **filmopen_state** — uses `AccountAuthentication`, `AccountLedger`, `AccountProjects`, `AccountSnapshot`, `AccountSnapshots`, `AssistantModelChoice`, `AssistantModelSelection`, `AssistantService`, `AutomationHost`, `AutopilotDriver`, `ChildrenLock`, `ClipboardAsksMessenger`, `Command`, `CommandAllowedKeys`, `CommandCaller`, `CommandExpectedValues`, `CommandRegistry`, `CommandValidator`, `CommunityGroups`, `CompPostException`, `CompPostOutcome`, `CompPostState`, `CompPoster`, `CompPosting`, `DeviceRegistration`, `EntitySelection`, `ExitTasks`, `GroupDetail`, `GroupInvitation`, `GroupMember` and 122 more
+- **filmopen_media** — uses `LocalMediaStore`, `MediaStore`, `PlayableFile`, `ProjectMedia`
 - **filmopen_insertion** — uses `Function`, `InsertionService`, `InsertionSource`, `InsertionTarget`, `maxImportBytesWeb`
 - **filmopen_jobs** — uses `JobAction`, `JobActionAck`, `JobPhase`, `JobView`, `JobViews`, `describeJobError`
-- **filmopen_media_ui** — uses `Function`, `canChooseFiles`
+- **filmopen_media_ui** — uses `Function`, `RenderOutputLink`, `canChooseFiles`, `showRenderOutputs`
 - **filmopen_insertion_ui** — uses `Function`, `InsertionActions`, `settleFileDrops`
-- **filmopen_account** — uses `AccountBalanceReader`, `AccountGroupsClient`, `AccountLedgerReader`, `AccountLending`, `AccountMedia`, `AccountProfileButton`, `AccountProjectsClient`, `AccountProviderFunding`, `FilmOpenAccountAuth`, `accountAuthProblem`, `accountBalanceReaderProvider`, `accountErrorData`, `accountModelProvider`, `freshAccessToken`
-- **filmopen_sharing** — uses `AccountUsernameChoice`, `FilmOpenSharingCard`, `driveAccountProvider`, `sharingModelProvider`, `sharingTargetFor`, `showAliasDialog`
-- **filmopen_sync** — uses `SyncService`, `SyncTarget`
-- **filmopen_jobs_ui** — uses `ActivityPage`, `SharePage`
+- **filmopen_account** — uses `AccountBalanceReader`, `AccountGroupsClient`, `AccountLedgerReader`, `AccountLending`, `AccountMedia`, `AccountMessagingClient`, `AccountPlugins`, `AccountProfileButton`, `AccountProjectsClient`, `AccountProviderFunding`, `FilmOpenAccountAuth`, `accountAuthProblem`, `accountBalanceReaderProvider`, `accountErrorData`, `accountModelProvider`, `freshAccessToken`
+- **filmopen_sharing** — uses `AccountUsernameChoice`, `CloudProvidersCard`, `FilmShareView`, `cloudSessionProvider`, `driveAccountProvider`, `sharingModelProvider`, `sharingTargetFor`, `showAliasDialog`, `showCloudSyncPrompt`
+- **filmopen_sync** — uses `SyncLane`, `SyncService`, `SyncTarget`, `syncPathOf`
+- **filmopen_jobs_ui** — uses `ActivityPage`
 - **filmopen_device** — uses `DeviceRegistrar`, `DeviceSlugStore`, `claimDeviceName`, `deviceName`
-- **filmopen_keys** — uses `GeneralKeysSection`, `HttpKeyVerifier`, `KeyCards`, `KeyStatus`, `KeyringEmptyLine`, `UsageSection`, `openExternalLink`, `providerKeysProvider`
-- **filmopen_assistant_ui** — uses `AssistantDock`, `AssistantTextModelPicker`
-- **filmopen_browser** — uses `BrowserPage`, `BrowserTree`, `Function`, `openAssistantWrite`
+- **filmopen_keys** — uses `GeneralKeysSection`, `HttpKeyVerifier`, `KeyCards`, `KeyState`, `KeyStatus`, `KeyringEmptyLine`, `UsageSection`, `openExternalLink`, `providerKeysProvider`
+- **filmopen_assistant_ui** — uses `AssistantDock`, `AssistantTextModelPicker`, `assistantProblemText`
+- **filmopen_browser** — uses `BrowserPage`, `BrowserTree`, `Function`, `NewMessagesButton`, `autopilotExportPartOver`, `openAssistantWrite`
 - **filmopen_recorder** — uses `PictureSize`, `Recorder`
 - **filmopen_relay** — uses `RelayClient`, `RemoteControlCard`, `canHoldRelaySocket`
+- **filmopen_messaging** — uses `MessagingHost`, `MessagingPush`, `messagingHostProvider`
 - **filmopen_support** — uses `CommentaryButton`, `CommentaryChoiceBox`, `CommentaryPhase`, `HttpReportSender`, `NoReportSender`, `RecordingCommentary`, `RecordingFlash`, `ReportFacts`, `ReportFlow`, `SupportAccount`, `UnsentReports`, `commentaryChoiceProvider`, `supportTicketUrl`
-- **filmopen_dictation** — uses `DictationEngineCard`, `DictationSettingsCard`, `Transcriber`, `UnavailableTranscriber`, `createDeviceTranscriber`, `dictateShortName`, `dictationRouteProvider`
+- **filmopen_dictation** — uses `DictateButton`, `DictationEngineCard`, `DictationSettingsCard`, `DictationTarget`, `Transcriber`, `UnavailableTranscriber`, `createDeviceTranscriber`, `dictateShortName`, `dictationRouteProvider`
 - **filmopen_plugin_host** — uses `closePluginProcesses`, `createPluginRuntime`, `installAssistantService`, `pluginsSettled`, `pokeLendingSupplier`, `refreshAssistantReadiness`, `startRenders`, `startServers`
-- **filmopen_plugins_ui** — uses `PluginsTab`, `openPluginDocs`
+- **filmopen_plugins_ui** — uses `PluginUpdateDiscovery`, `PluginsTab`, `StackPicker`, `openPluginDocs`
 - **filmopen_plugin_dev** — uses `showPluginDevPage`
-- **filmopen_render** — uses `BackendRenderManager`, `ManagedRenderProducer`, `RenderAttentionManager`, `RenderBackend`, `RenderJob`, `RenderManager`, `RenderPhase`, `RenderRequest`, `RenderRoute`, `isRenderJobId`, `renderProducerKind`
-- **filmopen_render_ui** — uses `Function`, `GpuPage`, `GpuStatus`, `GpuStatusKind`, `RenderQueue`, `RenderQueueItem`, `gpuSessionsProvider`, `gpuStatusProvider`, `mintedLinks`, `mintedMedia`, `prepareDialogue`, `prepareRender`, `prepareRenderBeforeWriting`, `refreshLocalStatus`, `registerAutoReferences`, `registerMachineCommand`, `registerRenderCommands`, `renderActionOver`, `renderQueueProvider`, `renderResolutionsOf`, `renderSettingsPicked`, `renderSettledValue`, `renderSmallestResolution`
+- **filmopen_render** — uses `BackendRenderManager`, `ManagedRenderProducer`, `RenderAttentionManager`, `RenderBackend`, `RenderCandidate`, `RenderDestination`, `RenderJob`, `RenderManager`, `RenderNotReady`, `RenderOptions`, `RenderOrigin`, `RenderPhase`, `RenderQuote`, `RenderRefusal`, `RenderRequest`, `RenderRoute`, `ServerSessions`, `isRenderJobId`, `renderMediaKindOf`, `renderProducerKind`, `voiceDesignKind`
+- **filmopen_render_ui** — uses `AutopilotParts`, `ClipOptionsRequest`, `DialogueLimits`, `Function`, `GpuPage`, `GpuStatus`, `GpuStatusKind`, `ModelOptions`, `RenderModel`, `RenderOffer`, `RenderPick`, `RenderQueue`, `RenderQueueItem`, `RendersWithController`, `autopilotAssetsPartOver`, `autopilotDriverOver`, `bindVoice`, `checkedBatchesProvider`, `clipOptionsNotHeld`, `gpuSessionsProvider`, `gpuStatusProvider`, `heldClipOptionsProvider`, `mintedLinks`, `mintedMedia`, `prepareDialogue`, `prepareRender`, `prepareRenderBeforeWriting`, `refreshLocalStatus`, `registerAutoReferences`, `registerMachineCommand` and 14 more
+- **filmopen_forms** — uses `promptWriterTokens`
+- **filmopen_prompt_ui** — uses `ModelPicker`, `ModelPickerRow`
+- **filmopen_text_ui** — uses `ProseReporting`
+- **filmopen_stage_ui** — uses `StageSetPictures`, `registerStageCommands`
 - **filmopen_timeline_ui** — uses `MonitorViews`
 - **filmopen_engine** — uses `EngineException`, `FakeEngine`, `LoggingEngine`, `MediaProbe`, `TimelineEngine`
 - **filmopen_engine_android** — uses `AndroidEngine`
@@ -46,11 +53,9 @@ A desktop browser for **FilmOpen projects**: a folder of plain JSON files that d
 - **filmopen_automation (dev)** — uses nothing by name the digest could see
 - **filmopen_exchange (dev)** — uses nothing by name the digest could see
 - **filmopen_tree (dev)** — uses nothing by name the digest could see
-- **filmopen_forms (dev)** — uses nothing by name the digest could see
 - **filmopen_compare (dev)** — uses nothing by name the digest could see
-- **filmopen_prompt_ui (dev)** — uses nothing by name the digest could see
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
-- **filmopen_cloud (dev)** — uses nothing by name the digest could see
+- **filmopen_stage (dev)** — uses nothing by name the digest could see
 
 Third-party: flutter_riverpod, file_selector, shared_preferences, app_links, http.
 
@@ -70,12 +75,37 @@ No package of FilmOpen.
 - **class `_PastePlain`** — The paste-as-plain-text keys, as the log names them.
   - `final String keys`
 - **class `DraftsBeforeExit`** — Closing the window writes every open draft before the app exits.
-  - `const DraftsBeforeExit({super.key, required this.child})`
-  - `final Widget child`
+  - `const DraftsBeforeExit({super.key, required this.child, this.requestExit})` — Wraps the app, with an optional exit-request seam for tests that must never end their process.
+  - `final Widget child` — The app whose drafts are written before exit.
+  - `final Future<void> Function()? requestExit` — Requests the watched close; null uses the platform's cancelable exit through the ordinary exit listener.
   - `static const Duration limit` — The whole exit's budget: the leaving, then the exit tasks with what it left.
   - `static const Duration quick` — How long the leaving is waited for, at most, out of [limit].
   - `static const Duration savingAfter` — How long the leaving runs before *Saving changes…* shows.
 - **class `_DraftsBeforeExitState`**
+- **enum `_ExitChoice`**
+  - values: `close`, `keepOpen`, `retry`
+- **variable** `const _rendersRunning` — The phases of a render that closing ends: being sent, made or fetched (#2793).
+- **function** `bool _rendering(RenderJob job)` — Whether closing ends [job] or loses what it made: being sent, made or fetched, or ended with its terminal record not saved (`settling`, code `journal`), its end held only in memory and restored as interrupted (#2793).
+- **function** `List<RenderJob> _pendingRenders()` — The renders closing would end or leave waiting: running, or queued (#2793).
+- **function** `MediaKind _renderKind(Catalogue? catalogue, RenderJob job)` — The medium [job]'s model makes, by its catalogue entry: a voice design counts as a voice, and a model the catalogue does not know as [MediaKind.other].
+- **function** `List<Map<String, Object?>> _renderFacts(List<(RenderJob, MediaKind)> renders)` — Each render as the exit's log carries it: its id, kind, model, route, phase and age since it was asked.
+- **function** `String? _rendersSentence(AppLocalizations l10n, List<(RenderJob, MediaKind)> renders, {required bool ask})` — The exit question's words for [renders], null for none: those running counted by kind, then those waiting, and with [ask] the question itself, where no sentence of the sync's asks it (#2793).
+- **typedef** `typedef _ExitState` — What the exit question shows: its rows, the local changes left, whether sync completed, and the older versions' failures a newer upload of the same path superseded, each `{path, id, phase, code, by}`.
+- **typedef** `typedef _ExitFile` — One file the exit question lists: its path, the name shown, its worst job's phase, code and percent, and its jobs.
+- **class `_ExitUploadWatch`** — One pending close, retaining only its film, captured uploads, listeners and elapsed time.
+  - `final ProviderContainer container` — The providers observed for this pending close.
+  - `final SyncAppBinding binding` — The binding whose pending uploads determine completion.
+  - `final String key` — The film whose close is pending.
+  - `final Set<String> ids` — The uploads captured when the watch was armed.
+  - `final cancellations` — The subscriptions released when this watch ends.
+  - `final clock` — The elapsed time since this watch was armed.
+  - `List<JobView>? pending` — The last pending upload snapshot logged by this watch.
+  - `int page` — The currently observed navigation page.
+  - `bool ready` — Whether the original exit callback has answered cancel.
+
+### `lib/autopilot_composition.dart`
+
+- **function** `AutopilotDriver autopilotForApp(Ref ref)` — Installs the driver with the forms' tokens, the assets part and the export part.
 
 ### `lib/binding.dart`
 
@@ -90,10 +120,10 @@ No package of FilmOpen.
 
 - **typedef** `typedef CompDraft` — A comp's draft and, for each of its `source` ids, the local file it is.
 - **typedef** `typedef CompProbe` — Measures the file at a path: the selected timeline engine's `probe` (§19.1).
-- **function** `Future<CompDraft> compDraftOf(FilmProject project, MediaStore? store, SetRecord comp, {Author? viewer, CompProbe? probe})` — Maps [comp] to the comps service's draft JSON, each medium resolved through [store] to a local file (§6.17).
-- **function** `Future<void> _probed(Map<String, Object?> media, String path, CompProbe probe, void Function(Map<String, Object?> data) step)` — Fills a clip's missing width, height and duration, or a sound's missing duration, from [probe] (§6.17): the record's facts first; a refused probe leaves them unknown.
+- **function** `Future<CompDraft> compDraftOf(FilmProject project, MediaStore? store, SetRecord comp, {Author? viewer, CompProbe? probe, Catalogue? catalogue})` — Maps [comp] to the comps service's draft JSON, each medium resolved through [store] to a local file (§6.17).
+- **function** `Future<void> _probed(Map<String, Object?> media, String path, CompProbe probe, void Function(Map<String, Object?> data) step)` — Fills a video's missing width, height and duration, or a sound's missing duration, from [probe] (§6.17): the record's facts first; a refused probe leaves them unknown.
 - **function** `Future<String> _fileOf(ProjectMedia found, MediaStore? store)` — The local file [found] is, or a refusal saying why there is none.
-- **function** `({Map<String, Object?> media, String kindFrom}) _mediaOf(FilmProject project, ProjectMedia found, Map<String, dynamic> item, int n, String referenc…` — One media entry of the draft — the item's ids, its kind and label, what its record measured and asked — and whether its kind came from the take's deliverable or the file.
+- **function** `({Map<String, Object?> media, String kindFrom, String priceSource, List<Map<String, String>> omitted}) _mediaOf(FilmProject project, ProjectMedia f…` — One media entry of the draft — the item's ids, its kind and label, what its record measured and asked — whether its kind came from the take's deliverable or the file, and what the summary left out.
 - **function** `String _nameOf(FilmProject project, String? source, Author? viewer)` — The entity's name in use for [viewer], from the version stem the item was made for; the stem where none is found.
 - **variable** `const kCompsPublishHost` — The comps publishing service of this build: the development service in a build with development mode (§6.17).
 - **variable** `const _definiteRefusals` — The revision codes after which a revision is not published (`filmopen_comps`'s INTEGRATING.md); `not-found` counts only as the account that began it, which the page ensures before it checks.
@@ -103,8 +133,9 @@ No package of FilmOpen.
   - `final FilmProject? Function() project` — The open project, null while none is.
   - `final MediaStore? Function() store` — The open project's media store, null where it has none.
   - `final Author? Function() viewer` — The viewer, whose names in use label the media.
+  - `final Catalogue? Function()? catalogue` — The catalogue, whose platforms' kinds say which renders cost nothing; null before it is read.
   - `final Future<String?> Function() account` — The signed-in account's id, null while nobody is signed in.
-  - `final CompProbe? probe` — Measures a clip or a sound whose record lacks its facts; null where no engine measures.
+  - `final CompProbe? probe` — Measures a video or a sound whose record lacks its facts; null where no engine measures.
   - `final CompsAccessToken accessToken` — The account's fresh token, asked for only when a request goes.
 
 ### `lib/consts.dart`
@@ -117,12 +148,24 @@ No package of FilmOpen.
 - **getter** `String get appVersionWithBuildNumber` — `0.1.0+dev`: the version the device's registration sends.
 - **getter** `String get appBuildStamp` — The build's stamp, shown on About and sent with the device's registration (`filmopen_state`'s `build_stamp.dart`).
 
+### `lib/groups_composition.dart`
+
+- **function** `CommunityGroups groupsForApp(ProviderContainer container, CommunityGroups inner)` — The application's groups client: [inner], whose successful `accept` then asks the Cloud session once more (§6.10).
+- **class `CloudRereadGroups`** — [CommunityGroups] that passes every call to [inner] and, after a successful [accept], calls [reread] once.
+  - `const CloudRereadGroups(this.inner, this.reread)` — Passes through to [inner]; [reread] is the Cloud session's re-read, answering whether it was answered.
+  - `final CommunityGroups inner` — The account's groups client.
+  - `final Future<bool> Function(String reason) reread` — Asks the Cloud session again for the reason it is given; true when the website answered.
+
 ### `lib/insertion_attention.dart`
 
 - **class `AttentionInsertionService`** — The application's insertion service with exact manager attention.
   - `AttentionInsertionService(this.insertion, this.manager)` — Composes the installed insertion and render manager without changing their shared contracts.
   - `final InsertionService insertion` — The service that owns insertion, binding and film mutation.
   - `final RenderManager manager` — The manager that owns render attention policy and its offered actions.
+
+### `lib/key_funding.dart`
+
+- **function** `bool ownKeyStoredFor(String platform, List<PluginKeyOwner> owners, Map<String, KeyState> keys, Set<String> absent)` — Whether the person's own key for [platform] is saved and not lost from the keyring (§6.6, §6.7).
 
 ### `lib/library_file_io.dart`
 
@@ -134,20 +177,79 @@ No package of FilmOpen.
 - **function** `bool fileExists(String path)` — Never: the web has no disk to look on.
 - **function** `void openAndClose(String path)` — Never reached: the web never looks for a library.
 
+### `lib/linux_window_chrome.dart`
+
+- **class `LinuxWindowChrome`** — The Linux runner's window commands and its reported maximized state.
+  - `LinuxWindowChrome()` — A null state leaves the window controls to the host platform.
+  - `static const Size controlsSize` — The space the four buttons occupy at the upper-right window edge.
+  - `bool get moveArmed` — Whether the next primary press in the window begins a native move.
+  - `Future<void> connect()` — Connects only when the Linux runner offers controls for the main window.
+  - `Widget wrapTitle(Widget title)` — Lets the assistant's title drag the main window or toggle maximize on a double-click; the drag is logged at its start and end, with its time (§9.1).
+  - `Widget withMoveShortcut(Widget child)` — Lets Escape leave move mode wherever focus is inside the window.
+  - `Widget moveSurface(BuildContext context)` — Takes pointer presses for the native move while the hand is selected.
+  - `Widget buttons(BuildContext context)` — The four corner actions, with a Restore button while maximized.
+
 ### `lib/main.dart`
 
+- **function** `({String id, int? version})? publicProjectId(Uri uri)` — Reads the public startup query: a lower-case UUID and an optional `v`, a bad `v` opening nothing (§7).
+- **function** `PublicProjectSource? publicStartSource(Uri page)` — The web start's public source: the page's origin, `?public=` and `&v=` (§7); null when the query opens none.
 - **function** `Future<void> main(List<String> arguments)` — [arguments] is the command line.
-- **function** `Future<void> runFilmOpen(List<String> arguments, {SharedPreferencesWithCache? isolatedPreferences, void Function()? afterRuntimeAttached})` — Starts the app, with preferences of an agent build's own where it supplies them.
+- **function** `Future<void> runFilmOpen(List<String> arguments, {SharedPreferencesWithCache? isolatedPreferences, void Function()? afterRuntimeAttached, List<Over…` — Starts the app, with preferences of an agent build's own where it supplies them, and [overrides] appended to the root container's (the agent build's fixture library; the product passes none).
 - **function** `void logFlutterError(FlutterErrorDetails details)` — Writes a Flutter error report to the log: its library, its context — what was being done, as the reporter said —, the exception and the stack.
 - **variable** `const _media3Notice` — AndroidX Media3's notice on the licence page (§19.16): Apache-2.0, by reference, as Media3 publishes it.
+- **function** `DebugPrintCallback consoleLineWriter()` — The console's writer for log lines: each line at once, on every platform.
+- **function** `String consoleMode({required bool console, required bool fileWrites})` — What `app.started` says of the console: `none`, `all`, or `warnings` beside a log file that writes (§6.2).
 - **function** `Future<void> _startLog()` — Opens the log before anything else can fail.
 - **variable** `const _remoteControlKey` — Where *Remote control*'s switch is kept: a preference of this device, off when never set (§6.6c).
 - **class `_PreferenceSlugs`** — The device's claimed name kept in the app's preferences, under the key the registrar scopes (§6.6b).
   - `final SharedPreferencesWithCache preferences`
 
+### `lib/model_routes.dart`
+
+- **variable** `const _images`
+- **variable** `const _localSignals` — Signals resolved against the last discovery, without another route read.
+- **variable** `final settingsModelMedia` — The media keys Settings offers in order, with the catalogue tags whose families each box lists; a shot type's box lists only the entries its predicate accepts ([settingsModelAccepts]).
+- **variable** `final settingsModelGroups` — The heading each media key's box sits under (§9.4), in the page's order: `characters`, `locations`, `props`, `scenes`, `scenes/clips` (the Shots heading inside Scenes) and `shared` (Project and shared).
+- **function** `bool settingsModelAccepts(String kind, Map<String, Object?> json)` — Whether the box of [kind] lists the catalogue entry [json]: a shot type's by its predicate, any other by its tag.
+- **function** `Map<String, Object?> modelRouteJson(RenderCandidate candidate)` — A candidate as the log and the recommendation basis carry it: its route, place, words, funding and readiness.
+- **function** `Future<Map<String, List<RenderCandidate>>> readModelRoutes(Catalogue catalogue, RenderBackend? backend, {required String why, Map<String, List<Rend…` — Reads the routes of every catalogue entry whose tag a media key lists, each entry once and all at once (§9.4); none where no [backend] runs here.
+- **function** `Map<String, Object?> _json(Map<String, List<RenderCandidate>> byEntry)`
+- **variable** `final modelRoutesBackendProvider` — The render backend Settings → Models reads routes through: the application's, where it runs one.
+- **function** `Future<({Map<String, Object?> options, bool incomplete})> resolveStoredRenderRoutes(Catalogue catalogue, Map<String, List<RenderCandidate>> byEntry…` — Resolves stored media/stage choices and their selector values without discovery or option reads.
+- **class `ModelRoutes`** — What Settings → Models draws from, kept for the application's life (§9.4).
+  - `const ModelRoutes({this.catalogue, this.byEntry = const {}, this.backend, this.reading = false, this.recommending = false, this.ended = false, this…` — Nothing read yet.
+  - `final Catalogue? catalogue` — The catalogue the last read used; null before one ended.
+  - `final Map<String, List<RenderCandidate>> byEntry` — Each listed entry's routes, as the last read that ended found them.
+  - `final RenderBackend? backend` — The backend the last read asked; null where none runs here.
+  - `final bool reading, recommending` — Whether a read, or a recommendation, is under way.
+  - `final bool ended` — Whether a read has ended, so that an empty one may say so.
+  - `final bool failed` — Whether the last read failed: its rows, if any, are the read before it.
+  - `final String? said` — The code of the last recommendation that gave no answer, said under the buttons; null where it gave one.
+  - `final bool notSaved` — Whether the last recommendation's answer, or its basis, was kept for this session only.
+  - `final Map<String, Object?>? textRoutes` — Each text entry's routes as the last basis read them (`{plugin, platform, funding, slot, ready}`); null before one.
+- **variable** `final modelRoutesProvider` — Settings → Models' routes, read once and again on changed signatures or unresolved stored options (§9.4).
+- **class `ModelRoutesController`** — Keeps route reads, recommendations and snapshot stores in order.
+  - `void start(String from)` — Listens to every signal that can change the routes and starts the first read; once, whoever asks first.
+  - `Future<void> read(String why)` — Reads changed or incomplete routes in order and resolves local choice and recommendation signals without rediscovery.
+  - `Future<void> refresh()` — Refreshes discovery and awaits the person's recommendation in the route loop.
+
+### `lib/open_link.dart`
+
+
+### `lib/open_link_stub.dart`
+
+- **function** `void openLink(String link)` — Browser hand-off only; native platforms already consume the link (§9.1).
+
+### `lib/open_link_web.dart`
+
+- **function** `external set _href(String value)`
+- **function** `void openLink(String link)` — Let the browser offer the installed handler (§9.1).
+
 ### `lib/queue_composition.dart`
 
-- **function** `void listenQueue(ProviderContainer container)` — Starts terminal listening before restore and settles when the open film or viewer changes (§6.15).
+- **function** `void listenQueue(ProviderContainer container)` — Starts terminal and active-batch listening before restore and settles on film or viewer changes (§6.15).
+- **variable** `final _batchActivityProvider` — Publishes this app's current work without treating saved status as local activity.
+- **function** `Map<String, Object?>? queueEstimateOf({Map<String, Object?>? request, String? reason, String? model, ({RenderRoute route, RenderDestination? destin…` — The estimate a preparation offers an approval (§9.3): its [request] on stand-in words; for a design refused `no-preview-text` before its audition text is written, its [model] on the exact route, destination and stage…
 - **function** `QueueRunner queueRunnerOver(Ref ref)` — The runner the app installs over [queueRunnerProvider]: this app's [RenderQueue] and `InsertionService.current`.
 - **class `AppQueueRunner`** — Runs the render queue's passes and reads its items' jobs; a pass's start and end are told on [changes].
   - `AppQueueRunner(this.queue, this.container, {@visibleForTesting this.backend})` — A runner over [queue] and [container]; [backend] replaces the current manager's in a test.
@@ -156,15 +258,24 @@ No package of FilmOpen.
   - `final RenderQueue queue` — The app's one render queue, whose lock is this app's.
   - `void dispose()` — Ends [changes]' own part.
 
+### `lib/screens/community_page.dart`
+
+- **class `CommunityPage`** — The rail's *Community* (§9.1): the heading, then three tabs — *Tutorials*, *Features*, *Teams* — opening on *Tutorials*, each an empty state saying what will fill it.
+  - `const CommunityPage({super.key})`
+- **enum `_CommunityTab`** — The page's tabs, by their names in the log.
+  - values: `tutorials`, `features`, `teams`
+- **class `_CommunityPageState`**
+
 ### `lib/screens/dashboard.dart`
 
 - **function** `Future<String?> sendingToken(Future<String?> Function() fresh, { bool Function(Object error) refused = sessionRefused, })` — The session's token for sending a recording, from [fresh]: null — the sign-in, with nothing sent (Software Specification §6.8) — where the account's server refuses the session, as [refused] tells; any other failure st…
 - **function** `bool sessionRefused(Object error)` — Whether [error] is the account's server refusing the session — a refresh token revoked, used up or expired: an error the account reads as a failure, answered with a `4xx`.
-- **variable** `final _shareSignInProvider` — The Share page's sign-in, by the open film's target when a row asks (§9.7).
-- **class `_ShareSignIn`** — A row's sign-in: the account's for a film on FilmOpen Cloud — the account's popup, then a wait for it to be signed in, at most 30 s — and the Sharing model's Google sign-in for any other.
+- **variable** `final _shareSignInProvider` — Activity's sync-row sign-in, by the open film's target when a row asks (§9.7).
+- **class `_ShareSignIn`** — A row's sign-in: the account's for a film on FilmOpen Cloud — the account's popup, then a wait for it to be signed in, for as long as the person takes — and the Sharing model's Google sign-in for any other.
   - `final Ref ref`
   - `Future<bool> begin(String job, String reason)`
   - `void cancel(String job)` — Ends the wait the job [job] started: the account's where it was the account's, else Google's.
+- **class `_ShareDoor`** — The project page's *Share* door (§9.4): the prompt where the film is not on FilmOpen Cloud, then the dialog.
 - **class `Dashboard`** — The window: a narrow navigation rail on the left, one page on the right.
   - `const Dashboard({super.key})`
 - **class `_DashboardState`**
@@ -173,6 +284,7 @@ No package of FilmOpen.
 - **class `_MenuButton`** — The menu button at the upper left of a narrow window, floating over the page's first row (§9.1): it opens the drawer, and while the drawer is open it is a back arrow that closes it.
   - `final bool open`
   - `final VoidCallback onPressed`
+  - `final void Function(SceneBlocksDrag drag) onBlocksOver` — A scene's blocks dragged onto the button: it takes none of them.
 - **variable** `const double kRailWidth` — The rail's width; the page begins past it and its divider.
 - **class `_NavRail`**
   - `final int index`
@@ -180,36 +292,80 @@ No package of FilmOpen.
   - `final int costing` — How many GPU servers started from this app may still cost: GPU's badge, none at 0.
   - `final GpuStatus gpu` — The option a render will use: GPU's two lines.
   - `final ValueChanged<int> onSelected`
-- **class `_HelpButton`** — The rail's ?: opens the support dialog — *Get Support*, where a recording starts, and *About* — and is a stop button while a recording runs.
+- **class `_HelpButton`** — The rail's ?: opens the help popup — *How Do I?*, and *Report an issue*, where a recording starts — and is a stop button while a recording runs.
+- **class `_ProjectRailButton`** — The rail's Project button: the open project's name and its cover's thumbnail, *Project* and the standard icon while nothing is open (§9.1).
+  - `final bool selected`
+  - `final VoidCallback onTap`
+- **class `_RailCover`** — A cover at the icon's 24 px, a rounded square; the standard icon while it loads and where it cannot be read.
+  - `final ImageProvider image`
+  - `final String? path` — The cover's reference, as the project file names it.
+  - `final String? source` — Where its picture is read from: the thumbnail's or the file's path.
+  - `final bool selected` — Project is the open section when a Cinema Black ring surrounds its cover (§9.1).
+  - `final Widget fallback`
+- **class `_RailCoverState`**
 - **class `_RailButton`**
   - `final String identifier` — The semantics identifier an agent taps.
-  - `final String label`
+  - `final String label` — The name under the icon, on one line, ellipsised at the rail's width; the tooltip says it whole.
   - `final IconData icon`
   - `final IconData selectedIcon`
+  - `final Widget? picture` — Drawn in the icon's place where given, selected or not: the open project's cover (§9.1).
   - `final bool selected`
   - `final VoidCallback onTap`
   - `final int badge` — The count the icon's badge shows, none at 0; [badgeLabel] says what it counts, after the button's name in its tooltip and its label.
   - `final String? badgeLabel`
   - `final List<String> lines` — Lines under the label, one line each, ellipsised rather than wrapped — a lone line has the room of two, as the account's lone status line has —; said by the tooltip after the badge's sentence, then [linesNote], and so…
   - `final String? linesNote` — What the tooltip adds after [lines].
+  - `final Color? linesColor` — The colour of [lines], where they say a state in colour; null keeps the label's.
 - **class `_FinishingDialog`** — The modal the rail's stop shows from the press until the recording is written (§6.8): a spinner, *Finishing the recording…* and the step under way.
   - `final ValueListenable<String> step`
+- **function** `Widget _serverStackPicker(BuildContext context, { required StackChoices choices, required String stack, required Set<String> ticked, required Value…` — The stack picker of an engine's plug-in page, drawn in the server window and the window that adds options to a running server with the identifiers `servers.stack:<id>` and `servers.option:<id>`, each option's own line…
+
+### `lib/screens/public_link.dart`
+
+- **class `PublicLinkConsumer`** — Confirms public links for the dashboard's lifetime before downloading a local copy (§9.1).
+  - `const PublicLinkConsumer({super.key})`
+- **class `_PublicLinkConsumerState`**
+- **function** `Future<void> offerPublicLink(BuildContext context, Uri page)` — Hands the public page to the installed app; with no download yet, its dialog offers Close alone (§9.1).
 
 ### `lib/screens/settings_models.dart`
 
-- **variable** `const settingsModelKinds` — The kinds of render Settings → Models offers a default for, in their order: those a place asks by (§9.4).
-- **typedef** `typedef _Model` — A model with a route here, its routes one per plug-in, platform and key — the place within a route is the render's to choose.
-- **class `SettingsModelsTab`** — Settings → Models (§9.4): at *Prototype* or *Final*, the default model of each kind of render that has a model with a route here, and the assistant's text model.
-  - `const SettingsModelsTab({super.key, this.backend})` — The page; [backend] answers which routes run each model, the application's where none is given.
-  - `final RenderBackend? backend`
+- **function** `bool _sameRoute(RenderRoute? a, RenderRoute? b)` — Route identity excludes the stack, which is a separate stored variant.
+- **typedef** `typedef _Route` — A model family with routes grouped by plug-in, platform, key and program.
+- **function** `RenderCandidate? _placeOf(_Route route)` — The place a render of [route] opens, as its preparation chooses for a choice that names none: the first ready place that is not a manual offer, else the first (#2106).
+- **typedef** `typedef _Model`
+- **variable** `const _dontUseValue` — The pull-down's value for *Don't use*: no model id is empty, so it is never a model's row (§9.4).
+- **variable** `const _savedValue` — The pull-down's value for a saved choice no longer offered here, shown as itself and unavailable (§9.4).
+- **function** `({String name, String nameFrom, String plugin})? _savedUnavailable(Catalogue? catalogue, String kind, Map<String, Object?>? entry)` — What a saved choice of [kind] reads as where it is no longer offered here (§9.4): its family by the catalogue's name, else by its id, and the plug-in its saved route — else the entry's own `plugin` — runs through, by…
+- **function** `String? _programMissing(Iterable<_Route> routes)` — The plug-in, by tag, whose program is not installed on this device where it is why none of [routes] is ready.
+- **class `SettingsModelsTab`** — Settings → Models (§9.4) chooses a model family per media type with a route here, after Text and Speech service.
+  - `const SettingsModelsTab({super.key})` — The page, drawn from the routes [modelRoutesProvider] keeps.
 - **class `_SettingsModelsTabState`**
-- **class `_KindRow`** — One kind's default at one stage: its model, and the route where the model has more than one.
+- **function** `List<String> _headingsBefore(String? before, String group)` — The headings to draw between a box of group [before] (null at the first) and one of group [group]: `scenes/clips` is Shots inside Scenes, so Scenes is drawn above it where the group before was not of Scenes.
+- **class `_GroupHeading`** — A plain heading over a group of boxes (§9.4): larger for a group, smaller for Shots inside Scenes.
+  - `final String group`
+- **class `_KindRow`** — One media type's family and route choice at the effective editing stage.
   - `final String kind`
+  - `final String assistant`
   - `final String stage`
   - `final List<_Model> models`
   - `final Catalogue catalogue`
   - `final RenderBackend? backend`
 - **class `_KindRowState`**
+- **function** `({Map<Object?, Object?>? row, String status}) _recommendation(Map<String, Object?> answer, String media, String stage, {required bool choosing, boo…` — The stored recommendation for [media] at [stage] and what its line does (§9.4): `none` without one, `hidden` while the box holds a choice ([choosing] false), else `shown` where a route the box offers ([offers]: its fa…
+- **function** `bool Function(Object?, Object?, Object?) _mediaOffers(List<_Model> models)` — Whether one of [models]' routes runs [model] on [platform], from [plugin] where one is named.
+- **function** `bool Function(Object?, Object?, Object?)? _textOffers(Map<String, Object?>? routes, Catalogue? catalogue)` — Whether a text route read runs [model]'s family on [platform], from [plugin] where one is named; null before a read.
+- **function** `String _emptyWhy(Map<String, Object?> answer, {List<_Model>? models, Map<String, Object?>? textRoutes, bool recommending = false, String? said, boo…` — Why a box on the assistant has no recommendation (§9.4), first that holds, each from a known outcome: `asking` while the assistant is asked; `pending` while a text route waits on its credit answer, which holds the bac…
+- **function** `Widget _recommendedLine(BuildContext context, Catalogue? catalogue, String media, String stage, {bool choosing = true, List<_Model>? models, Render…` — Shows stored picture input-kind choices and other media's assistant recommendation, or the stored reading where it runs on a server, named by the server (§9.4).
+- **function** `String? _serverPlace(Map<Object?, Object?> reading)` — The label of the server the person started here that a stored reading's candidate runs on, or null where it runs elsewhere: the servers a running server's priority takes (§9.4).
+- **function** `Widget _modelReading(BuildContext context, Catalogue? catalogue, Map<Object?, Object?> row, String status, {String? kind, required String media, re…` — Names one selected model, platform and settings, with its input kind and availability; on a server the person started (`place`), *FilmOpen on the server* with the model under it.
+- **function** `String? _renderSizeLock(AppLocalizations l10n, FilmProject? project, Entity? record, Author? viewer, Guards guards)` — The same access decision and reason the project form uses, with the film-level missing cases.
+- **function** `({String? note, String? at, Map<String, Object?> size}) _modelSize(AppLocalizations l10n, Catalogue catalogue, String model, String? variant, Strin…` — Describes a placed pick without claiming a maximum when any listed size remains unreadable.
+- **function** `Map<String, Object?> _settingsOf(Map<String, Object?>? entry)` — The values a media choice keeps in its `settings`, empty where it keeps none.
+- **function** `String _reasonOf(AppLocalizations l10n, AssistantModelChoice choice, String reason)` — [choice]'s refusal [reason] in words; a missing key names the provider plug-in whose key is missing, by its name, as the assistant's dock does (#2515).
+- **class `_ImageAnalyzerCard`** — The model that analyzes a picture, chosen by the person: *Analyze* on a character's picture opens the chosen assistant's action bound to it, on it alone, and none chosen runs none (§9.3, §9.4).
+  - `final Catalogue? catalogue` — The page's catalogue, whose entries say which models read pictures; null until it is read.
+  - `final String assistantName` — The chosen assistant's name, which its entry *(name) chooses* names.
+- **class `_ImageAnalyzerCardState`**
 
 ### `lib/screens/settings_page.dart`
 
@@ -217,16 +373,20 @@ No package of FilmOpen.
   - `const SettingsPage({super.key})`
 - **class `_SettingsPageState`**
 - **variable** `const generalListKey` — The key of General's list, which a test scrolls.
-- **function** `List<(int, String, IconData)> _pages(AppLocalizations l10n)` — Settings' pages, in their order: each one's tab, name and icon.
+- **function** `List<(int, String, IconData)> _pages(AppLocalizations l10n, bool publicView)` — Settings' pages, in their order: each one's tab, name and icon.
+- **function** `String _pluginGroupLabel(AppLocalizations l10n, PluginSettingsGroup group)`
 - **class `_PageTab`** — A page as a tab to the semantics: its name, whether it is the one shown, and a tap that shows it — the one shape the list's rows and the pull-down's stand-ins share (§9.4).
   - `final bool selected`
   - `final Widget child`
 - **class `_SettingsList`** — The list beside the page, at the browser's sidebar: the title, then one row per page, the page shown drawn as the tree draws its selected row.
   - `final Widget title`
   - `final int selected`
+  - `final PluginSettingsGroup? pluginGroup`
+  - `final ValueChanged<int> onPage`
+  - `final ValueChanged<PluginSettingsGroup> onPluginGroup`
 - **class `_SettingsPicker`** — The labelled pull-down above the page below 700 px of window, with the list's two pages (`settings.page`).
   - `final int selected`
-- **class `_LanguagePullDown`** — The language (§9.4): a pull-down drawn as the microphone's beside it is, with room for the languages to come — *System* first, chosen while no language is and keeping none, never the one it resolves to; then each lang…
+  - `final ValueChanged<int> onPage`
 - **function** `Future<bool> _openPluginDocs(Uri uri)` — A plug-in's guide opened in the browser, and the address logged: a public page of the documentation site, which says which site this build's **Docs** reaches (§9.4).
 - **class `_GeneralTab`** — The cards Settings always had.
 - **class `_ExportEncoderCard`** — *Export encoder* (§9.4, §19): *Automatic* or *Software only*, the encoder the dock's MP4 export asks for.
@@ -236,12 +396,10 @@ No package of FilmOpen.
   - `final VoidCallback onRetry`
 - **class `_IdentityCard`** — The username (§9.4): its box, and what came of the last change.
 - **class `_IdentityCardState`**
-- **class `_LibraryCard`** — The shared library folder (§14.5): where it is, choose another, go back to the app's own.
-- **class `_WriterCeilingCard`** — The spending limit a scriptwriter's chat stops at (§9.4), in USD per message: empty is no limit.
-- **class `_WriterCeilingCardState`**
 - **class `_LogsCard`** — The log: verbosity, and where the file is.
-- **class `_DevelopmentCard`** — Development mode (§9.5): whether the rules about who may do what warn instead of refusing.
-- **class `_AboutCard`**
+- **getter** `bool get _pluginDevAvailable` — Whether this build offers the plug-in developer page and the folder of plug-ins being written: **every desktop build where plug-ins run, with no switch before them** (§9.4a).
+- **class `_DevelopmentCard`** — Development (§9.4a, §9.5): the plug-in developer page and the development folder where [_pluginDevAvailable], then whether the rules about who may do what warn instead of refusing, in a build that has development mode.
+- **class `_AboutCard`** — About (§9.4): the build, the specification, the app's folders and the open-source notices, a card of its own.
 - **function** `Entity? selectedEntity({FilmProject? project, Selection? selection, Author? viewer})` — The entity the tree has selected, where it has one — **the developer page's *Save what it makes to*** — or null where it names no one version.
 - **function** `Entity? devPageSource(WidgetRef ref)` — [selectedEntity] read from the providers, for the two screens that open the developer page.
 - **class `_DevelopmentFolder`**
@@ -255,21 +413,40 @@ No package of FilmOpen.
   - `final T selected`
   - `final ValueChanged<T> onChanged`
 
+### `lib/screens/share_dialog.dart`
+
+- **class `ShareDialog`** — The project page's *Share* (§9.4): who has the open FilmOpen Cloud film, in a dialog — full screen below 700 px of window.
+  - `const ShareDialog({super.key})` — The dialog.
+  - `static Future<void> show(BuildContext context)` — Opens the dialog over [context], after the prompt where the open film is not on FilmOpen Cloud: full screen below `Breakpoints.treeInDrawer` of window, else a card.
+- **class `_ShareDialogState`**
+
 ### `lib/screens/support_dialog.dart`
 
-- **class `SupportDialog`** — The rail's ?: *Get Support*, where a person starts a recording, and *About* — the app, its version, the specification it reads and the open-source notices.
-  - `const SupportDialog({super.key, required this.onRecord, required this.onSendReport})`
-  - `final VoidCallback onRecord` — Starts a recording; called after the dialog is gone.
+- **class `SupportDialog`** — The rail's ?: *How Do I?*, where a person asks how to do something, and *Report an issue*, where a person starts a recording (Software Specification §6.8).
+  - `const SupportDialog({super.key, this.publicView = false, required this.onRecord, required this.onSendReport, required this.onSend})`
+  - `final bool publicView` — The public view omits the recording/report tab (§9.1).
+  - `final void Function(String description, bool withProject) onRecord` — Starts a recording that carries [description] and [withProject] to its stop; called after the dialog is gone.
+  - `final void Function(String description, bool withProject) onSend` — Sends a report of [description] without a recording, with the project and the log where [withProject]; called after the dialog is gone.
   - `final void Function(String stamp) onSendReport` — Opens the recording with that stamp to describe and send it; called after the dialog is gone.
-- **class `_TabInView`** — The tab the dialog's tab bar has selected, as tall as its content.
+- **class `_SupportDialogState`**
+- **class `_TabInView`** — The tab the dialog's tab bar has selected, as tall as its content; [onTab] is told of the tab drawn.
   - `final List<Widget> tabs`
+  - `final ValueChanged<int> onTab`
 - **class `_Tab`** — One tab's content: padded, and scrolling when the window is short.
   - `final List<Widget> children`
 
-### `lib/screens/watch_page.dart`
+### `lib/screens/usage_render_output.dart`
 
-- **class `WatchPage`** — The rail's *Watch* (§9.1): tutorials and featured works, each a marked placeholder.
-  - `const WatchPage({super.key})`
+- **variable** `final _jobsByUsage` — The completed render behind each usage chain, from this device's render journal.
+- **class `_RenderRecords`** — Batches by the job that made them and the source of their output, shared by all visible Uses rows.
+  - `final byJob`
+  - `final bySource`
+  - `RenderBatch? fromReceipt(UsageChain chain)` — An older job can leave the journal while its final usage receipt and project batch both survive.
+- **variable** `final _renderRecords`
+- **variable** `final _resolved` — The last resolution logged for each usage row: a decision is logged once as it changes, never on each rebuild.
+- **class `UsageRenderOutput`** — The View link for the render that produced this use's media.
+  - `const UsageRenderOutput(this.chain, {super.key})`
+  - `final UsageChain chain` — The device's usage row.
 
 ### `lib/timeline_engine_selection.dart`
 

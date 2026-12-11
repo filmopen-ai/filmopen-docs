@@ -4,7 +4,7 @@
 
 Where the application meets the operating system and the bundle: the bundled sample and the seed library as a `ProjectSource` (`asset_source.dart`), the on-disk copy of bundled assets, the application's own folders (`app_paths*.dart`: logs, the shared library, preferences, and on a phone the projects folder, with the two doors `projectsInAppFolder` and `folderDialogsAvailable`), the file browser (`reveal*.dart`), the one door for links the operating system hands the app (`incoming_links.dart`, the device's through `app_links` in `device_incoming_links*.dart`), the microphone behind a seam (`audio_source.dart`, the device's own in `device_audio_source*.dart`), and the seams for provider keys: the credential store (`credential_store.dart`, the device's own in `device_credential_store*.dart`) and the key verifier (`key_verifier.dart`), each unavailable until an entrypoint installs another.
 
-**Flutter.** 40 files, 3,358 lines under `lib/`; 120 tests in 15 files. Barrel: `lib/filmopen_platform.dart`.
+**Flutter.** 46 files, 3,566 lines under `lib/`; 126 tests in 17 files. Barrel: `lib/filmopen_platform.dart`.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ Third-party: app_links, flutter_secure_storage, path_provider, record, flutter_w
 
 ## Used by
 
-`filmopen_account`, `filmopen_app`, `filmopen_assistant_ui`, `filmopen_device`, `filmopen_dictation`, `filmopen_drive`, `filmopen_forms`, `filmopen_keys`, `filmopen_media_ui`, `filmopen_plugin_host`, `filmopen_recorder`, `filmopen_sharing`, `filmopen_state`, `filmopen_support`, `filmopen_timeline_ui`
+`filmopen_account`, `filmopen_app`, `filmopen_assistant_ui`, `filmopen_device`, `filmopen_dictation`, `filmopen_drive`, `filmopen_forms`, `filmopen_keys`, `filmopen_media_ui`, `filmopen_plugin_host`, `filmopen_plugins_ui`, `filmopen_recorder`, `filmopen_sharing`, `filmopen_state`, `filmopen_support`, `filmopen_timeline_ui`
 
 ## Public API
 
@@ -243,6 +243,15 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `StubKeyVerifier`** — The agent build's and the tests' verifier, which opens no socket.
   - `const StubKeyVerifier()`
 
+### `lib/src/linked_file.dart`
+
+- **typedef** `typedef LinkedFileStat` — What the disk says of a linked file: whether it is there, its size in bytes and when it was last modified.
+
+### `lib/src/linked_file_stub.dart`
+
+- **variable** `const bool linksFilesByPath` — Whether this platform links files by their path on disk: never on the web, where a picked file has no path.
+- **function** `Future<LinkedFileStat?> statLinkedFile(String path)` — Answers null on the web: there is no disk path to read.
+
 ### `lib/src/monitor_window.dart`
 
 - **class `MonitorWindow`** — The door to the picture's window: whether this build can open one, and whether one is open.
@@ -260,6 +269,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Future<bool> open({required String title, required String how})` — Opens the window titled [title]; [how] says what asked (`button`).
   - `Future<void> close({required String how})` — Closes the window; [how] says what asked (`escape`, `button`, `exit`).
   - `Future<void> fullScreen(bool on, {required String how})` — Makes the window fill its screen, or leaves full screen; [how] says what asked (`key`, `button`).
+
+### `lib/src/open_file_stub.dart`
+
+- **function** `Future<({String outcome, String cause})> openInSystemApp(String path, {Future<bool> Function(Uri uri)? launch})` — Answers `unavailable` on the web: a session copy's file has no path another app could open.
 
 ### `lib/src/reveal_stub.dart`
 
@@ -320,7 +333,9 @@ Files under `lib/` the barrel does not reach; nothing outside the package may im
 - `lib/src/device_incoming_links_io.dart`: `createDeviceIncomingLinks`, `_DeviceIncomingLinks`
 - `lib/src/device_webrtc_audio_peer_io.dart`: `createDeviceWebRtcAudioPeer`, `WebRtcAudioOwnership`, `NativeWebRtcAudioPeer`
 - `lib/src/folder_watch_io.dart`: `watchFolder`
+- `lib/src/linked_file_io.dart`: `linksFilesByPath`, `statLinkedFile`
 - `lib/src/monitor_window_io.dart`: `monitorPlatform`
 - `lib/src/monitor_window_stub.dart`: `monitorPlatform`
+- `lib/src/open_file_io.dart`: `_channel`, `_launch`, `openInSystemApp`
 - `lib/src/reveal_io.dart`: `canRevealFiles`, `revealInFileManager`, `_revealLinux`, `_launch`
 - `lib/src/webrtc_audio_backend.dart`: `WebRtcAudioBackend`, `webRtcCaptureForm`, `SdkWebRtcAudioBackend`

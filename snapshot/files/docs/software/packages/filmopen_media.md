@@ -4,16 +4,17 @@
 
 Local media storage, playback values and input descriptions.
 
-**pure Dart.** 11 files, 1,365 lines under `lib/`; 84 tests in 9 files. Barrel: `lib/filmopen_media.dart`.
+**pure Dart.** 15 files, 2,073 lines under `lib/`; 180 tests in 17 files. Barrel: `lib/filmopen_media.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `Author`, `EffectiveRead`, `Entity`, `EntityGroup`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaLocation`, `MediaPlaces`, `MediaStage`, `ProjectArea`, `ProjectSource`, `ReferenceCodec`, `ReferenceKind`, `ReferenceTarget`, `RenderBatch`, `RenderItem`, `ScriptBlock`, `StaleFileException`, `Take`, `TakeName`, `baseEpoch`, `blockIdsOf`, `blockMediaGroups`, `blocksOf`, `clipSpansOf`, `coverageIntact`, `effectiveEntityOf` and 32 more
+- **filmopen_format** — uses `Author`, `EffectiveRead`, `Entity`, `EntityGroup`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaLocation`, `MediaPlaces`, `MediaSpans`, `MediaStage`, `ProjectArea`, `ProjectSource`, `PromptContextReference`, `PromptPath`, `ReferenceCodec`, `ReferenceKind`, `ReferenceTarget`, `RenderBatch`, `RenderItem`, `RenderRequestFacts`, `ScriptBlock`, `ShotSpeech`, `StaleFileException`, `Take`, `TakeName`, `UrlMedia`, `VersionStem` and 64 more
+- **filmopen_store** — uses `AppLog`, `ReadBatch`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
 ## Used by
 
-`filmopen_app`, `filmopen_browser`, `filmopen_drive`, `filmopen_forms`, `filmopen_insertion`, `filmopen_insertion_ui`, `filmopen_media_ui`, `filmopen_plugin_host`, `filmopen_prompt_ui`, `filmopen_render_ui`, `filmopen_state`, `filmopen_timeline`
+`filmopen_app`, `filmopen_browser`, `filmopen_drive`, `filmopen_forms`, `filmopen_insertion`, `filmopen_insertion_ui`, `filmopen_media_ui`, `filmopen_plugin_host`, `filmopen_prompt_ui`, `filmopen_render_ui`, `filmopen_stage_ui`, `filmopen_state`, `filmopen_timeline`
 
 ## Public API
 
@@ -88,35 +89,42 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `int? get drawn` — The value to draw: the record's where it has one, else the entry's.
   - `bool get disagrees` — Whether the entry and its record both say it and say it differently, which the tooltip names.
 - **class `MediaProvenance`** — What is known of a placed render: its status, when it was asked, what changed since, when it was kept, and its facts beside its record's (§6.9).
-  - `const MediaProvenance({ required this.status, this.askedAt, this.changes = const [], this.keptAt, this.duration = const MediaFact(), this.width = c…`
+  - `const MediaProvenance({ required this.status, this.askedAt, this.changes = const [], this.inputs = const [], this.keptAt, this.duration = const Med…`
   - `factory MediaProvenance.of(FilmProject project, Map<String, dynamic> document, MediaEntry entry, { String? group, String? block, ProjectMedia? medi…` — What is known of [entry] as [document] shows it, its record read from [project] (§6.9).
   - `final MediaStatus status` — Whether what it was rendered from has changed since.
   - `final DateTime? askedAt` — When its render was asked; null for an upload and where the record does not say.
   - `final List<MediaChange> changes` — What changed after it was asked, in the order the rule reads them; empty unless [status] is outdated.
+  - `final List<String> inputs` — The source takes recorded in the render request, in their original order.
   - `final DateTime? keptAt` — When a person kept it; null until then.
   - `final MediaFact duration` — Its length in milliseconds, 0 for a still.
   - `final MediaFact width` — Its width in pixels.
   - `final MediaFact height` — Its height in pixels.
   - `final Map<String, Object?>? from` — The take as a render continued from it receives it: the record's stem, the take's item, the record's request and top container whole, its seed applied and its way; null where the record asked nothing.
+  - `final Map<String, Object?>? timesFrom` — Which file's time an entity's entry was compared with — `holder` or `base`, its stem and the time — ([MediaChange.timesFrom]); null for a block's entry.
 
 ### `lib/src/media_status.dart`
 
 - **enum `MediaStatus`** — A placed render's standing against what it was rendered from (§6.9).
   - values: `current`, `outdated`, `unknown`
-  - `static MediaStatus of(FilmProject project, Map<String, dynamic> document, MediaEntry entry, { String? group, String? block, })` — The status of [entry] as [document] shows it, its record read from [project] (§6.9).
+  - `static MediaStatus of(FilmProject project, Map<String, dynamic> document, MediaEntry entry, { String? group, String? block, Author? viewer, })` — The status of [entry] as [document] shows it, its record read from [project] (§6.9).
   - `static MediaStatus fromChanges(List<MediaChange>? changes)` — The status [changes] give, as `MediaChange.after` answers them: unknown for null, current for none.
 - **enum `MediaChangeKind`** — What a change that outdates a render was made to.
-  - values: `document`, `block`, `coverage`, `source`, `stage`, `reference`
-- **class `MediaChange`** — One thing a render depended on that changed after it was asked (§6.9).
-  - `const MediaChange({required this.kind, this.at, this.position, this.stem, this.renderStage, this.holderStage, this.place})`
+  - values: `document`, `prompt`, `block`, `coverage`, `source`, `stage`, `reference`, `input`
+- **class `MediaChange`** — One unresolved change to an input of a placed render (§6.9).
+  - `const MediaChange({required this.kind, this.at, this.position, this.stem, this.renderStage, this.holderStage, this.place, this.input, this.inUse, t…` — Describes one changed input of a placed render (§6.9).
   - `final MediaChangeKind kind` — What changed.
-  - `final DateTime? at` — When it changed, as its `updated` says, or its [place]'s time, or for a [MediaChangeKind.reference] the picked image's `kept_at`; null for a [MediaChangeKind.coverage], a [MediaChangeKind.stage], and a [MediaChangeKin…
-  - `final String? place` — The place of `mediaDependsOn` whose time a [MediaChangeKind.document] change was read at (`reference`, `voice`); null where it was the whole file's `updated`.
-  - `final int? position` — The 1-based position of a [MediaChangeKind.block] among the document's blocks, the count the editor shows.
+  - `final DateTime? at` — When the dependency changed, or null for a change with no timestamp.
+  - `final String? place` — The entity place whose content or own prompt changed; null for the whole file.
+  - `final int? position` — The 1-based position of a changed block or an input's block, the count the editor shows.
+  - `final String? input` — The recorded input that is no longer usable or in use.
+  - `final String? inUse` — The take now in use at the input's place, null where none is usable or the input is no longer held.
+  - `final String? group` — The input's media group, null where its take is no longer held.
   - `final String? stem` — The version stem of a [MediaChangeKind.source].
   - `final MediaStage? renderStage` — The stage a [MediaChangeKind.stage]'s render was asked at.
   - `final MediaStage? holderStage` — The stage the holder of a [MediaChangeKind.stage]'s render is at now, above [renderStage].
-  - `static List<MediaChange>? after(FilmProject project, RenderBatch? batch, Map<String, dynamic> document, MediaEntry entry, { String? group, String?…` — What changed after [batch]'s render was asked, for [entry] as [document] shows it; null where unknown.
+  - `static List<MediaChange>? after(FilmProject project, RenderBatch? batch, Map<String, dynamic> document, MediaEntry entry, { String? group, String?…` — The unresolved changes for [entry] as [document] shows it against [batch]; null where unknown.
+  - `static Map<String, Object?> timesFrom(FilmProject project, Map<String, dynamic> document, MediaEntry entry, {String? group, Entity? base})` — Where an entity's entry of [group] shown in [document] reads its content time (§8.2, §6.9): `source` `holder` — [document]'s own place time, else its `updated` — unless [document] is an overlay whose stored file holds…
+- **variable** `const blockPromptKinds` — The prompt kind belonging to each scene block media group (§9.0).
 
 ### `lib/src/media_store.dart`
 
@@ -129,10 +137,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `const PlayableBytes(this.bytes, {this.name})`
   - `final List<int> bytes`
   - `final String? name`
-- **class `PlayableUrl`** — An address a player may stream from, with whatever headers it needs.
+- **class `PlayableUrl`** — An external address, never fetched by the player (§6.3).
   - `const PlayableUrl(this.uri, {this.headers = const {}})`
   - `final Uri uri`
   - `final Map<String, String> headers`
+- **class `PlayableStream`** — The project's own file, streamed from its source's address; unlike [PlayableUrl], the player may fetch it.
+  - `const PlayableStream(this.uri)` — Keeps the address supplied by the project's source (§9.3).
+  - `final Uri uri` — The project's own file address.
 - **class `MediaStore`** — The project's media folder.
   - `Future<bool> get isAvailable` — Whether the store can accept writes.
   - `Future<void> put(String path, Stream<List<int>> bytes, {int? length})` — Writes [bytes] at [path].
@@ -142,6 +153,26 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Future<List<int>> read(String path)` — The whole bytes of one file: the thumbnailer's way in.
   - `Future<List<String>> list()` — Every filename in the flat media folder.
   - `Future<void> delete(String path)` — Removes one file, including a take an unsuccessful import rolls back.
+
+### `lib/src/place_need.dart`
+
+- **enum `PlaceNeedKind`** — What a place needs before its media is ready.
+  - values: `none`, `missing`, `outdated`
+- **class `PlaceNeed`** — A place's readiness, the selected take and the changes its caller logs (§6.9).
+  - `const PlaceNeed(this.kind, {this.entry, this.changes = const [], required this.reason, this.timesFrom, this.coverage})` — Keeps the reader's decision and its reason for the caller's trail.
+  - `final PlaceNeedKind kind` — What the place needs.
+  - `final MediaEntry? entry` — The take in use, where one was found.
+  - `final List<MediaChange> changes` — The selected take's unresolved changes, in the freshness reader's order.
+  - `final String reason` — Why the reader answered this result, for its caller's log.
+  - `final Map<String, Object?>? timesFrom` — Which file's time an entity's take was compared with ([MediaChange.timesFrom]); null for a block or no take.
+  - `final Map<String, Object?>? coverage` — The uncovered span's evidence (`span-not-covered`) for the caller's log; null otherwise.
+- **function** `PlaceNeed placeNeedOf(FilmProject project, Map<String, dynamic> document, String group, {String? block, MediaSpans? spans, Entity? base, Author? vi…` — Reads a place's readiness from its take in use, with input verdicts logged by the freshness rule (§6.9).
+
+### `lib/src/place_readiness.dart`
+
+- **typedef** `typedef PlaceReading` — One required entity place, its prompt kind and its readiness whole (§9.3).
+- **function** `List<PlaceReading> readinessOf(FilmProject project, EntityType type, Map<String, dynamic> json, {Entity? base, Author? viewer})` — Every required place of a character, an outfit, a location or a prop, each read by `placeNeedOf` (§9.3).
+- **function** `bool readyIn(List<PlaceReading> places)` — Whether [places] leave nothing outstanding: the one answer the sections and the offered places read (§9.3).
 
 ### `lib/src/project_media.dart`
 
@@ -178,18 +209,19 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String token` — The token as a prompt writes it: `@inspiration-1`, or in a frame `@ch_kira:character_sheet-1`.
   - `final String holder` — The stem of the file whose media it is: the version being edited, or in a frame the version in use.
   - `final String holderName` — The holder's display name, as the version in use says it.
-  - `final String word` — The token's word: `inspiration`, `reference` or a sheet, `character_sheet` … `prop_sheet` ([mediaTokenGroups]).
+  - `final String word` — The token's word: `inspiration`, `reference`, `element`, `design`, a sheet, `character_sheet` … `prop_sheet`, or a block's sound, `voice_line`, `sound_effect` or `music` ([mediaTokenGroups]).
   - `final int n` — The entry's position among its group's usable entries, from 1.
   - `final MediaEntry entry` — The entry it names.
   - `final String? tag` — The tag a `@md_<tag>` token names its entry by, or null for a positional token.
+  - `final String? block` — The id of the block whose own media the token names — a sound's ([blockSoundTokens]) — or null for an entity's.
   - `String get group` — The group the entry is in: a tagged token's own, else the one [word] names.
   - `bool get scoped` — Whether the token names its holder, as a frame's do.
   - `ReferenceTarget get target` — The codec's target for this token.
 - **function** `bool isPromptInput(MediaEntry entry)` — Whether [entry] may be sent to a model as a prompt's input.
 - **function** `List<PromptToken> promptTokenCandidates(FilmProject project, Entity document, String kind, {required Author? viewer, TaggedMediaScan? scan, void Fu…` — The tokens a prompt of the writers' [kind] on [document] may name for [viewer], in order (§9.8).
-- **function** `bool promptKindNamesMedia(String kind)` — Whether a prompt of the writers' [kind] names media, so that its candidates scan the film's tags: every kind [promptTokenGroups] gives groups, and a Layout's plain prompt.
-- **variable** `const String layoutPromptKind` — The kind a Layout's plain prompt is read as for `@`: no writer's, so no Prompt card and no prompt record.
-- **function** `List<PromptToken> taggedPromptTokens(TaggedMediaScan scan)` — The tagged pictures of [scan] as prompt tokens, `@md_<tag>`, in the scan's order: what a prompt with no own groups, such as a Layout's plain prompt, may name.
+- **function** `bool promptKindNamesMedia(String kind)` — Whether a prompt of the writers' [kind] names media, so that its candidates scan the film's tags: every kind [promptTokenGroups] gives groups, and a Design's plain prompt.
+- **variable** `const String designPromptKind` — The kind a Design's plain prompt is read as for `@`: no writer's, so no Prompt card and no prompt record.
+- **function** `List<PromptToken> taggedPromptTokens(TaggedMediaScan scan)` — The tagged pictures of [scan] as prompt tokens, `@md_<tag>`, in the scan's order: what a prompt with no own groups, such as a Design's plain prompt, may name.
 - **class `TaggedMedia`** — One live media entry with a tag, and where it is.
   - `const TaggedMedia({ required this.tag, required this.entry, required this.holder, required this.holderName, required this.group, required this.bloc…` — Describes [entry], tagged [tag], in [group] of [holder] (of [block] where a block's).
   - `final String tag` — The tag, as the entry says it.
@@ -208,14 +240,38 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<String> skippedDeleted` — The entities left out because their base is in the recycle bin, by group key.
   - `List<String> get coalesced` — The tags found more than once, all on the same reference, in the walk's order.
   - `Map<String, Object?> get diagnostics` — The scan as its caller logs it: every occurrence, the coalesced tags with their reference and holders, the ambiguous tags with their occurrences, the entities left out with their deleted base.
+- **function** `TaggedMedia? mediaTagHolder(TaggedMediaScan scan, String tag, {String? except})` — The live entry of [scan] that holds [tag] on another picture than [except], the first in the walk, or null where none does: whether a tag is free to give a picture (§9.0), the same picture holding it freely.
 - **function** `TaggedMediaScan taggedMedia(FilmProject project, Author? viewer, {Entity? document})` — The film's tagged media for [viewer]: one tag names one reference across the selected, live versions.
 - **function** `({List<String> own, Map<EntityType, List<String>> film}) promptTokenGroups(String kind)` — The media groups a prompt of the writers' [kind] names, its own file's or the film's per type (§9.8).
+- **function** `List<PromptContextReference> framePromptContext(FilmProject project, Entity scene, {Author? viewer})` — The scene context shared by frame picture offers and recorded-input freshness (§8.2).
+- **function** `List<PromptToken> scopedTokensOf(Entity holder, String word)` — The tokens that name [holder]'s usable entries of [word]'s group by its stem, `@<type>_<tag>:<word>-<n>`, as a frame names them (§9.8), numbered from 1 in file order.
+- **function** `List<PromptToken> blockSoundTokens(Entity scene, String block)` — The sounds a block's prompt may name (§5): [block]'s own voice lines, music and sound effects, each group's usable entries ([isPromptInput]) numbered from 1 in file order, `@voice_line-n`, `@music-n`, `@sound_effect-n`.
 - **function** `({List<PromptToken> inputs, List<String> missing}) promptInputsOf(String text, List<PromptToken> candidates)` — What [text]'s media tokens name among [candidates], and the tokens that name none.
 - **function** `String substitutePromptTokens(String words, List<PromptToken> inputs, String placeholders)` — [words] with each media token naming one of [inputs] written in the model's [placeholders] (§9.8).
 - **function** `List<String> promptInputReferences(List<PromptToken> inputs)` — The pictures [inputs] name, each once, in order of first appearance: what a render sends.
 - **function** `Map<String, int> promptTokenNumbers(List<PromptToken> inputs)` — The number each of [inputs]' tokens is written as: its picture's position in [promptInputReferences] from 1, two spellings of one picture — a tag and a positional token — one number.
 
+### `lib/src/shot_voices.dart`
+
+- **class `ShotVoice`** — One voice clip a shot sends, `@audio-<n>` in its words, holding what its [speech] says (§14.8).
+  - `const ShotVoice({required this.token, required this.speech, this.block, this.character, this.blocks, this.entry})` — A clip at [token] under [speech].
+  - `final String token` — `@audio-<n>`, n from 1 in the clips' order.
+  - `final ShotSpeech speech` — The shot's Render speech.
+  - `final String? block` — Under `lines`, the covered block whose line it is.
+  - `final String? character` — Under `lines` and `reference`, the tag of the character who speaks it; null where the block names none.
+  - `final List<String>? blocks` — Under `consolidated`, the covered blocks whose lines the track composes, in script order.
+  - `final MediaEntry? entry` — The take sent: the block's line in use under `lines`, the character's voice sample in use under `reference`; null on a consolidated track, which the render composes when it is sent.
+  - `Map<String, Object?> toToken()` — The clip as the writer's door hands it (`buildPrompt.tokens`): always sent, since the shot hands it only where the route takes it.
+- **typedef** `typedef ShotVoices` — What [shotVoicesOf] read: the mode, the clips in order, the name of a speaker with no voice sample in use (else its tag), and each decision.
+- **function** `ShotVoices shotVoicesOf(FilmProject project, Entity scene, List<String> blocks, {Author? viewer})` — The voice clips the shot of [blocks] — its head first — sends by its head's Render speech (§14.8): the one list the writer's door and the render read.
+
 ### `lib/src/store_problem.dart`
 
 - **class `StoreProblem`** — A store's stable failure code, without exposing its package or server text.
   - `String get storeCode`
+
+### `lib/src/voice_keep.dart`
+
+- **typedef** `typedef VoiceKeep` — A preview's keep request and original design recipe, without sending or writing anything.
+- **function** `VoiceKeep voiceKeepOf(RenderBatch? batch, MediaEntry preview, {required String generatedVoiceId, required String name, String? voicePrompt})` — Builds the panel's keep arguments from the recorded preview, preserving its index and container (§9.1).
+- **function** `({String voiceId, String? created})? voiceSavedOf(Map<Object?, Object?> value)` — Reads a successful save's valid persistent voice id and optional creation time, without choosing a time (§9.1).

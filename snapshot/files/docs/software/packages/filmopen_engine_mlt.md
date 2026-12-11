@@ -4,7 +4,7 @@
 
 Prototype A of the timeline engine (Software Specification §19): MLT behind `filmopen_engine`'s `TimelineEngine`, as a Flutter plug-in for Linux and Windows.
 
-**Flutter.** 7 files, 1,685 lines under `lib/`; 80 tests in 8 files. Barrel: `lib/filmopen_engine_mlt.dart`.
+**Flutter.** 7 files, 1,745 lines under `lib/`; 90 tests in 9 files. Barrel: `lib/filmopen_engine_mlt.dart`.
 
 ## Depends on
 
@@ -76,5 +76,5 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
 - `lib/src/mlt_engine.dart`: `MltTextureHandle`, `MltTexture`, `MltEngine`, `_probeIn`, `_closeExport`, `_exportStartIn`, `_MltExport`
-- `lib/src/native.dart`: `FoEvent`, `FoPresented`, `FoStats`, `FoProbe`, `FoMemory`, `FoExportState`, `FoEncoderTest`, `FoCode`, `cString`, `MltNative`
+- `lib/src/native.dart`: `FoEvent`, `FoPresented`, `FoStats`, `FoProbe`, `FoMemory`, `FoExportState`, `FoEncoderTest`, `FoCode`, `cString`, `cByteLength`, `cUtf8`, `MltNative`
 - `lib/src/subtitle_sweep.dart`: `sweepSubtitleFolders`

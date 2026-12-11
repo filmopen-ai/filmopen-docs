@@ -4,11 +4,11 @@
 
 Pure Dart vocabulary for exchanging FilmOpen content: ids, field paths, projections and the `$` key codec. The public API is exported through `filmopen_exchange.dart`.
 
-**pure Dart.** 16 files, 3,136 lines under `lib/`; 297 tests in 30 files. Barrel: `lib/filmopen_exchange.dart`.
+**pure Dart.** 16 files, 3,335 lines under `lib/`; 319 tests in 31 files. Barrel: `lib/filmopen_exchange.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `AllocationInventory`, `Author`, `Catalogue`, `ChildEntry`, `ChildProblem`, `EffectiveDecision`, `EffectiveRead`, `Entity`, `EntityGroup`, `EntityType`, `EpochDeclaration`, `FileNameParser`, `FilmProject`, `MediaEntry`, `Pick`, `PickReason`, `ProblemKind`, `ScriptOutline`, `ShapeLibrary`, `ShapeProblemCode`, `ShortName`, `StaleFileException`, `VersionStem`, `baseEpoch`, `blockNumber`, `canonicalJson`, `castOf`, `childTypes`, `copyDocument`, `cueGroupsByOwner` and 25 more
+- **filmopen_format** — uses `AllocationInventory`, `Author`, `Catalogue`, `ChildEntry`, `ChildProblem`, `EffectiveDecision`, `EffectiveRead`, `Entity`, `EntityGroup`, `EntityType`, `EpochDeclaration`, `FileNameParser`, `FilmProject`, `MediaEntry`, `Pick`, `PickReason`, `ProblemKind`, `ScriptOutline`, `ShapeLibrary`, `ShapeProblemCode`, `ShortName`, `StaleFileException`, `VersionStem`, `applySetChanges`, `baseEpoch`, `blockNumber`, `canonicalJson`, `castOf`, `childTypes`, `copyDocument` and 31 more
 - **filmopen_store** — uses `AppLog`, `EntityExistsException`, `Guards`, `IdentityChangedException`, `InvalidContentException`, `NextEpochLoweredException`, `NoViewerException`, `NotYourFileException`, `ProjectReadOnlyException`, `ProjectWriter`, `validateContent`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
@@ -16,7 +16,7 @@ Third-party: crypto.
 
 ## Used by
 
-`filmopen_app`, `filmopen_assistant_ui`, `filmopen_browser`, `filmopen_forms`, `filmopen_plugin_host`, `filmopen_state`
+`filmopen_app`, `filmopen_assistant_ui`, `filmopen_browser`, `filmopen_forms`, `filmopen_plugin_host`, `filmopen_stage_ui`, `filmopen_state`
 
 ## Public API
 
@@ -235,20 +235,26 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/projection.dart`
 
-- **variable** `const Set<String> neverExported` — The ten file-header keys omitted from every entity projection, the writer's place times among them.
+- **variable** `const Set<String> neverExported` — The eleven file-header keys omitted from every entity projection, the writer's place times among them.
 - **variable** `const Map<EntityType, Map<String, String>> identifiedLists` — The lists whose entries compose field-locally by their stable key.
+- **variable** `const Set<String> frameKeys` — The keys every projection keeps wherever present, as the file's frame: the name and the record's two lists of working memory, which the app carries without interpreting (§6.18).
+- **variable** `const Set<String> coreBlockOmissions` — The keys `core` leaves out of every scene block: the records kept beside its text — media, render prompts, free-form attributes, the import's provenance, the text's change time and the observed timing (§10.3).
 - **class `Projection`** — Content selected from a file, with the file's name and project frame retained.
   - `const Projection(this.name, this.paths)` — Defines a named path projection whose label does not select whole-file rules.
   - `final String name` — The projection's name, joined with `+` in encounter order when composed.
   - `final List<FieldPath> paths` — The paths selected in addition to a whole-file projection, or on their own.
   - `static const everything` — The whole entity file less the nine excluded header keys, including notes.
   - `static const whole` — The whole content less media, picks, preview, hooks and x.
+  - `static const core` — Whole less the records kept beside the content: `metadata` and `source` too, and from every scene block [coreBlockOmissions].
+  - `static const screenplay` — Core with a scene's blocks as lines of screenplay text, one string a block, and without its `next_block`.
   - `static final summary` — The kind, aliases and descriptive summaries, with the file's frame.
   - `static final synopsis` — The kind and synopsis, with the file's frame.
-  - `static const frame` — The name and, for a project, its complete epoch declarations alone.
+  - `static const frame` — The name, the rules and development questions and, for a project, its complete epoch and storyline declarations alone.
   - `static final projectOverview` — The project's common descriptive fields, with its frame.
+  - `bool judges(String key, EntityType type)` — Whether an import judges a change at the top key [key] of a file of [type] against an export of this projection: every key for `whole` and `everything`, every key but the ones they leave out for `core` and `screenplay…
   - `Projection union(Projection other)` — Composes paths without losing whole-file rules or field-local list selection.
-  - `Map<String, dynamic> apply(Map<String, dynamic> content, EntityType type)` — Selects copied content in file order, always keeping name and project epochs.
+  - `Map<String, dynamic> apply(Map<String, dynamic> stored, EntityType type)` — Selects copied content in file order, always keeping the frame keys and the project's epochs and storylines.
+- **function** `String? screenplayLine(Object? block)` — A scene block as one line of screenplay text, as `screenplay` gives it; null for a block with no text.
 - **function** `Map<String, dynamic> modelFacingMedia(Map<String, dynamic> content)` — Copies a file for a model, dropping archived/deleted entries and exact references to them, in the entity's `media` and in each block's alike (§10.3).
 
 ### `lib/src/scope.dart`
@@ -334,6 +340,6 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static Iterable<ExchangeId> folders(ExchangeContext ctx)` — Selects every drawn and unfiled folder, in natural tag order.
   - `static Selector foldersAbove(Selector entries, {bool nearest = false})` — Selects ancestors of every given occurrence in the picked script; [nearest]: only the folder holding it.
   - `static Selector descendantsOf(Iterable<String> folderTags)` — Selects descendants through each named folder's picked children, stopping cycles.
-  - `static Selector scenesAt(Iterable<String> locationTags)` — Selects scenes at any resolved epoch of the named locations.
+  - `static Selector scenesAt(Iterable<String> locationTags)` — Selects each scene once where its built-anchor location walk uses a named location.
   - `static Selector scenesWith(String characterTag)` — Selects scenes casting the character or naming it as a block speaker.
   - `static Selector epochsUsedBy(String characterTag, Selector scenes)` — Selects the character at every epoch the given scenes resolve it at.

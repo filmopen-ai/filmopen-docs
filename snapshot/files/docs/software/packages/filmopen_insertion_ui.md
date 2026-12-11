@@ -4,18 +4,18 @@
 
 The media place: one element for every place a film keeps media (Software Specification §9.3).
 
-**Flutter.** 14 files, 3,226 lines under `lib/`; 181 tests in 7 files. Barrel: `lib/filmopen_insertion_ui.dart`.
+**Flutter.** 14 files, 4,189 lines under `lib/`; 233 tests in 8 files. Barrel: `lib/filmopen_insertion_ui.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `Author`, `Entity`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaInsertionResult`, `MediaKind`, `MediaSlotProblem`, `MediaSpans`, `MediaStage`, `Pick`, `ReferenceCodec`, `SpansShape`, `TakeName`, `acceptsFile`, `arrivedAfter`, `blockIdsOf`, `blockLineOf`, `blockMediaGroups`, `blocksOf`, `coverageFrom`, `documentsNamingTake`, `entriesIn`, `entryNaming`, `isViewersTake`, `mediaContainerKey`, `mediaKindOf`, `parseInstant`, `projectKeyOf` and 5 more
-- **filmopen_state** — uses `AutomationHost`, `BatchSelection`, `MediaEntryAction`, `MediaEntryActionAvailability`, `MediaEntryActionAvailable`, `MediaEntryActionContext`, `MediaEntryActionReason`, `MediaEntryActionUnavailable`, `MediaEntryActions`, `MediaEntryProviderUnavailable`, `PageAccess`, `browserProvider`, `catalogueProvider`, `insertionServiceProvider`, `jobViewsProvider`, `mediaStoreProvider`, `projectClosedProvider`, `projectProvider`, `settingsProvider`
+- **filmopen_format** — uses `Author`, `Entity`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaInsertionResult`, `MediaKind`, `MediaSpans`, `MediaStage`, `Pick`, `ReferenceCodec`, `SpansShape`, `SpeechAudio`, `TakeName`, `TakePicked`, `acceptsFile`, `arrivedAfter`, `blockIdsOf`, `blockLineOf`, `blockMediaGroups`, `blockTextKeys`, `blocksById`, `blocksOf`, `copyDocument`, `coverageFrom`, `documentsNamingTake`, `entriesIn`, `entryNaming`, `isPickedTake` and 17 more
+- **filmopen_state** — uses `AutomationHost`, `BatchSelection`, `MediaEntryAction`, `MediaEntryActionAvailability`, `MediaEntryActionAvailable`, `MediaEntryActionContext`, `MediaEntryActionReason`, `MediaEntryActionRefused`, `MediaEntryActionUnavailable`, `MediaEntryActions`, `MediaEntryProviderUnavailable`, `OpenDrafts`, `PageAccess`, `RenderOpening`, `SaveFailedException`, `browserProvider`, `catalogueProvider`, `insertionServiceProvider`, `jobViewsProvider`, `mediaStoreProvider`, `projectClosedProvider`, `projectProvider`, `settingsProvider`
 - **filmopen_insertion** — uses `BlockPlace`, `FilesSource`, `Function`, `InsertionService`, `InsertionSource`, `InsertionTarget`, `MediaImportException`, `SlotPlace`, `producerFailureOf`, `producerJobKind`
 - **filmopen_jobs** — uses `JobAction`, `JobActionAck`, `JobPhase`, `JobUnavailable`, `JobView`, `describeJobError`
-- **filmopen_media** — uses `MediaInput`, `MediaProvenance`, `MediaRef`, `MediaStore`, `ProjectMedia`, `taggedMedia`
-- **filmopen_media_ui** — uses `Function`, `MediaBatchFrame`, `MediaTile`, `MediaTileButton`, `ViewerTake`, `ViewerUpdate`, `canChooseFiles`, `chooseMediaFiles`, `factLines`, `mediaPlaceGap`, `mediaStateOf`, `mediaTileEdge`, `mediaTileEdgeFor`, `mediaTileGap`, `provenanceLines`, `provenanceText`, `showMediaViewer`
-- **filmopen_ui** — uses `AppColors`, `EmptyState`, `scopedId`, `showMessage`
-- **filmopen_l10n** — uses nothing by name the digest could see
+- **filmopen_media** — uses `MediaInput`, `MediaProvenance`, `MediaRef`, `MediaStatus`, `MediaStore`, `ProjectMedia`, `mediaTagHolder`, `taggedMedia`
+- **filmopen_media_ui** — uses `Function`, `MediaBatchFrame`, `MediaTile`, `MediaTileButton`, `ViewerTake`, `ViewerUpdate`, `canChooseFiles`, `chooseMediaFiles`, `factLines`, `mediaPlaceGap`, `mediaPropertiesItem`, `mediaStateOf`, `mediaTileEdge`, `mediaTileEdgeFor`, `mediaTileGap`, `provenanceLines`, `provenanceText`, `showMediaViewer`
+- **filmopen_ui** — uses `AppColors`, `EmptyState`, `kLongMessage`, `scopedId`, `showMessage`, `showMessageOn`
+- **filmopen_l10n** — uses `PluginCallOutcomeWords`
 - **filmopen_store** — uses `AppLog`, `LogLevel`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
@@ -44,6 +44,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `ActionUnavailable`** — The action may not run, and [reason] says why, in the person's language.
   - `const ActionUnavailable(this.reason)`
   - `final String reason` — Why, for the disabled button's tooltip.
+- **class `ActionSaid`** — An action's refusal with its own sentence, [message] in the person's language: the place says it in place of its generic failure, inline where it still shows the same target, else as a message on the messenger it held…
+  - `const ActionSaid(this.message)` — The refusal, saying [message].
+  - `final String message` — What the place says, whole.
 - **class `InsertionAction`** — A button of the add tile: what it is called and drawn with, the kinds it makes, whether it may run at a place, and what it runs — an [InsertionSource] for the place's service to insert, or nothing.
   - `const InsertionAction()`
   - `String get id` — The last segment of the button's identifier, `media:<stem>:<group>.action.<id>`.
@@ -54,6 +57,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `ActionAvailability availableFor(BuildContext context, InsertionTarget target)` — Whether the action may run for [target] now; a button that may not keeps its place, disabled.
   - `Future<InsertionSource?> run(BuildContext context, InsertionTarget target)` — Runs the action for [target] — a sheet, a dialog — and answers what to insert, or null for nothing.
   - `Future<InsertionSource?> continueFrom(BuildContext context, InsertionTarget target, MediaEntry take, {MediaStage? stage})` — Runs the action for [target] continuing [take], a render's take of the place (*Render at final resolution*, which gives [stage]), and answers what to insert; null, the default, for an action that continues nothing.
+  - `Future<InsertionSource?> openWith(BuildContext context, InsertionTarget target, RenderOpening opening)` — Runs the action for [target] on an action's [opening] (§9.3) and answers what to insert; refused `actionNotBuilt`, the default, by an action that opens nothing on one.
+  - `Future<void> renderAll(BuildContext context, InsertionTarget target, List<RenderOpening> openings)` — Prepares an action's [openings] at places of [target]'s entity, asks the person's one approval and sends what they approve as one batch (§9.3).
 - **class `UploadAction`** — *Upload*: a file on this machine or an address, through the upload sheet, of the kinds the place takes.
   - `const UploadAction()`
 - **class `InsertionActions`** — The actions every add tile offers: [UploadAction] first, then those [register]ed, in that order.
@@ -78,13 +83,19 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final InsertionTarget target` — Where an insertion goes: the entity's version, and a [SlotPlace] naming a group of its `media` or a [BlockPlace] naming a group of a block's.
   - `final Map<String, dynamic> document` — The document the page is about to write: its draft, or the file on a version it may not write.
   - `final void Function(void Function(Map<String, dynamic> draft) apply) onDocument` — The page's door for every edit of the entries: a change applied to its draft, as a keystroke is.
-  - `final bool editable` — Whether the version may be written: the add tile, the drop and the menu items that edit entries exist only then.
-  - `final String title` — The place's title, above its tiles.
+  - `final bool editable` — Whether this place may be written; a locked place hides entry edits and shows render items only for a version lock.
+  - `final String title` — The secondary heading above the place's tiles.
   - `final DateTime? newSince` — The instant a take is new after (§13.4 `visited`); null marks nothing.
   - `final Future<void> Function(MediaEntry entry)? onDelete` — The page's door once an entry's `deleted` is written: it settles the draft, then asks the state.
   - `final void Function(MediaEntry entry)? onOpened` — Told as the person looks at an entry in the viewer — opened by its tile or its menu's *Open*, or stepped to in the viewer's gallery —, once per take shown: the page's look (§13.4).
   - `final Future<bool> Function(MediaEntry entry, void Function(Map<String, dynamic> draft) pick)? onPick` — Where given, the door a Pick is written through instead of [onDocument]: handed the take and the Pick's own change of a draft, it applies that change with its own in one draft change — a voice kept as it is picked (§9…
+  - `final bool pickLocked` — Whether a place that is not [editable] still offers Pick, and nothing else, written through [onPick] (§9.3): a chat's review of a version the viewer may write.
   - `final bool Function(MediaEntry entry)? mayBePicked` — Where given, whether a kept take may count as the picked one (§9.3): in the voice place a preview whose voice was never kept may not, so that it is offered Pick again to keep it.
+  - `final Entity? inheritedBase` — Where [document] is an overlay's effective record showing a group it inherits, the base its read selected, whose times the takes are compared with (§8.2); null otherwise.
+  - `final Future<void> Function()? onRemove` — Where given, the place itself may be removed — a location's own Camera view (§9.3) —: its trash stands where *+* stands, and on the title row once a take exists.
+  - `final String? removeLabel` — The trash's tooltip.
+  - `final List<String> removeHeld` — What else holds the place's removal, for its tooltip's wait and the log: the pending batch rows aimed at it.
+  - `final bool offersUpload` — Whether the place offers *Upload*, on its add tile and in a take's menu: not at a Camera view, made by *Capture*, whether its trash is offered or not (§9.3).
   - `String get group` — The group [target] names; a [MediaPlace] is only ever given a group's place.
   - `String? get block` — The block whose group this is, or null for the entity's own.
   - `bool holds(Iterable<JobView> jobs)` — Whether the place holds something to draw (§9.3): an entry not deleted, archived ones included, or one of [jobs], the place's, not yet done — what a page that draws no placeholder shows, the place and its row alike.
@@ -95,7 +106,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `const MediaPlaceRow({super.key, required this.children})` — A row of [children], a page's places in its order.
   - `final List<Widget> children` — The places, in the page's order.
 - **class `MediaPlaceOptions`** — What the places under it draw beyond their media (§9.3), set by a page for all of them at once.
-  - `const MediaPlaceOptions({super.key, this.placeholder = true, required super.child})` — The options for every place under [child]: [placeholder] true, a page's, or false for what exists only.
+  - `const MediaPlaceOptions({super.key, this.placeholder = true, this.pick, required super.child})` — The options for every place under [child]: [placeholder] true, a page's, or false for what exists only.
   - `final bool placeholder` — Whether a place draws its title, empty sentence and add tile where it holds nothing.
   - `static bool placeholderOf(BuildContext context)` — The options above [context]; a page's defaults where none is set.
 

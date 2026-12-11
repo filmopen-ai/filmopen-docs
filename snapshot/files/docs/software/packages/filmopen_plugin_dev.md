@@ -4,13 +4,13 @@
 
 The plug-in developer page: a link for a person who writes plug-ins, never for one who only uses them. It reads a plug-in's files again from disk, offers what it exposes in the interface definition's terms — `status` first — and runs a chosen function **as FilmOpen calls it** or **exactly as typed**, or JavaScript in the **console** with `ctx` against the open project after the plug-in's own files, the request as sent shown first — **with none of the question FilmOpen asks before it runs a plug-in a person installed, and every key its manifest names granted** — then shows what the call came to and its log, line by line.
 
-**Flutter.** 2 files, 792 lines under `lib/`; 25 tests in 1 files. Barrel: `lib/filmopen_plugin_dev.dart`.
+**Flutter.** 2 files, 795 lines under `lib/`; 25 tests in 1 files. Barrel: `lib/filmopen_plugin_dev.dart`.
 
 ## Depends on
 
 - **filmopen_format** — uses `Entity`
 - **filmopen_state** — uses `FieldRegistry`, `FieldSetter`, `PluginCallControl`, `PluginCallDone`, `PluginCallFailed`, `PluginCallOutcome`, `PluginCatalogueView`, `PluginDevBench`, `PluginDevFunction`, `PluginDevLine`, `PluginDevMode`, `PluginDevPlugin`, `PluginOrigin`, `PluginSummary`
-- **filmopen_ui** — uses `KeyValueRow`, `SectionCard`, `kMonoFontFallback`
+- **filmopen_ui** — uses `HelpTip`, `KeyValueRow`, `SectionCard`, `kMonoFontFallback`
 - **filmopen_l10n** — uses nothing by name the digest could see
 
 ## Used by

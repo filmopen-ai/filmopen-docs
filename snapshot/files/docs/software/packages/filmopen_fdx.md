@@ -4,11 +4,11 @@
 
 A pure Dart screenplay importer, and the screenplay's writers as Fountain, CSV and a paginated PDF (below). `importScriptFile(path, author:)` reads a bounded local file in an isolate and returns a `ScriptImportResult`: its in-memory source, project version and warning codes. Content selects the reader, including content in a renamed file; the extension only supplies the fallback project name. The store persists the result before state opens it.
 
-**pure Dart.** 22 files, 2,823 lines under `lib/`; 156 tests in 15 files. Barrel: `lib/filmopen_fdx.dart`.
+**pure Dart.** 26 files, 3,063 lines under `lib/`; 174 tests in 17 files. Barrel: `lib/filmopen_fdx.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `Author`, `Entity`, `EntityType`, `MemoryProjectSource`, `ReferenceCodec`, `ReferenceKind`, `ScreenplayLineKind`, `ShortName`, `VersionStem`, `baseEpoch`, `encodeNextEpoch`, `nextEpochKey`, `screenplayLinesOf`, `slugLineOf`, `speakerOf`
+- **filmopen_format** — uses `Author`, `Entity`, `EntityType`, `MemoryProjectSource`, `ReferenceCodec`, `ReferenceKind`, `ScreenplayLineKind`, `ShortName`, `VersionStem`, `baseEpoch`, `encodeNextEpoch`, `nextEpochKey`, `screenplayLinesOf`, `slugLineOf`, `speakerOf`, `spokenLanguageNames`
 - **filmopen_store** — uses `AppLog`, `rfc3339Now`, `writeImportedProject`
 
 Third-party: archive, pdf, pdfium_dart, ffi, xml.
@@ -20,6 +20,14 @@ Third-party: archive, pdf, pdfium_dart, ffi, xml.
 ## Public API
 
 What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `extension`, `typedef`, a top-level function, getter, setter or variable; under a class, its public constructors, fields, getters, setters and methods.
+
+### `lib/src/document_text.dart` — only DocumentTextException, extractDocumentText
+
+- **class `DocumentTextException`** — A document's text could not be taken: [stage] is `decode` (an md or a txt that is not UTF-8) or `pdf`.
+  - `const DocumentTextException(this.stage, this.error)` — Keeps the stage and the cause as they were met.
+  - `final String stage` — `decode` or `pdf`.
+  - `final String error` — The cause, as the decoder or PDFium said it.
+- **function** `Future<String?> extractDocumentText(List<int> bytes, String ext)` — The text of a document's source file of extension [ext] (§9.6), or null where this device cannot read a PDF's.
 
 ### `lib/src/export/csv_writer.dart` — only csvColumns, writeCsv
 
@@ -66,17 +74,20 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
-- `lib/src/converter.dart`: `convertScript`, `_children`, `_all`, `_text`, `_key`, `_cue`, `cueSpeaker`, `_id`, `_times`, `_timeWord`, `_xmlJson`, `_Resource`, +1
+- `lib/src/converter.dart`: `convertScript`, `_children`, `_all`, `_text`, `_key`, `_cue`, `cueSpeaker`, `_languageSaid`, `_id`, `_times`, `_timeWord`, `_xmlJson`, +2
 - `lib/src/detect.dart`: `detectBinary`, `detectText`
+- `lib/src/document_text_io.dart`: `pdfTextUnavailable`, `platformName`, `readDocumentPdf`, `_read`
+- `lib/src/document_text_stub.dart`: `pdfTextUnavailable`, `platformName`, `readDocumentPdf`
 - `lib/src/docx_reader.dart`: `_children`, `_child`, `_attr`, `_key`, `_indent`, `readDocx`
 - `lib/src/elements.dart`: `ScriptKind`, `screenplayStyle`, `ScriptElement`, `ScriptDocument`
 - `lib/src/fdx_reader.dart`: `readFdx`, `_xmlCharacters`, `_children`, `_text`, `_paragraphs`
 - `lib/src/fountain_reader.dart`: `readFountain`
-- `lib/src/import_file_io.dart`: `importScriptFile`, `_recognise`, `_decode`, `_replay`
-- `lib/src/layout.dart`: `_cueOffset`, `_number`, `_heading`, `_capitals`, `_cue`, `_slug`, `readLayout`, `classifyRows`, `_prepare`
+- `lib/src/import_file_io.dart`: `importScriptFile`, `_recognise`, `_decode`
+- `lib/src/layout.dart`: `_cueOffset`, `_number`, `_heading`, `_capitals`, `_cue`, `_open`, `_slug`, `readLayout`, `classifyRows`, `_prepare`
 - `lib/src/osf_reader.dart`: `readOsf`
 - `lib/src/paragraph_reader.dart`: `readParagraphs`
 - `lib/src/pdf_text.dart`: `PdfOpenException`, `PdfText`, `PdfPage`, `PdfRow`, `PdfRun`
 - `lib/src/pdf_text_io.dart`: `_libraryIdentity`, `_pdfium`, `readPdfText`, `_pdfiumError`, `_misreadPunctuation`, `_Glyph`, `_median`, `_rows`
 - `lib/src/rtf_reader.dart`: `_high`, `_ansi`, `_control`, `readRtf`
+- `lib/src/worker_events.dart`: `replayWorkerEvents`
 - `lib/src/zip_reader.dart`: `readZip`

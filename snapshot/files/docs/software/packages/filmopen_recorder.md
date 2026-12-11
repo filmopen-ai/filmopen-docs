@@ -4,14 +4,14 @@
 
 The issue recorder (Software Specification §6.8). While `Recorder.instance` records, every tap, drag, scroll, key, typed text, draft change, navigation, tab, route, setting and log event goes into `tape.jsonl`, with a JPEG of the whole view after each action, into a report folder beside the app's logs (`reportsDirectory()`: on Windows `%LOCALAPPDATA%\FilmOpen\reports\<YYMMDDHHMMSS>\`). The folder also holds `environment.json`, the project's text files as they were at the start (`project/`) and at the stop (`project-after/`), the library's (`library/`) and the app log of this run and the one before, whole (`log.jsonl`, `copyLogRuns`, the runs named in `environment.json`'s `logRuns`). While it records the log is verbose (`AppLog.forceVerbose`), the setting untouched. On the web the tape is kept in memory and nothing is written.
 
-**Flutter.** 8 files, 1,755 lines under `lib/`; 52 tests in 7 files. Barrel: `lib/filmopen_recorder.dart`.
+**Flutter.** 8 files, 1,791 lines under `lib/`; 55 tests in 8 files. Barrel: `lib/filmopen_recorder.dart`.
 
 ## Depends on
 
 - **filmopen_format** — uses `Entity`, `ProjectSource`
 - **filmopen_store** — uses `AppLog`, `LogEntry`, `LogLevel`, `LogSink`, `MemoryLogSink`
 - **filmopen_platform** — uses `reportsDirectory`
-- **filmopen_state** — uses `AutomationHost`, `BrowserState`, `DraftObserver`, `DraftObservers`, `FieldRegistry`, `LifecycleHook`, `NavIndex`, `OpenDrafts`, `RouteChange`, `RouteEvent`, `RouteEvents`, `RouteListener`, `SemanticsHit`, `Settings`, `browserProvider`, `builtMoment`, `currentTab`, `describeControl`, `findById`, `focusedTextIdentifier`, `isDictationCaption`, `isLiveDictationControl`, `kSettleQuiet`, `localizationsProvider`, `navIndexProvider`, `nextFrame`, `projectProvider`, `selectionToJson`, `semanticsNodeAt`, `semanticsOwnerOf` and 4 more
+- **filmopen_state** — uses `AutomationHost`, `BrowserState`, `DraftObserver`, `DraftObservers`, `FieldRegistry`, `LifecycleHook`, `NavIndex`, `OpenDrafts`, `RouteChange`, `RouteEvent`, `RouteEvents`, `RouteListener`, `SaveFailedException`, `SemanticsHit`, `Settings`, `browserProvider`, `builtMoment`, `currentTab`, `describeControl`, `findById`, `focusedTextIdentifier`, `isDictationCaption`, `isLiveDictationControl`, `kSettleQuiet`, `localizationsProvider`, `navIndexProvider`, `nextFrame`, `projectProvider`, `selectionToJson`, `semanticsNodeAt` and 5 more
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
 Third-party: flutter_riverpod, image.
@@ -37,6 +37,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Duration valueDelay` — How long after the last key the boxes are read for what was typed.
   - `final double dragDistance` — How far, in logical pixels, a pointer moves before a click is a drag.
   - `final Duration draftsLimit` — The longest [start] and [stop] wait for the open drafts to be written.
+  - `static const paintBound` — How long a stop waits for a frame to paint the log step: a minimised window draws none.
   - `PictureSize get pictures` — How this recording's pictures are made.
   - `bool get isRecording`
   - `String? get folder` — The report folder's path while recording, or of the last recording; null for one kept in memory.

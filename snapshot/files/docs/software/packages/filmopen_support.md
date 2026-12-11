@@ -4,7 +4,7 @@
 
 A recording that can be sent to FilmOpen support (Software Specification §6.8): the flash at every picture the issue recorder takes, what the person says beside the pictures, and the description at the stop. The recorder (`filmopen_recorder`) writes the report and sends nothing.
 
-**Flutter.** 20 files, 3,622 lines under `lib/`; 153 tests in 12 files. Barrel: `lib/filmopen_support.dart`.
+**Flutter.** 20 files, 3,842 lines under `lib/`; 161 tests in 13 files. Barrel: `lib/filmopen_support.dart`.
 
 ## Depends on
 
@@ -12,8 +12,8 @@ A recording that can be sent to FilmOpen support (Software Specification §6.8):
 - **filmopen_format** — uses `ExactDecimal`, `Money`, `UsagePurpose`
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_platform** — uses `canRevealFiles`, `reportsDirectory`, `revealInFileManager`
-- **filmopen_recorder** — uses `Recorder`, `ReportFolder`, `hasReportFolders`, `isReportPath`, `isReportStamp`, `isSnapshotPath`, `kTapeFile`, `reportFolderName`, `reportWord`, `stampTime`
-- **filmopen_state** — uses `Settings`, `SpeechProvider`, `appVersionProvider`, `kFilmOpenSiteUrl`, `runningPlatformName`, `settingsProvider`, `sharedPreferencesProvider`, `speechProviderOf`
+- **filmopen_recorder** — uses `DirectoryReportFolder`, `Recorder`, `ReportFolder`, `copyLogRuns`, `hasReportFolders`, `isReportPath`, `isReportStamp`, `isSnapshotPath`, `kTapeFile`, `logLengths`, `openReportFolder`, `reportFolderName`, `reportWord`, `snapshotSource`, `stampTime`
+- **filmopen_state** — uses `OpenDrafts`, `SaveFailedException`, `Settings`, `SpeechProvider`, `appVersionProvider`, `kFilmOpenSiteUrl`, `projectProvider`, `runningPlatformName`, `settingsProvider`, `sharedPreferencesProvider`, `speechProviderOf`
 - **filmopen_store** — uses `AppLog`, `LogLevel`, `MemoryLogSink`
 - **filmopen_ui** — uses `kLongMessage`, `showMessage`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
@@ -34,18 +34,17 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **enum `CommentaryPhase`** — Where a recording's commentary is.
   - values: `off`, `connecting`, `listening`, `stopping`
 - **class `RecordingCommentary`** — Transcribes what the person says beside a recording’s pictures (Software Specification §6.8).
-  - `RecordingCommentary({ Recorder? recorder, this.lineLimit = 2000, this.textLimit = 1000, this.noSpeechLimit = const Duration(minutes: 20), this.sett…` — Creates commentary with its deadlines for the last words and for the microphone's stop.
+  - `RecordingCommentary({ Recorder? recorder, this.textLimit = 1000, this.noSpeechLimit = const Duration(minutes: 20), this.settleLimit = const Duratio…` — Creates commentary with its deadlines for the last words and for the microphone's stop.
   - `static RecordingCommentary instance` — The commentary the rail's button and the rail's stop share.
-  - `final int lineLimit` — The most lines a recording's commentary holds; reaching the limit ends further publication.
   - `final int textLimit` — The most characters of text a line holds; a longer stretch is written as several lines with the same `t`, cut at a space.
   - `final Duration noSpeechLimit` — How long a session may hear no speech before it ends: a person recording is often silent.
   - `final Duration settleLimit` — How long the last words are waited for when the microphone goes off: longer than a dictation's own three seconds, since the last stretch of a recording is often the one that says what went wrong.
+  - `static const setupBound` — How long each speech catalogue is waited for at setup: a catalogue that never loads leaves the button off.
   - `final Duration captureStopLimit` — How long the microphone's stop is waited for before it is logged as failed and the microphone released.
   - `CommentaryPhase get phase` — Where the commentary is.
   - `String? get code` — The session’s end reason in its own recording.
   - `String? get microphoneBusyOwner` — The refusing capture kind while this recording retains a microphone-busy reason.
   - `String? get providerName` — The name of the speech provider the session's effective setup is bound to, which a `provider` refusal names (§6.7).
-  - `bool get full` — Whether this recording's commentary is full, so that nothing starts it again.
   - `Duration get spoken` — The audio sent over the session in use.
   - `Money? get cost` — What the session in use has cost so far, at the speech service's price.
   - `bool get costUnknown` — Whether the session in use is on FilmOpen credit, whose cost no one knows before its receipt (§6.6).
@@ -76,11 +75,15 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static const String preference` — Where the choice is remembered.
   - `void set(bool value)` — Ticks or unticks *Don't show this again*.
 - **class `DescribeDialog`** — The dialog *Describe the problem* (Software Specification §6.8), at every stop that wrote a folder and from the list of recordings not sent.
-  - `const DescribeDialog({ super.key, required this.files, required this.account, this.sendWords = true, this.onSendWords, this.reveal = revealInFileMa…`
+  - `const DescribeDialog({ super.key, required this.files, required this.account, this.sendWords = true, this.onSendWords, this.description, this.withP…`
   - `final ReportFiles files` — The recording's files.
   - `final SupportAccount account` — The person's account, as the rail handed it in.
   - `final bool sendWords` — Whether *Send what I said* is ticked as the dialog opens: the recording's own choice, ticked until the person unticks it.
   - `final ValueChanged<bool>? onSendWords` — Told of every tick and untick of *Send what I said*, so that the recording keeps the choice however the dialog closes.
+  - `final String? description` — The description *Report an issue* carried into the recording, in the box where the folder has none.
+  - `final bool withProject` — Whether *Send my project and logs* is ticked as the dialog opens: unticked unless the person ticked it.
+  - `final ValueChanged<bool>? onWithProject` — Told of every tick and untick of *Send my project and logs*.
+  - `final bool noProject` — Whether *Send my project and logs*, ticked, would find no project to add: a report saved without one, and none open now.
   - `final Future<bool> Function(String path) reveal` — Opens a folder in the device's file browser: *Review files before sending*'s door, the one *Show in folder* uses.
   - `final bool? canReveal` — Whether this platform's file browser can open the recording's folder — not a phone's, whose folder is the app's own (§6.8); null asks the platform.
 
@@ -139,7 +142,6 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **variable** `const bool hasReportFiles` — Whether this platform keeps report folders a person can describe and send: where the recorder writes them.
 - **variable** `const String kDescriptionFile` — The file of the person's description, at the report folder's top.
-- **variable** `const int kDescriptionLimit` — The most characters a description holds.
 - **class `ReportFiles`** — One recording's files.
   - `String get stamp` — The folder's name, `YYMMDDHHMMSS` (with `-2` for a second recording in one second): what a receipt names it by.
   - `String? get path` — The folder's path on disk; null for one in memory.
@@ -186,10 +188,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final bool uploaded` — Whether a box took the recording's bytes in this attempt — its `2xx` to the upload — which alone lets the recording go from this device (§6.8).
 - **class `ReportSender`** — What sends a recording: the ticket and the upload.
   - `const ReportSender()`
-  - `Future<SendAnswer> send(ReportZip zip, SupportAccount account, { required Receipt receipt, required String locale, void Function(Receipt ticket)? o…` — Sends [zip], the recording's, which holds what the person said where they left it ticked, for a person who speaks [locale], telling [onTicket] of a ticket as soon as the website makes one; it never throws.
+  - `Future<SendAnswer> send(ReportZip zip, SupportAccount account, { required Receipt receipt, required String locale, void Function(Receipt ticket)? o…` — Sends the recording and reports each box's upload percentage (§6.8).
 - **class `NoReportSender`** — Sends nothing: the recording waits on this device.
   - `const NoReportSender()`
-- **function** `Future<ReportZip> zipReport(ReportFiles files, bool commentary)` — Zips [files] — on another isolate where they are a folder on disk, since a long recording's folder takes a while — with what the person said where [commentary].
+- **function** `Future<ReportZip> zipReport(ReportFiles files, bool commentary, bool withProject)` — Zips [files] — on another isolate where they are a folder on disk, since a long recording's folder takes a while — with what the person said where [commentary], and the project's files and the log where [withProject].
 - **class `ReportFlow`** — What happens to a recording after its stop (Software Specification §6.8): the person describes it, and keeps it on this device, saves it to send once signed in, or sends it.
   - `ReportFlow({ this.sender = const NoReportSender(), ReportFiles Function(String path)? filesAt, Future<ReportFiles?> Function(String stamp)? filesFo…`
   - `static ReportFlow instance` — The flow the rail and the support dialog share.
@@ -197,12 +199,18 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `ReportSender sender` — What sends a recording.
   - `final ReportFiles Function(String path) filesAt` — The files of the recording the recorder wrote at a path.
   - `final Future<ReportFiles?> Function(String stamp) filesFor` — The files of the recording with a stamp, or null where they are gone.
-  - `final Future<ReportZip> Function(ReportFiles files, bool commentary) zipper` — Makes a recording's zip, with what the person said or without it.
+  - `final Future<ReportZip> Function(ReportFiles files, bool commentary, bool withProject) zipper` — Makes a recording's zip, with what the person said or without it, and with the project's files and the log or without them.
   - `final Future<void> Function(String stamp) forgetZip` — Deletes the zip of a recording whose folder is gone.
   - `final int zipLimit` — The most bytes a zip may have and be sent: [kReportZipLimit], lower in a test.
-  - `Future<void> afterStop(BuildContext context, String folder, SupportAccount account)` — The one call the rail makes after a stop that wrote [folder]: the recording is listed as not sent from here on, so that a window closed on the dialog loses nothing, and the person describes it.
+  - `final Future<ReportFolder> Function() newFolder` — A new report folder, for a report sent without a recording: the recorder's, in memory in a test.
+  - `final ReportFolder? Function(ReportFiles files) folderOf` — The folder of a saved report, to add to: on disk where it has a path (checked there), in memory in a test.
+  - `Future<void> sendWithoutRecording(BuildContext context, SupportAccount account, { required String description, required bool withProject, required…` — *Send* in *Report an issue*: a report without a recording — `environment.json` with [environment], `description.txt` with [description] and, where [withProject], the project's and the library's text files and the log…
+  - `bool withProject(String stamp)` — Whether *Send my project and logs* is ticked for the recording or report [stamp]: unticked unless the person ticked it (§6.8).
+  - `void setWithProject(String stamp, bool value)` — The ticks of *Send my project and logs* as the person leaves them, logged.
+  - `void carry({required String description, required bool withProject})` — *Start recording* in *Report an issue* started a recording: its [description] and [withProject] go to the dialog its stop opens, pre-filled and still editable (§6.8).
+  - `Future<void> afterStop(BuildContext context, String folder, SupportAccount account)` — The one call the rail makes after a stop that wrote [folder]: the recording is listed as not sent from here on, so that a window closed on the dialog loses nothing, and the person describes it, with what *Report an is…
   - `Future<void> sendLater(BuildContext context, String stamp, SupportAccount account)` — The support dialog's *Send* on a recording not sent: its dialog again, with its description.
-  - `Future<void> describe(BuildContext context, ReportFiles files, SupportAccount account)` — The dialog for the recording [files], and what the person chose there.
+  - `Future<void> describe(BuildContext context, ReportFiles files, SupportAccount account, {String? description})` — The dialog for the recording [files], its box holding [description] where the folder has none yet, and what the person chose there.
   - `ValueListenable<Set<String>> get sending` — The recordings being sent now, by stamp: a second press on one of them sends nothing more, and the list of recordings not sent shows its *Send* disabled, saying why.
   - `void markSending(String stamp)` — Marks [stamp] as being sent, as a send does: for a test of what shows it.
 
@@ -214,12 +222,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String build` — `kAppBuild`.
   - `final String commit` — `kAppCommit`.
 - **class `HttpReportSender`** — Sends a recording to FilmOpen support (Software Specification §6.8): a ticket from the website, then the zip to one of the support boxes the website names, in the order it names them.
-  - `HttpReportSender({ required this.site, required this.facts, http.Client Function()? client, this.siteTimeout = const Duration(seconds: 30), this.pr…`
+  - `HttpReportSender({ required this.site, required this.facts, http.Client Function()? client, })`
   - `final Uri site` — The website: `kFilmOpenSiteUrl`.
   - `final ReportFacts facts` — The build that sends.
-  - `final Duration siteTimeout` — How long the website may take to answer.
-  - `final Duration progressTimeout` — How long an upload may go without progress.
-  - `final Duration tokenTimeout` — How long the session's token may take, a refresh included.
 
 ### `lib/src/report_zip.dart`
 
@@ -227,10 +232,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `String reportMegabytes(int bytes, String locale)` — [bytes] in megabytes of 1 048 576 bytes, rounded up — a zip over the limit never reads as at it — to one place where there is a fraction, written as [locale] writes numbers.
 - **class `ReportZipRules`** — What a report's zip may hold, and nothing else (Software Specification §6.8, the seam with the support box): the tape, the environment, the log, the person's description and what they said at the top; the pictures as…
   - `static const List<String> top` — The files at the top, in the zip's order.
-  - `static final RegExp shot` — A picture: four digits.
+  - `static final RegExp shot` — A picture: its number, at least four digits.
   - `static const List<String> trees` — The folders of text files, in the zip's order.
   - `static const int maxEntries` — The most entries a support box takes.
-  - `static bool allows(String path, {required bool commentary})` — Whether the zip may hold [path] — a path the recorder could have written ([isReportPath]), a file of [trees] a text file its snapshot copies ([isSnapshotPath]); [commentary] says whether what the person said goes.
+  - `static bool allows(String path, {required bool commentary, required bool withProject})` — Whether the zip may hold [path] — a path the recorder could have written ([isReportPath]), a file of [trees] a text file its snapshot copies ([isSnapshotPath]); [commentary] says whether what the person said goes, [wi…
+  - `static const String logFile` — The log's copy at the top.
   - `static (int, String) order(String path)` — Where [path] stands in the zip: the top in its order, the pictures, then each tree.
 - **class `ReportZip`** — A report's zip: the bytes a ticket announces and a box receives, the same for the same folder (Software Specification §6.8); on disk `<stamp>.zip` beside the folder, never held whole.
   - `final List<String> entries` — What it holds, in its order.
@@ -241,7 +247,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Uint8List? bytes` — The zip of a folder in memory; null on disk.
   - `Stream<List<int>> read()` — The zip a piece at a time: what an upload sends.
   - `static Sink<List<int>> Function(void Function(List<int> piece) out)? deflater` — The deflater in place of this platform's, for a test of another platform's; null for this platform's.
-  - `static ReportZip of(ReportFiles files, {required bool commentary, int bound = kReportZipLimit})` — The zip of [files]: only what [ReportZipRules] allows, whatever else the folder holds, in a fixed order and with a fixed time on every entry, so that the same folder gives the same bytes; without `commentary.jsonl` un…
+  - `static ReportZip of(ReportFiles files, {required bool commentary, bool withProject = true, int bound = kReportZipLimit})` — The zip of [files]: only what [ReportZipRules] allows, whatever else the folder holds, in a fixed order and with a fixed time on every entry, so that the same folder gives the same bytes; without `commentary.jsonl` un…
 
 ### `lib/src/support_account.dart`
 

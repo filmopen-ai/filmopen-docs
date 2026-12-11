@@ -5,7 +5,7 @@ slug: docs/platforms/salad
 sidebar:
   label: Salad
   order: 9
-lastUpdated: 2026-11-09
+lastUpdated: 2026-11-27
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -13,7 +13,9 @@ lastUpdated: 2026-11-09
 - [FilmOpen credit](#filmopen-credit)
 - [Create your own key](#create-your-own-key)
 - [The plugin](#the-plugin)
+- [How FilmOpen secures its servers](#how-filmopen-secures-its-servers)
 - [If something goes wrong](#if-something-goes-wrong)
+- [Download speed: what we measured](#download-speed-what-we-measured)
 
 Implemented in plugin [`fo-salad`](#the-plugin).
 
@@ -96,6 +98,12 @@ FilmOpen keeps your key on this device, encrypted in your operating system's cre
 
 The supplied setup includes the Z-Image **8 GB Quality** and **24 GB Quality** models and others, but not **8 GB Fast**. Cloud rendering is still being checked: account and key setup can succeed while a render fails.
 
+## How FilmOpen secures its servers
+
+On FilmOpen credit, the website derives a separate HMAC-SHA256 token from each server's group name. It puts only the token's SHA-256 digest in the container; no Salad API key enters a credit container. When FilmOpen sends a request through the website's gateway, the gateway adds the token in `X-FilmOpen-Gateway-Token` after logging the call. The server's guard runs first, at middleware position 0, and refuses requests without a matching token, including WebSocket connections. The only exception is exactly `GET /filmopen/models/version`, which Salad uses to check whether the server is ready. The raw request path must match literally, without a query; encoded separators, dot segments, doubled or trailing slashes, HEAD, OPTIONS and other paths still need the token.
+
+FilmOpen's launcher imports the guard before starting ComfyUI and checks that it is installed before every network bind, including a relaunch after installing a model pack. If the import or check fails, ComfyUI exits without binding. With your own Salad key, Salad's gateway authentication stays in place. These protections belong to FilmOpen's supplied image and launch command. A server using another image or command has none of them: its owner is responsible for securing it. You may use another image or command, but FilmOpen makes no general privacy promise for those servers.
+
 ## If something goes wrong
 
 | What you see | What to check |
@@ -108,3 +116,29 @@ The supplied setup includes the Z-Image **8 GB Quality** and **24 GB Quality** m
 | Connection lost or no image returned | Inspect the server in Salad and confirm its stop state. Don't submit a second paid job by itself. |
 
 **Check for a stopped server when you finish.** Salad bills while it runs.
+
+## Download speed: what we measured
+
+A server's first start downloads its models, and that time is paid. In November 2026 we measured how fast Salad servers download, to find what makes a start slow. These are measurements, not promises: a Salad server is someone's own computer on their own internet line.
+
+**The measurements.** 12 Salad servers (RTX 3090, 4090 and 5090, in the US, Spain, France, Japan and Australia), plus a datacenter machine for reference. Each server downloaded large model files, 36 to 40 GB, from Hugging Face and from a copy FilmOpen hosts on Cloudflare R2. It used one connection and 8, 16 and 32 at once; all files at once; the tools `aria2c`, `hf_transfer` and `hf_xet`; and Cloudflare's edge cache. Every file was checked by its SHA-256.
+
+**The limit is the server's own internet line.** On each server, every method and every source ended at the same speed: that server's line.
+
+| The server's line | Share of the 12 servers | MiniMax H3's 40 GB | A 24 GB stack of about 84 GB |
+|---|---|---|---|
+| About 300 MB/s | 1 of 12 | about 2 min | about 5 min |
+| About 110 MB/s (a full 1 Gbit/s line) | 5 of 12 | about 6 min | about 13 min |
+| 85–95 MB/s | 3 of 12 | about 7–8 min | about 15–17 min |
+| 11–15 MB/s | 3 of 12 | about 45–60 min | about 1.6–2.1 hours |
+
+- **The GPU says nothing about the line.** RTX 3090 servers ranged from 14 to 113 MB/s, and RTX 5090s were no faster than good RTX 3090s.
+- **Salad cannot filter servers by bandwidth.** Its documentation says so, and suggests checking the speed inside the server after it starts, then asking Salad for another machine if it is too slow.
+- **The source and the tool make no difference on a Salad server.** Hugging Face and FilmOpen's R2 copy gave the same speed; so did `aria2c`, `hf_transfer` and `hf_xet`. R2 is far faster only in a datacenter (about 890 MB/s), which no Salad server reached.
+- **Cloudflare's edge cache does not help.** It holds files of at most 512 MB on most plans, and on Salad it ran at the line's speed, never faster.
+- **8 to 32 connections reach the line everywhere; more add nothing.** Splitting each file into a few fixed pieces has a long tail: one slow piece can hold a whole file for ten minutes. Small pieces from one shared queue avoid it.
+- **The server's disk and checksums are not the limit.** Disks wrote at 1.0–2.7 GB/s, and checking 40 GB took under a minute and a half.
+- **A container image cannot hold the models.** Salad's images are limited to 35 GB compressed, and Salad advises against baking models into them.
+- **Starting the first model early helps most.** One picture model, Z-Image (18 GB), was ready in about 1.5 to 7 minutes on a good line. The rest can download behind it.
+
+**What FilmOpen is changing.** The server will check its own download speed for about 15 seconds first, and ask Salad for another machine when the line is slow. It will download all files from one shared queue at 16 to 32 connections, put the first model's files first, and start as soon as they are checked. On a typical 1 Gbit/s server that brings a first start from about two hours to about 13 minutes for the full stack, with the first model ready in about 3 minutes.

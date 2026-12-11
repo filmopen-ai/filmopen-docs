@@ -4,7 +4,7 @@
 
 Prepare a comp — a standalone comparison of renders — from caller JSON and local originals, then publish its immutable bundle through the comps publishing contract `/v1` (`packages/comps/openapi/publishing.yaml` in filmopen-web, summarized in this package's `PUBLISHING.md`). Its request and receipt examples are `test/fixtures/comps-examples.json`, the same bytes as filmopen-web's copy, pinned by the same SHA-256. The package has no widgets, project writer or direct account dependency, and initializes nothing at startup.
 
-**pure Dart.** 11 files, 2,492 lines under `lib/`; 134 tests in 9 files. Barrel: `lib/filmopen_comps.dart`.
+**pure Dart.** 11 files, 2,578 lines under `lib/`; 137 tests in 10 files. Barrel: `lib/filmopen_comps.dart`.
 
 ## Depends on
 
@@ -86,6 +86,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/media.dart`
 
+- **variable** `const compsImageWorkerBound` — How long the image worker may take to answer: a local isolate that can hang, its end refused `media-tool-timeout`.
 - **class `CompsMediaPreparation`** — Measured original facts and a separately generated JPEG preview.
   - `CompsMediaPreparation({Uint8List? previewJpeg, this.width, this.height, this.duration})` — Copies a preview while retaining only measured original facts.
   - `Uint8List? get previewJpeg` — A defensive copy of the generated JPEG preview, or null for audio.
@@ -118,6 +119,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? model` — The supplied model name, or null when unknown.
   - `final String? plugin` — The supplied plugin name, or null when unknown.
   - `final String? stack` — The supplied stack label, or null when unknown.
+  - `final String? route` — Where the item ran, by the caller's name for it, or null when unknown.
+  - `final Map<String, Object>? settings` — The item's flat settings, a deeply immutable map in the caller's order, or null when absent.
   - `final CompsPrice? price` — The supplied monetary cost, or null when unknown.
   - `final num? renderSeconds` — The supplied render duration in seconds, or null when unknown.
   - `final String? prompt` — The supplied generation prompt, or null when unknown.
@@ -138,6 +141,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<CompsMediaDraft> media` — Immutable media metadata in the caller's original order.
   - `Map<String, Object?> toJson()` — Copies the normalized request and extensions into mutable JSON values.
 - **function** `String defaultCompsName(DateTime now, [String? generationType])` — Builds the UTC timestamp default name with the supplied generation type.
+- **function** `({Map<String, Object> settings, String? route, List<Map<String, String>> omitted}) compsSummary(Map<String, Object?> settings, String? route)` — What of [settings] and [route] the comps service takes in an item's summary (§6.17), and each key it leaves out with why.
 
 ### `lib/src/publisher.dart`
 
@@ -154,11 +158,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final DateTime? publishedAt` — When the revision was published, set when published.
   - `final String? publicManifestSha256` — The digest of the public `comp.json` the server wrote, set when published.
 - **class `CompsPublisher`** — Sends immutable bundles to the comps publishing service's `/v1` routes.
-  - `CompsPublisher({ required this.client, required this.host, required this.accessToken, this.requestTimeout = const Duration(seconds: 120), this.maxA…` — Injects a caller-owned HTTP client, the service's [host] and the account's fresh-token callback.
+  - `CompsPublisher({ required this.client, required this.host, required this.accessToken, this.maxAttempts = 3, this.onEvent, DateTime Function()? now, })` — Injects a caller-owned HTTP client, the service's [host] and the account's fresh-token callback.
   - `final http.Client client` — Caller-owned transport, never closed or shared-client-aborted by the package.
   - `final String host` — The publishing service's host name, reached over HTTPS alone.
   - `final CompsAccessToken accessToken` — Supplies the fresh account bearer, never persisted or included in artifacts.
-  - `final Duration requestTimeout` — Maximum time for one token retrieval or authenticated HTTP exchange.
   - `final int maxAttempts` — Maximum same-revision attempts after a transient transport failure.
   - `final CompsEventSink? onEvent` — Receives every request before its bearer is attached, every answer, retry, refresh and outcome.
   - `Future<CompsUploadReceipt> publish(CompsPreparedBundle bundle, { CompsCancellation? cancellation, void Function(CompsProgress progress)? onProgress…` — Verifies bytes, uploads missing artifacts and completes the revision into its published receipt.

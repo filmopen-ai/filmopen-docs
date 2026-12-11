@@ -4,21 +4,21 @@
 
 Media insertion, separate from storage and playback. This pure Dart package may depend on `filmopen_jobs`, `filmopen_media`, `filmopen_store` and `filmopen_format`, through their public barrels. It imports no state, forms, plug-in host or Flutter package. Consumers import only `filmopen_insertion.dart`.
 
-**pure Dart.** 25 files, 4,074 lines under `lib/`; 276 tests in 33 files. Barrel: `lib/filmopen_insertion.dart`.
+**pure Dart.** 25 files, 4,296 lines under `lib/`; 298 tests in 34 files. Barrel: `lib/filmopen_insertion.dart`.
 
 ## Depends on
 
 - **filmopen_jobs** — uses `JobAction`, `JobActionAck`, `JobCheckpoint`, `JobEngine`, `JobPersistence`, `JobPhase`, `JobRequest`, `JobResult`, `JobRun`, `JobUnavailable`, `JobView`, `JobViews`, `Produced`, `ProducedItem`, `ProducedValue`, `Producer`, `ProducerFailed`, `ProducerRun`, `ProducerState`, `refuseCredentialKeys`
-- **filmopen_media** — uses `BytesInput`, `FileInput`, `LocalMediaStore`, `MediaInput`, `MediaRef`, `MediaStore`, `PlayableBytes`, `PlayableFile`, `PlayableUrl`, `ProjectMedia`, `StoreProblem`, `UrlInput`
+- **filmopen_media** — uses `BytesInput`, `FileInput`, `LocalMediaStore`, `MediaInput`, `MediaRef`, `MediaStore`, `PlayableBytes`, `PlayableFile`, `PlayableStream`, `PlayableUrl`, `ProjectMedia`, `StoreProblem`, `UrlInput`
 - **filmopen_store** — uses `AppLog`, `Guards`, `LogLevel`, `PluginRun`, `ProjectWriter`, `WriteCancelled`, `WriteRecord`
-- **filmopen_format** — uses `Author`, `BatchStem`, `Entity`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaSlot`, `MediaSpans`, `MediaStage`, `RenderBatch`, `ShortName`, `StaleFileException`, `TakeName`, `VersionStem`, `VoiceBinding`, `acceptedKindsFor`, `acceptsFile`, `blockMediaGroups`, `chargedFailureMark`, `documentPath`, `entriesIn`, `entryNaming`, `isDurableProjectKey`, `isMediaGroupName`, `mediaContainerKey`, `mediaExtensionOf`, `mediaFilePath`, `mediaKindOf` and 11 more
+- **filmopen_format** — uses `Author`, `BatchStem`, `Entity`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaSlot`, `MediaSpans`, `MediaStage`, `RenderActionStamp`, `RenderBatch`, `ShortName`, `StaleFileException`, `TakeName`, `VersionStem`, `VoiceBinding`, `acceptedKindsFor`, `acceptsFile`, `blockMediaGroups`, `chargedFailureMark`, `coveredBlocksOf`, `documentPath`, `entriesIn`, `entryNaming`, `isDurableProjectKey`, `isMediaGroupName`, `mediaContainerKey`, `mediaExtensionOf` and 14 more
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
 Third-party: convert, crypto, http, image.
 
 ## Used by
 
-`filmopen_app`, `filmopen_assistant_ui`, `filmopen_browser`, `filmopen_compare`, `filmopen_forms`, `filmopen_insertion_ui`, `filmopen_jobs_ui`, `filmopen_plugin_host`, `filmopen_prompt_ui`, `filmopen_render_ui`, `filmopen_state`
+`filmopen_app`, `filmopen_assistant_ui`, `filmopen_browser`, `filmopen_compare`, `filmopen_forms`, `filmopen_insertion_ui`, `filmopen_jobs_ui`, `filmopen_plugin_host`, `filmopen_prompt_ui`, `filmopen_render_ui`, `filmopen_stage_ui`, `filmopen_state`
 
 ## Public API
 
@@ -26,7 +26,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/insertion_environment.dart`
 
-- **typedef** `typedef AudioProbe` — What measuring a clip's sound answered (§9.0): [audio] where it was measured, else null with the engine's [code] and its [message] (`unavailable` where this platform has no engine).
+- **typedef** `typedef AudioProbe` — What measuring a video's sound answered (§9.0): [audio] where it was measured, else null with the engine's [code] and its [message] (`unavailable` where this platform has no engine).
+- **typedef** `typedef AudioMeasured` — What measuring a sound answered: its facts, else the processor's code and its reason.
 - **class `InsertionBinding`** — Captured synchronously before submission can yield to another film/person.
   - `InsertionBinding({ required this.project, required this.viewer, required this.guards, required this.locale, required this.store, this.maxBytes, thi…`
   - `final FilmProject project`
@@ -37,7 +38,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final MediaStore store`
   - `final int? maxBytes` — The import cap: the web's ([maxImportBytesWeb]), or null on the desktop, which has none.
   - `final WriteRecord? record` — Where the job's writes are entered before the source is asked (§7.5): the app's record, so that the next publication lays them over the index unread; null where no controller holds the film, as in a test's fixture.
-  - `final Future<AudioProbe> Function(String path)? probeAudio` — Measures whether the clip at a local path has sound, once at insertion (§9.0); null where this platform has no engine to measure with, and an entry then goes without `audio`.
+  - `final Future<AudioProbe> Function(String path)? probeAudio` — Measures whether the video at a local path has sound, once at insertion (§9.0); null where this platform has no engine to measure with, and an entry then goes without `audio`.
+  - `final Future<AudioMeasured> Function({String? path, Uint8List? bytes, required String ref})? measureAudio` — Measures a sound once at insertion (§12.2), by its local [path] or its [bytes].
   - `ProjectWriter writer()` — A writer of the captured film, as the person, entering its writes in [record].
   - `String get fingerprint` — Identity must match before a persisted job can resume.
 - **class `InsertionPatchResult`**
@@ -59,6 +61,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Future<String> insert(InsertionTarget target, InsertionSource source, {void Function(String id)? onAccepted})` — Accepts one insertion and reports its job's id to [onAccepted] once; an observer failure cannot undo an accepted job.
   - `Future<String> submit(InsertionTarget target, InsertionSource source)` — Submits as [insert] does, without the notification, and answers its job's id; a refusal throws as [insert]'s does.
   - `JobView? jobView(String id)` — The view of job [id], read-only; null for a job this service does not know.
+  - `List<JobView> get jobViews` — Every current projected job, read once by a reader before matching its items (§6.13).
   - `List<JobView> jobsFor(String placeKey)`
   - `JobViews get views`
   - `Future<JobActionAck> act(String id, JobAction action)`
@@ -108,11 +111,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Object get identity`
   - `String? get group` — The media group the place's outputs become entries of; null where they become none.
   - `factory TargetPlace.fromJson(Map<String, Object?> json)`
-- **class `SlotPlace`** — A place of an entity's media: its outputs become entries of [slot]'s group, as one block, [first] putting it before what is there (Project Specification §9.0).
+- **class `SlotPlace`** — A place of an entity's media: its outputs become entries of [slot]'s group (Project Specification §9.0).
   - `const SlotPlace(this.slot, {this.first = true})`
   - `final MediaSlot slot`
   - `final bool first`
-- **class `BlockPlace`** — A block's media group (§10.3): its outputs become entries of [group] in the block [id] names, first.
+- **class `BlockPlace`** — A block's media group (§10.3): its outputs are appended to [group] in the block [id] names, leaving the take in use.
   - `BlockPlace(this.id, this.group, {this.spans})`
   - `final String id`
   - `final MediaSpans? spans` — What the entries are to cover, chosen before the render or the upload; null for the group's default.
@@ -147,7 +150,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final DateTime Function()? now` — The clock, for the batch id; a test's own.
   - `final int? maxBytes` — The cap of this platform: [maxImportBytesWeb] on the web, null — none — on the desktop.
   - `final int keepForThumbnailBytes` — How much of a picture is held as it passes, for its thumbnail and its size.
-  - `final Future<AudioProbe> Function(String path)? probeAudio` — The binding's measure of a clip's sound ([InsertionBinding.probeAudio]); null where there is none.
+  - `final Future<AudioProbe> Function(String path)? probeAudio` — The binding's measure of a video's sound ([InsertionBinding.probeAudio]); null where there is none.
+  - `final Future<AudioMeasured> Function({String? path, Uint8List? bytes, required String ref})? measureAudio` — The binding's measure of a sound ([InsertionBinding.measureAudio]); null where there is none.
   - `final Future<ChunkHasher> Function() startHasher` — Starts one file's hash: on a worker isolate where the platform has threads ([startChunkHasher]); a test's own.
   - `Future<ImportedMedia> import(Entity entity, List<MediaInput> inputs, { required Author? viewer, required List<String?> groups, List<ImportMeasure?>…` — Imports [inputs] as takes of [entity]'s version, in one batch.
 
@@ -179,7 +183,7 @@ Files under `lib/` the barrel does not reach; nothing outside the package may im
 - `lib/src/hash_worker.dart`: `ChunkHasher`, `InlineChunkHasher`
 - `lib/src/hash_worker_io.dart`: `startChunkHasher`, `_work`, `_IsolateHasher`
 - `lib/src/hash_worker_stub.dart`: `startChunkHasher`
-- `lib/src/insertion_attach.dart`: `_producerOf`, `_reported`, `_whole`, `_speechLanded`, `_Attachment`
+- `lib/src/insertion_attach.dart`: `_producerOf`, `_reported`, `_whole`, `_durationOf`, `_Attachment`
 - `lib/src/insertion_runtime.dart`: `_RestoreRefusal`, `_Film`, `RuntimeInsertionService`, `_AcknowledgementFailed`, `_MutationHeld`, `_Binding`
 - `lib/src/insertion_view_projection.dart`: `_projectInsertionView`, `_InsertionRun`, `_ImportProgress`
 - `lib/src/local_file.dart`

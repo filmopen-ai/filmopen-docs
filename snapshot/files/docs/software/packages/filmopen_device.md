@@ -4,7 +4,7 @@
 
 The device's identity (Software Specification §6.6b): a **P-256 key pair** the installation makes the first time it registers, its private half kept in the device's credential store (`CredentialStore.current` — DPAPI, the Keychain, the Keystore, the Secret Service; the Portal Specification's P14), and **the device's id, the SHA-256 of the public half** in lower-case hex — not a MAC address, an IMEI or a serial number, which an app can no longer read. Unlike those, the id can prove itself: the device signs with its key.
 
-**Flutter.** 10 files, 951 lines under `lib/`; 62 tests in 4 files. Barrel: `lib/filmopen_device.dart`.
+**Flutter.** 10 files, 945 lines under `lib/`; 62 tests in 4 files. Barrel: `lib/filmopen_device.dart`.
 
 ## Depends on
 
@@ -76,7 +76,6 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String appVersion` — `0.1.0+dev`: the version and the build.
   - `final String buildStamp` — The build's stamp (§6.6a).
   - `final String? name` — The name the device calls itself, or null (`deviceName()`).
-  - `final Duration timeout` — How long a request may take before it counts as not made.
   - `final void Function()? onRegistered` — Told once the website took the device, or answered its name, so that what reads [registeredDevice] and [slug] asks again.
   - `Future<void> get idle` — The chain of requests settles; for the tests.
 

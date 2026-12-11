@@ -4,20 +4,23 @@
 
 Reusable field-assistant controls, with session contracts supplied by `filmopen_state`.
 
-**Flutter.** 7 files, 4,416 lines under `lib/`; 222 tests in 7 files. Barrel: `lib/filmopen_assistant_ui.dart`.
+**Flutter.** 10 files, 6,147 lines under `lib/`; 322 tests in 9 files. Barrel: `lib/filmopen_assistant_ui.dart`.
 
 ## Depends on
 
 - **filmopen_keys** — uses `KeyringEmptyLine`, `LinkOpener`, `openExternalLink`, `providerCatalogueProvider`
-- **filmopen_state** — uses `AssistantApply`, `AssistantApplyKind`, `AssistantChoice`, `AssistantFieldAt`, `AssistantLevel`, `AssistantMessageRow`, `AssistantModelChoice`, `AssistantModelSelection`, `AssistantOffer`, `AssistantPick`, `AssistantPicture`, `AssistantPreferences`, `AssistantQuote`, `AssistantRequest`, `AssistantRun`, `AssistantService`, `AssistantSession`, `AssistantSessionLedgers`, `AssistantShortcut`, `AssistantTarget`, `AssistantTranscriptState`, `AssistantUnavailable`, `AssistantVoiceMessage`, `AssistantVoicePhase`, `AssistantVoiceProvider`, `AssistantVoiceRequest`, `AssistantVoiceService`, `AssistantVoiceSession`, `AssistantWhere`, `AssistantWhereController` and 48 more
-- **filmopen_ui** — uses `Breakpoints`, `EditableTextSelection`, `EditableTextTarget`, `EmptyState`, `SidebarSplitView`, `SlideOut`, `TextEditGeneration`, `TextEditOutcome`, `linkStyle`, `showMessage`, `showMessageOn`
+- **filmopen_state** — uses `AssistantAction`, `AssistantApply`, `AssistantApplyKind`, `AssistantChoice`, `AssistantFieldAt`, `AssistantLevel`, `AssistantMessageRow`, `AssistantModelChoice`, `AssistantModelSelection`, `AssistantOffer`, `AssistantOpening`, `AssistantOpeningPicture`, `AssistantPick`, `AssistantPicture`, `AssistantPreferences`, `AssistantPreview`, `AssistantQuote`, `AssistantRequest`, `AssistantResume`, `AssistantRun`, `AssistantRunsWith`, `AssistantService`, `AssistantSession`, `AssistantSessionLedgers`, `AssistantShortcut`, `AssistantTarget`, `AssistantTranscriptState`, `AssistantUnavailable`, `AssistantVoiceMessage`, `AssistantVoicePhase` and 56 more
+- **filmopen_ui** — uses `AppColors`, `Breakpoints`, `EditableTextSelection`, `EditableTextTarget`, `SidebarSplitView`, `SlideOut`, `TextEditGeneration`, `TextEditOutcome`, `linkStyle`, `showMessage`, `showMessageOn`
 - **filmopen_l10n** — uses `Labels`, `fieldLabel`
 - **filmopen_dictation** — uses `DictateButton`, `DictationTarget`, `dictationEngines`, `dictationSelectedEngineProvider`
+- **filmopen_text_ui** — uses `ProseController`, `ProseEditor`
+- **filmopen_prompt_ui** — uses `ModelPickerRow`, `ProjectMentionCandidates`, `RunsWith`, `RunsWithRoute`, `mentionOpenerWith`, `mentionPreviewIn`
+- **filmopen_format** — uses `Author`, `Entity`, `EntityType`, `FilmProject`, `Pick`, `ReferenceCodec`, `SetRecord`
+- **filmopen_platform** — uses `canRevealFiles`, `revealInFileManager`
+- **filmopen_media_ui** — uses `Function`, `ViewerAction`, `ViewerOutcome`, `showPictureViewer`
+- **filmopen_store** — uses `AppLog`
 - **filmopen_exchange (dev)** — uses nothing by name the digest could see
 - **filmopen_insertion (dev)** — uses nothing by name the digest could see
-- **filmopen_format (dev)** — uses nothing by name the digest could see
-- **filmopen_platform (dev)** — uses nothing by name the digest could see
-- **filmopen_store (dev)** — uses nothing by name the digest could see
 
 Third-party: flutter_riverpod.
 
@@ -34,11 +37,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `({String was, String now})? proposalTexts(ImportProposal reviewed, String path)` — *Was:* and the proposed text of [path], a dotted path, in the change of [reviewed] that writes it, or null where none does: read from its effective views where it has them, so a field an epoch inherits reads its base'…
 - **class `AiAssistantDialog`** — Presents a catalog action's experimental voice conversation, explicitly started; a text chat is the dock's.
   - `const AiAssistantDialog.voiceAction({super.key, required AssistantVoiceRequest request, required AssistantPreferences preferences})` — Captures a catalog action's inert voice request: only [request]'s providers are offered, and Start opens it through the voice service's catalog road.
-- **function** `Future<String> showPendingChanges(BuildContext context)` — Says that a chat's changes wait to be picked or discarded before a new round of changes, with *OK* (§6.11a): `ok` where the person pressed it, `dismissed` where the dialog was left otherwise.
+- **function** `Future<String> showPendingChanges(BuildContext context, {required List<Entity> versions, required bool remaining, required List<ReviewAnswer> failu…` — Offers the four choices for the person's unreviewed versions, or Review and Cancel after a failure (§6.11a): one dialog for every version, whichever chat made it.
 - **class `AssistantChatController`** — One text chat's state for its session's lifetime: the unsent text and the session's start (§6.11a).
   - `AssistantChatController(this.session, {required ImportRead read, required void Function(String? sentence) onLeave, void Function(Map<String, Object…` — Takes ownership of [session]; [onLeave] is told when the chat leaves on its own — applied, discarded, gone — with the sentence to show, and [read] reads the app's state for the review.
   - `final AssistantSession session` — The conversation, released with this chat.
-  - `final input` — The unsent text.
+  - `late final input` — The unsent text: its shown text draws a chip per mention, its [ProseController.source] holds each as its exact id, `@<type>_<tag>`, which is what is sent, recorded and logged (§9.3).
+  - `String named(String text)` — [text] as the person reads it in the history: each mention the film knows as `@<name>`, any other as typed; the session keeps the exact ids (§9.3).
   - `bool get waiting` — Whether a proposal waits for the person's *Apply* or *Discard*.
   - `bool get applying` — Whether an *Apply* runs: its writes cannot be stopped, so nothing may end the chat before it answers.
   - `Future<void>? get running` — The *Apply* under way, if any, which completes once its answer is shown.
@@ -46,8 +50,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `bool get partial` — Whether an *Apply* wrote part of the proposal.
   - `Future<bool> confirmDiscard(BuildContext context)` — Asks the person whether the waiting proposal may be let go: true for *Discard*.
   - `void dropProposal()` — Lets the waiting proposal go unwritten, without leaving; the owner says so and ends the chat.
-  - `static const quietAction` — The action id that only answers a question, the stock assistant's *Ask*: an action of this id, whichever assistant's, opens ready, its first turn the person's (§6.11a).
-  - `void start()` — Starts the conversation once, on its installation in the dock; [quietAction] sends no turn until the person's question, since a start with no words answers nothing and is charged, and a session that [AssistantSession.…
+  - `void start()` — Starts the conversation once, on its installation in the dock.
+  - `void chooseMode(String mode)` — Answers an `either` action's question with [mode], `interactive` or `unattended`, then starts the chat as it would have started (§6.11a); a choice the session refuses starts nothing.
 - **class `AssistantChat`** — A chat's body: the messages and the composer, its dictation and its one button; a change is written by the assistant's commands, never proposed here (§6.11a).
   - `const AssistantChat({super.key, required this.chat, required this.onClose, this.onAddKey, this.activity, this.activityRoom = 0})` — Draws [chat]; [onClose] is the owner's way out.
   - `final AssistantChatController chat` — The chat shown, owned by the caller.
@@ -60,17 +64,21 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/assistant_dock.dart`
 
 - **class `AssistantDockController`** — The chats the person opened in the dock and which one is shown (§6.11a).
-  - `AssistantDockController({ required ImportRead read, required Future<bool> Function(AssistantChatController chat) ask, required Future<String> Funct…` — [read] reads app state; [ask] asks whether a chat's waiting proposal may go; [hold] says that a chat's changes wait to be picked or discarded, told whether that chat is shown, and answers `ok` or `dismissed`; [say] sh…
+  - `AssistantDockController({ required ImportRead read, required Future<bool> Function(AssistantChatController chat) ask, required Future<String> Funct…` — Controls the dock through state reads and the supplied interaction callbacks (§6.11a).
+  - `Future<void> review(AssistantOffer offer, {required String tag, Map<String, Object?>? args, List<Map<String, Object?>> images = const [], String? f…` — *Review the prompt* for [offer] (§6.11a): its popup first, then, on *Send*, the chat opened as a chip opens it — on the same request, a captured shortcut's [args], [images] and original [from] included.
   - `AssistantRequest? get pending` — The open asked last that has not answered, or none.
   - `AssistantChatController? get chat` — The chat shown, or none.
   - `String? get problem` — Why the last open was refused, a safe code shown in the dock, until another choice.
   - `bool isChosen(String tag, AssistantOffer offer)` — Whether [offer] shown by the assistant [tag] is the one chosen — the open asked last, else the chat shown: an action is its plug-in's and its id, since ids are unique within one file only (§6.11a).
-  - `Future<void> choose(AssistantOffer offer, {required String tag, Map<String, Object?>? args})` — Opens [offer] of [tag]'s chat beside the chats held, where it is enabled, else refuses it.
+  - `Future<void> choose(AssistantOffer offer, {required String tag, Map<String, Object?>? args, List<Map<String, Object?>> images = const [], String? f…` — Opens [offer] of [tag]'s chat beside the chats held, where it is enabled, else refuses it.
   - `Future<void> openRun(AssistantRun run)` — Opens the Render popup's director [run] as a chat beside the chats held, as [choose] opens an offer (§9.3): its title the chat's name, its level the page its scenes are read from, its request the first turn.
   - `Future<void> switchAssistant(String tag)` — Saves [tag] as the assistant: the chats held stay, each with the assistant it opened with.
   - `void select(String? id, {required String cause})` — Shows the chat [id] — none where null, or where it is not held — for [cause]: `switcher` or `row` (§6.11a).
-  - `void pageChosen(Selection? page)` — Shows the chat of the record [page] opens, where it is a chat's record and not the chat shown already: its chat where it is held here, else none — an archived record has no chat to continue (§6.11a, §8.2).
-  - `Future<void> close()` — Ends the chat shown on the person's X at the conversation's upper right, asking first where a proposal waits; the press is noted with its cause, the end by its own `session.ended`.
+  - `void pageChosen(Selection? page)` — Shows the chat of the record [page] opens, where it is a chat's record and not the chat shown already: its chat where it is held here, else none: the panel then offers to continue it (§6.11a, §8.2).
+  - `Future<void> close()` — Ends the chat shown on the person's *End chat* at the conversation's upper right, asking first where a proposal waits; the press is noted with its cause, the end by its own `session.ended`.
+  - `({AssistantAction? action, String? why}) continuable(SetRecord record)` — Whether the saved chat [record] may be continued here, with its action (§6.11a): a prompt action of its plug-in's installed catalogue, offered under Start a Chat and opened by no other door with arguments of its own —…
+  - `static String chatOf(SetRecord record)` — The chat id a saved [record] is continued under: its `assistant_session`, else its own id.
+  - `Future<void> resume(SetRecord record)` — Continues the saved chat [record] on the person's press (§6.11a): its chat shown where it is held here, else its action opened again under its id, seeded from the record and sending nothing until the person's message.
 - **class `AssistantDock`** — The assistant beside [child]: who it is, where the person is and what it offers there (§6.11a), at the window's right (§9.1).
   - `const AssistantDock({super.key, required this.child, this.pageMin = Breakpoints.pageMin, this.covered = false, this.backWouldAct, this.onBackUnhand…` — Places the dock beside [child], which keeps [pageMin] of width beside the docked panel; [covered] hides the floating portrait while something else stands over the page; [backWouldAct] and [onBackUnhandled] take the sy…
   - `final Widget child` — The page beside the dock: the rail and the page, in the window's frame.
@@ -79,6 +87,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final bool Function()? backWouldAct` — Whether [onBackUnhandled] would act on the system's back now, so that the press is kept from the platform (§9.1).
   - `final bool Function()? onBackUnhandled` — The system's back where the slide-out is closed: the frame's own order after the assistant's (§9.1); true where it acted.
   - `final void Function(Map<String, Object?> data)? onBackLogged` — Writes the slide-out's own `browser.back.system` line to the app's log (§9.1), which this package does not reach.
+  - `final Size windowControlsSpace` — The space to clear for the platform's upper-right window controls.
+  - `final Widget Function(Widget title)? wrapWindowTitle` — Makes the header's title region available for dragging the window.
   - `static const double minWidth` — The docked panel's narrowest, which the page's floor never takes from it.
   - `static const double maxShare` — The docked panel's widest, as a share of the window's width: the page keeps the rest.
 
@@ -89,13 +99,35 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String tag` — The active assistant's tag.
   - `final LinkOpener openLink` — Opens a link outside the app.
 
+### `lib/src/assistant_problem_text.dart` — only assistantProblemText
+
+- **function** `String assistantProblemText(AppLocalizations l10n, String? code, {String? provider})` — Converts bounded local refusal codes to messages without exposing provider diagnostics.
+
 ### `lib/src/assistant_text_model_picker.dart`
 
 - **class `AssistantTextModelPicker`** — Chooses a model override for future calls, or lets the assistant decide.
   - `const AssistantTextModelPicker({super.key})` — Creates an inert inventory view that never checks keys or sends a model request.
 
+### `lib/src/review_prompt_inputs.dart`
+
+- **typedef** `typedef ReviewCopied` — A copy's progress, for its caller's log: `prompt`, `data`, `tools` or `picture`, the exact text; [phase] `start` before the clipboard is asked, then `copied` or `failed` with the copy's own [elapsedMs] and the clipboa…
+- **typedef** `typedef ReviewPictureFailed` — A picture's viewer that could not load or decode its prepared file, for its caller's log: the [picture], the [error] and [stack] as they came, and the time since the viewer opened.
+- **class `ReviewPromptInputs`** — *Review the prompt*'s prompt and inputs (§6.11a): the large editable box with its copy icon, then a link to each input sent with it — *Film data (JSON)*, each picture, *Tools (n)* — each opening a read-only viewer wit…
+  - `const ReviewPromptInputs({super.key, required this.prompt, this.promptFocus, required this.data, required this.pictures, required this.tools, this.…` — The [prompt] box over the [data] message, the [pictures] and the [tools] that go with it.
+  - `final TextEditingController prompt` — The prompt, editable; a copy takes its current text.
+  - `final FocusNode? promptFocus` — The prompt box's focus, which its caller listens to; null where it keeps none.
+  - `final String data` — The message of the film's data, exactly as it will be sent.
+  - `final List<AssistantOpeningPicture> pictures` — The pictures as prepared, each with its file or its error.
+  - `final List<Map<String, Object?>> tools` — The tools as the provider's plug-in is handed them.
+  - `final String? asks` — The question the chat asks before its first call, whose answer is sent after it; null where it asks none.
+  - `final String? note` — One line above the links, where the inputs are not those of an admitted route; null: none.
+  - `final ReviewCopied onCopied` — Each copy, for the caller's log.
+  - `final void Function(String what) onOpened` — Each viewer opened — `data`, `tools` or `picture.<n>` — for the caller's log.
+  - `final ReviewPictureFailed onPictureFailed` — A picture's viewer that could not show its file, for the caller's log.
+
 ## Internal
 
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
-- `lib/src/assistant_problem_text.dart`: `changeNoticeText`, `isAssistantCreditProblem`, `assistantProblemText`
+- `lib/src/assistant_properties_dialog.dart`: `showAssistantPropertiesDialog`, `AssistantPropertiesDialog`, `_AssistantPropertiesDialogState`
+- `lib/src/assistant_review_dialog.dart`: `_note`, `showAssistantReviewDialog`, `AssistantReviewDialog`, `_AssistantReviewDialogState`

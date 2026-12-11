@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Version** | 8.8 |
-| **Date** | 18 November 2026 |
+| **Version** | 14.2 |
+| **Date** | 11 December 2026 |
 | **Status** | Describes the application as of the date above. Updated in the same change as the code it describes. |
 | **Companion documents** | The *FilmOpen Project Specification* defines the file format this software reads and writes; the *FilmOpen MCP Specification* describes the agent layer as an agent uses it. |
 | **Repository** | `filmopen-app` (`filmopen-ai/filmopen-app` on GitHub). This specification is the folder `docs/software/` there; the pages under `packages/` are generated from the code. |
@@ -35,6 +35,12 @@ The specification is in parts. Section numbers are kept across them, since the c
 | [Known limitations, and points to address](16-limitations.md) | 14, 16 |
 | [Glossary of code names](17-glossary.md) | Appendix B |
 | [The timeline engine](19-timeline-engine.md) | 19 |
+| [Figure authoring](20-figures.md) | 20 |
+| [Clay renderer](21-clay-renderer.md) | 21 |
+| [The Location tab in 3D](22-stage-tab.md) | 22 |
+| [The Character tab in 3D](23-character-tab.md) | 23 |
+| [The Scene tab in 3D](24-scene-tab.md) | 24 |
+| [Messaging contracts and local history](25-messaging.md) | 25 |
 
 ## 1. Purpose
 

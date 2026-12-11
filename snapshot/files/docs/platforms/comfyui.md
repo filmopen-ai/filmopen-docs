@@ -45,6 +45,8 @@ ComfyUI runs on your own computer or on a server you name, so FilmOpen credit do
 
 **Preparing a model's files.** On the plugin's page each way of running a model has its own buttons, such as **Verify files: 8 GB Fast** and **Download missing files: 8 GB Fast**. Verify reads ComfyUI's own model lists and checks each file's name and size, never its content. A file of the wrong size is a mismatch to remove, never downloaded over. Download missing files asks a FilmOpen node inside ComfyUI for the first missing file, one file a press; where ComfyUI lacks the node, the first press installs it through ComfyUI-Manager and restarts ComfyUI.
 
+For weights that need provider permission, see [Hugging Face tokens and gated models](/docs/platforms/huggingface/).
+
 **Rendering.** Open what you're editing, choose **Render**, set **Runs on** to ComfyUI, and press **Render** once. Open the result and check it. A render is sent once; if FilmOpen loses track of it, look at the job in ComfyUI before asking again. FilmOpen never clears your queue or stops other work.
 
 Wan 2.2 uses exactly one PNG or JPEG first frame of at most 16 MiB. The FLUX edit uses one reference image; for more, fal's route takes up to four.

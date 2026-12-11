@@ -4,7 +4,7 @@
 
 The FilmOpen file format as pure Dart, and nothing else: the filename grammar (`stems.dart`), documents (`entity.dart`), the index and resolution — `resolve`, `pickAt`, `nameOf`, `forViewer` — (`project.dart`), epochs, kinds, character age, diagnostics codes, the manifest, short names, copy-left (`copy_left.dart`), the script's one list — the `children` entry grammar, what a reader reports about an entry, the five edits of the list — `withChildAdded`, `withChildrenAdded`, `withChildRemoved`, `withChildrenRemoved`, `withChildMoved` —, the numbers an application gives what it creates and what a cue belongs to — (`children.dart`), the one walk of the script as a viewer sees it, with what is not in it, its lists read from a working version a reader names (`script_outline.dart`), a scene's `cast` — its entries read or not read, and the edits that keep what an entry holds — (`scene_cast.dart`), a scene's effective epoch — its own, else the nearest folder's above it that sets a declared one, else none, with the walk for its caller's log — (`scene_epoch.dart`), the flat JSON rows, the `ProjectSource` interface with its in-memory implementation, canonical JSON (`json_document.dart`), the model catalogue's platform files with its index's platform listings (`platform_file.dart`) — where a credential may go, its hosts and on each the `paths` its file allows, the path made plain first (`refuseCredentials`) — whose problems are codes, never thrown.
 
-**pure Dart.** 66 files, 14,540 lines under `lib/`; 783 tests in 71 files. Barrel: `lib/filmopen_format.dart`.
+**pure Dart.** 86 files, 18,804 lines under `lib/`; 1092 tests in 101 files. Barrel: `lib/filmopen_format.dart`.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ Nothing of FilmOpen.
 
 ## Used by
 
-`filmopen_account`, `filmopen_app`, `filmopen_assistant_ui`, `filmopen_automation`, `filmopen_browser`, `filmopen_cloud`, `filmopen_compare`, `filmopen_dictation`, `filmopen_drive`, `filmopen_engine_mlt`, `filmopen_engine_mpv`, `filmopen_exchange`, `filmopen_fdx`, `filmopen_forms`, `filmopen_insertion`, `filmopen_insertion_ui`, `filmopen_jobs_ui`, `filmopen_keys`, `filmopen_l10n`, `filmopen_media`, `filmopen_media_ui`, `filmopen_platform`, `filmopen_plugin_dev`, `filmopen_plugin_host`, `filmopen_plugins`, `filmopen_plugins_ui`, `filmopen_prompt_ui`, `filmopen_recorder`, `filmopen_relay`, `filmopen_render`, `filmopen_render_ui`, `filmopen_sharing`, `filmopen_state`, `filmopen_store`, `filmopen_support`, `filmopen_sync`, `filmopen_test_support`, `filmopen_text_ui`, `filmopen_timeline`, `filmopen_timeline_ui`, `filmopen_tree`, `filmopen_ui`
+`filmopen_account`, `filmopen_app`, `filmopen_assistant_ui`, `filmopen_automation`, `filmopen_browser`, `filmopen_cloud`, `filmopen_compare`, `filmopen_dictation`, `filmopen_drive`, `filmopen_engine_mlt`, `filmopen_engine_mpv`, `filmopen_exchange`, `filmopen_fdx`, `filmopen_forms`, `filmopen_insertion`, `filmopen_insertion_ui`, `filmopen_jobs_ui`, `filmopen_keys`, `filmopen_l10n`, `filmopen_media`, `filmopen_media_ui`, `filmopen_messaging`, `filmopen_platform`, `filmopen_plugin_dev`, `filmopen_plugin_host`, `filmopen_plugins`, `filmopen_plugins_ui`, `filmopen_prompt_ui`, `filmopen_recorder`, `filmopen_relay`, `filmopen_render`, `filmopen_render_ui`, `filmopen_sharing`, `filmopen_stage`, `filmopen_stage_ui`, `filmopen_state`, `filmopen_store`, `filmopen_support`, `filmopen_sync`, `filmopen_test_support`, `filmopen_text_ui`, `filmopen_timeline`, `filmopen_timeline_ui`, `filmopen_tree`, `filmopen_ui`
 
 ## Public API
 
@@ -47,6 +47,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Map<String, Set<String>> outfitIdsByCharacter` — Outfit identity segments grouped by their complete character tag.
   - `factory AllocationInventory.fromProject(FilmProject project)` — Collects all versions and surviving references without changing the index.
 
+### `lib/src/assistant_tags.dart`
+
+- **function** `String tagsForRender(String text)` — [text] as a render receives it: every tag the assistant wrote, `[[sighs]]`, becomes `[sighs]`.
+- **function** `int assistantTagCount(String text)` — How many tags the assistant wrote in [text], each `[[…]]` that [tagsForRender] converts.
+
 ### `lib/src/author.dart`
 
 - **variable** `const stockPluginAuthor` — The stock plug-ins' author (§6.11): the plug-ins the application ships are written by this handle.
@@ -76,7 +81,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String file`
   - `final String code`
   - `final String? field`
-  - `final String? message` — The error's text where a read threw, for the caller's log.
+  - `final String? message` — The read error or platform parser's complete diagnostic, for the caller's log.
   - `final bool unreadable`
 - **class `Catalogue`** — The model catalogue as one reader reads it (Project Specification §14.6–§14.9).
   - `const Catalogue({ this.listings = const [], this.platforms = const {}, this.entries = const {}, this.entryJson = const {}, this.problems = const []…`
@@ -86,8 +91,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Map<String, Map<String, dynamic>> entryJson` — Each entry as its file holds it, for a platform hook that is handed the entry with the model's id.
   - `final List<CatalogueProblem> problems` — What could not be read or used, as codes.
   - `int get pendingCount` — The platforms marked pending: listed, with no key and no run on them.
+  - `String? voiceKeeperOn(String platform)` — The first voice model that keeps a recording on [platform], in catalogue order, or null (§14.7).
   - `String? modelName(String id)` — What a person calls model [id]: its entry's `name` (§14.6), or null where no entry of that id names one.
-  - `static Future<Catalogue> read(Future<String> Function(String path) read)` — Reads the catalogue through [read], which answers a file's text by its path below the catalogue's root.
+  - `static Future<Catalogue> read(Future<String> Function(String path) read)` — Reads the catalogue through [read], retaining complete platform diagnostics for the caller's log.
 
 ### `lib/src/catalogue_entry.dart`
 
@@ -98,11 +104,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final CatalogueEntryProblem problem`
   - `final String? field`
 - **class `CataloguePrice`** — A price of an access row (§14.8): [usd] for one [per], [when] it applies.
-  - `const CataloguePrice({required this.usd, required this.per, this.when, this.match})`
+  - `const CataloguePrice({required this.usd, required this.per, this.when, this.match, this.included = 0})`
   - `final ExactDecimal usd` — US dollars for one [per], exactly as the entry writes the number.
   - `final String per` — The unit priced, such as `minute` or `1m_input_tokens`.
   - `final String? when` — When this price applies, in the entry's words.
   - `final Map<String, String>? match` — The exact parameter values this price requires, compared as text.
+  - `final int included` — How many of [per] a call has before this price applies (§14.7, `included`): an `input_image` row's pictures that cost nothing, each one beyond them at [usd]; 0 where the row names none.
 - **class `CatalogueAccess`** — How one platform serves an entry.
   - `const CatalogueAccess({ required this.platform, required this.modelId, this.endpoint, this.variant, this.render = false, this.pricing = const [], t…`
   - `final String platform` — The platform's id (§14.9), such as `openai`.
@@ -111,13 +118,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? variant` — Which of the platform's ways of serving the entry this row is (`std`, `pro`), where it has several.
   - `final bool render` — Whether a render plug-in naming no models may serve this row.
   - `final List<CataloguePrice> pricing` — The prices of this row that could be read.
+  - `final List<CataloguePrice> worst` — Declared worst-case output prices, selected by the same rules as [pricing].
   - `final String? placeholders` — How this row's prompt names its `n`th input picture (`placeholders`, Project Specification §14.7).
+  - `final String? audioPlaceholders` — How this row's prompt names its `n`th voice clip (`audio_placeholders`, Project Specification §14.7), as [placeholders] names a picture; null where the row names none.
   - `CataloguePrice? priceFor(String per)` — The price of one [per], when exactly one row prices that unit.
 - **class `CatalogueEntry`** — A catalogue entry, as far as a call needs it.
-  - `const CatalogueEntry({required this.id, required this.kind, required this.access})`
+  - `const CatalogueEntry({required this.id, required this.kind, required this.access, this.requiredPictures = 0})`
   - `final String id` — The entry's `id`, which a usage record names as its `entry`.
   - `final String kind` — The entry's `kind`: `text`, `image`, `video`, `tts`, `voice`, `music` or `analysis`.
   - `final List<CatalogueAccess> access` — The access rows that could be read.
+  - `final int requiredPictures` — How many input pictures a call must send, from `capabilities.inputs` (§14.7, `input_image`): one for a required first frame, one for a required last frame, and a required `reference_images` list's `min`, else one.
   - `CatalogueAccess? accessOn(String platform)` — The access row on [platform], when the entry has exactly one.
   - `static ({CatalogueEntry? entry, List<CatalogueEntryIssue> issues}) read(String text)` — Reads an entry's [text].
 
@@ -158,7 +168,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `Map<String, dynamic> withChildrenAdded(Map<String, dynamic> json, List<String> entries, {int? index})` — [json] with every one of [entries] added to its `children` from [index], or at the end, **in the order given**.
 - **function** `Map<String, dynamic> withChildRemoved(Map<String, dynamic> json, String entry, {int occurrence = 0})` — [json] without [entry] in its `children`.
 - **function** `Map<String, dynamic> withChildrenRemoved(Map<String, dynamic> json, List<String> entries)` — [json] without any of [entries] in its `children`: each entry's first listing of that exact text, taken out once.
-- **function** `String? danglingReason(ChildEntry entry, FilmProject project)` — Why [entry] names nothing a reader draws (§8.5): `missing` where [project] has no file of that folder or scene, `discarded` where every version of it is set aside; null for anything else, an entry naming neither inclu…
+- **function** `String? danglingReason(ChildEntry entry, FilmProject project)` — Why [entry] names nothing a reader draws (§8.5): `missing` where [project] has no file of that folder or scene, `discarded` where every version of it is set aside or where it pins exactly a discarded version, even one…
 - **function** `Map<String, dynamic> withoutDanglingChildren(Map<String, dynamic> json, FilmProject project)` — [json] without the entries of its `children` that [danglingReason] drops: the list as the reader shows it (§8.5), which an edit of the list — an add, a removal, a move — starts from.
 - **function** `Map<String, dynamic> withChildMoved(Map<String, dynamic> json, String entry, int index, {int occurrence = 0})` — [json] with [entry] moved to [index] of its `children`.
 - **function** `String nextSceneTag(FilmProject project)` — The short name *Add scene…* proposes (§17).
@@ -174,6 +184,29 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String get tag` — The short name of the folder or scene: the tag of a full reference of [type], or [reference] itself.
 - **function** `CueOwner? cueOwnerOf(Map<String, dynamic> json, {required String tag})` — What the cue [json], of short name [tag], belongs to (§11.2).
 
+### `lib/src/clip_types.dart`
+
+- **enum `ClipType`** — A shot type: its stored media-choice key, its catalogue tag, and its entry predicate.
+  - values: `t2v`, `i2v`, `flf2v`, `ia2v`, `flfa2v`, `r2v`, `talkingHead`
+  - `const ClipType(this.key, this.tag)`
+  - `final String key` — The media-choice key Settings stores it under (`clip_ia2v/final`).
+  - `final String tag` — The catalogue tag its entries carry.
+  - `static ClipType? byKey(String key)` — The type stored under [key], or null: the old `clip` key is none.
+  - `static ClipType? of(Map<String, Object?>? entryJson)` — The type a catalogue entry's JSON belongs to, or null for an entry outside the seven.
+  - `bool accepts(Map<String, Object?>? entryJson)` — Whether the entry is of this type: its tag, and for the two `ia2v` types whether its root capabilities list `supported_durations_s`.
+- **typedef** `typedef ClipTypeChoice` — A direct render's type decision and its reason code.
+- **function** `ClipTypeChoice clipTypeForThin({ required bool first, required bool last, required bool line, required double? seconds, required num? withSpeechMax…` — Chooses a direct render's untyped block from its inputs and catalogue ceilings (Software Specification §6.15).
+- **typedef** `typedef ClipPlanChoice` — A plan's type decision, its diagnostic mark and the whole facts its caller logs.
+- **function** `ClipFit clipHoldsLine(Map<Object?, Object?> choice, num? seconds)` — Tests the line alone against the choice's audio bound and singleton temporal fit.
+- **function** `ClipPlanChoice clipTypeFor({required bool first, required bool last, required bool line, required double? seconds, Map<Object?, Object?>? withSpeec…` — Chooses a plan's type from its line and resolved choices on eligible routes.
+- **function** `ClipPlanChoice clipTypeForPlan({required Map<Object?, Object?> video, required Map<Object?, Object?> options, required Map<Object?, Object?> clips,…` — Applies the plan's video precedence and frame options before the shared type rule.
+- **function** `Set<String> clipTypeNeeds(ClipType type)` — The block inputs [type] needs (§6.15), the one table [clipTypeLacks] reads.
+- **function** `String? clipTypeLacks(ClipType type, Set<String> given)` — What a block holding [given] lacks for [type], a code, or null where it feeds it (§6.15).
+- **variable** `const maxLengthSetting` — The setting of a model's choice that holds the person's maximum output length, in seconds (§6.11).
+- **function** `num? maxLengthOf(Map<Object?, Object?>? settings)` — The maximum output length [settings] hold, in seconds: a finite number above zero, else null — no maximum.
+- **typedef** `typedef ClipFit` — A choice's temporal fit, the fact and bound tested, and its requested duration where it fits.
+- **function** `ClipFit clipFitOf(Map<Object?, Object?> choice, {required num seconds, num? speechSeconds, required bool single})` — Tests a choice against output seconds, or a singleton's speech on an audio-length choice.
+
 ### `lib/src/content_check.dart`
 
 - **variable** `final Map<String, Map<String, Object?>> fieldMapPatchDefs` — The change view of [fieldMapDefs], each record named `<name>_patch`, as the assistant's commands merge a change (Software Specification §7.3): **at a merge boundary** — the top of a document and every object reached t…
@@ -188,6 +221,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `const Set<String> uncopyableHeaderKeys` — What copy-left never moves in any file.
 - **function** `Set<String> uncopyableKeys(Entity entity)` — What copy-left never moves in [entity].
 - **function** `bool copyablePath(String path, {Set<String> uncopyable = uncopyableHeaderKeys})` — Whether copy-left may write [path] at all.
+- **function** `bool sameBlock(Object? a, Object? b)` — Whether two versions' blocks say the same apart from their stamps ([blockApartFromStamps], §13.3): the one comparison of a block the block case and the script diff read.
 - **class `RowCopy`** — What one row of a comparison can copy.
   - `const RowCopy()`
 - **class `CopyPaths`** — The ordinary case: the JSON paths this row owns.
@@ -243,6 +277,21 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? epoch`
   - `final List<String> owners`
 
+### `lib/src/document_link.dart`
+
+- **variable** `const List<String> transcribableExtensions` — The extensions of a linked file whose sound can be transcribed, lower case: video in the containers the app's audio reader opens, and audio.
+- **class `DocumentLink`** — A document's `link`: the absolute path of a file on the disk of the computer that linked it, kept where it is and never copied into the project, with its size and its modification time when it was linked, so that a re…
+  - `const DocumentLink({required this.path, this.bytes, this.modified})` — A link to [path], [bytes] long and last modified at [modified] (RFC 3339 UTC) when linked.
+  - `final String path` — The file's absolute path as its system spells it.
+  - `final int? bytes` — Its size in bytes when it was linked, where known.
+  - `final String? modified` — Its modification time when it was linked, RFC 3339 UTC, where known.
+  - `static DocumentLink? of(Object? json)` — The link [json] holds — a document's `link` — or null where it is not one: an object whose `path` is a non-empty string; `bytes` and `modified` (a date) are read where they have their shape and left out where not.
+  - `Map<String, Object?> toJson()` — As a document's `link` writes it.
+  - `String get name` — The file's name, its path's last segment, `/`- or `\`-joined.
+  - `String get extension` — The file name's extension, lower case, without its dot; empty where it has none.
+  - `bool get transcribable` — Whether its sound can be transcribed, by its extension ([transcribableExtensions]).
+  - `bool matches({required bool exists, int? bytesNow, DateTime? modifiedNow})` — Whether what the disk says now — [exists], [bytesNow], [modifiedNow] — is the file as it was linked: there, and of the size and time recorded, where they were recorded.
+
 ### `lib/src/entity.dart`
 
 - **enum `EntityOrigin`** — Which root a file came from.
@@ -256,11 +305,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `Entity`** — One versioned entity file: a library or spec entity.
   - `const Entity({required this.stem, required this.path, required this.json, this.origin = EntityOrigin.project, this.rawText})`
   - `final VersionStem stem`
-  - `final String? rawText` — The file's text as read, for optimistic concurrency.
+  - `final String? rawText` — The file's text as read, passed as the expected text of a write.
   - `final String path` — Root-relative path with `/` separators.
   - `final EntityOrigin origin`
   - `bool get isFromLibrary`
   - `bool get isDiscarded` — Whether the version is set aside (§7): `discarded` is present, whatever its value.
+  - `bool get isUnreviewed` — Whether an application made this version for its author in an assistant's chat and the author has neither picked nor discarded it (§7): `unreviewed` is `true`; any other value is absent.
   - `final Map<String, dynamic> json` — The complete document.
   - `String get name`
   - `String? get forkedFrom`
@@ -289,17 +339,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? setBy`
   - `final String? setAt`
   - `final String? note`
-- **class `CommentaryEntry`** — One entry of a commentary file (§13.4).
-  - `const CommentaryEntry({ required this.on, this.at, this.rating, this.text, this.block, this.field, })`
-  - `factory CommentaryEntry.fromJson(Map<String, dynamic> json)`
-  - `final String on` — A version stem or a media reference.
-  - `final String? at`
-  - `final int? rating` — `1`, `-1` or null.
-  - `final String? text`
-  - `final String? block`
-  - `final String? field`
 - **class `Commentary`** — `cm_<type>_<tag>_<author>.json`
-  - `const Commentary({ required this.stem, required this.path, required this.json, required this.entries, this.pick, this.pickedAt, this.visited, this.…`
+  - `const Commentary({ required this.stem, required this.path, required this.json, this.pick, this.pickedAt, this.visited, this.rawText, })`
   - `factory Commentary.fromJson(CommentaryStem stem, String path, Map<String, dynamic> json, {String? rawText})`
   - `final CommentaryStem stem`
   - `final String path`
@@ -308,7 +349,6 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Object? pick` — The author's pick as written (§13.4): a stem, or an object of stems keyed by epoch.
   - `final Object? pickedAt` — When the pick was made (§13.4 `picked_at`): an RFC 3339 UTC string, or an object keyed by epoch as [pick] is.
   - `final Object? visited` — When the author last had the entity's media on screen (§13.4 `visited`), in [pickedAt]'s shapes: an RFC 3339 UTC string for an entity without epochs, or an object keyed by epoch.
-  - `final List<CommentaryEntry> entries`
   - `Author get author`
   - `String? pickStemAt(String? epoch)` — The picked stem at [epoch] (`null` for entities without one).
   - `String? pickTimeAt(String? epoch)` — When the pick at [epoch] was made (§13.4), or null when the file does not say.
@@ -326,6 +366,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `int? get durationMs`
   - `String? get status`
   - `String? get group` — The group of the entity's `media` the output was put in (§12.2); null where no group took it.
+- **class `RenderActionStamp`** — The media action that asked for a render (§12.2): the plug-in's tag, the action's id, and the media tag its picture is given where the action names one.
+  - `const RenderActionStamp({required this.plugin, required this.id, this.tag})` — A stamp; [RenderActionStamp.isValid] says whether it has the format's shape.
+  - `final String plugin` — The plug-in's tag: `fo-prompts`.
+  - `final String id` — The action's id within the plug-in: `edit`, `tag-elements`.
+  - `final String? tag` — The media tag the take is given at its landing (`bookcase`), or null.
+  - `bool get isValid` — Whether the stamp has the format's shape: a plug-in and an id, and a tag, where it has one, in the media tag's grammar ([ReferenceCodec.isMediaTag]).
+  - `Map<String, Object?> toJson()` — The stamp as the request and its record hold it.
+  - `static RenderActionStamp? fromJson(Object? json)` — A stamp as [toJson] wrote it, or null for anything else.
 - **class `RenderRequestFacts`** — A render record's `request` (§12.2): what was asked, the document's keys as written.
   - `const RenderRequestFacts(this.json)`
   - `final Map<String, dynamic> json`
@@ -337,13 +385,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String? get prompt` — The prompt as sent.
   - `Map<String, dynamic>? get params` — The options by the catalogue's names, the seed among them where one was sent.
   - `bool? get seedRandom` — Whether no seed was given, so that each render took a new one.
-  - `List<dynamic>? get inputs` — The media given to the model, one reference each.
-  - `Map<String, dynamic>? get inputsByName` — The same media by the catalogue's input names.
+  - `List<dynamic>? get inputs` — The takes the render was made from, one reference each.
+  - `Map<String, dynamic>? get inputsByName` — The media handed to the model, by the catalogue's input names.
   - `RenderTreatment? get treatment` — The visual treatment that applied, with where each leaf came from.
   - `List<String> get sources` — The version stems read beside the primary.
+  - `Map<String, String> get speakers` — Who spoke each line of a speech render, by block id: the speaking character's tag; empty where not recorded.
   - `String? get purpose` — What the render is for, in the target's word.
   - `String? get askedAt` — When the person asked, as the file has it.
+  - `RenderActionStamp? get action` — The media action that asked for the render, or null where none did.
   - `Map<String, dynamic>? get from` — The take the render continued, as the record keeps it.
+  - `String? get route` — Where the render ran, by the person's name for it: the destination's label (§6.17).
 - **class `RenderBatch`** — `rd_<id>_<author>.json`
   - `const RenderBatch({ required this.stem, required this.path, required this.json, required this.items, this.rawText, })`
   - `factory RenderBatch.fromJson(BatchStem stem, String path, Map<String, dynamic> json, {String? rawText})`
@@ -360,6 +411,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `RenderRequestFacts? get request` — What a render was asked (§12.2): a `render` record's `request`; null for every other kind, and for a render record without one, which the loader reports.
   - `media.MediaStage? get stage` — The stage the render was asked at; null where the record has no request.
   - `double? get costUsd` — The record's cost, `cost_usd` at its top (§12.2); null where none is known.
+  - `int? get lentPriceCents` — A lent render's agreed price, in whole cents, as its destination froze it before it was sent (`request.destination.server.priceCents`, zero on the person's own or a free offer); null for any other record.
+  - `int? get elapsedMs` — The render's time as the app saw it, `elapsed_ms` at the record's top (§12.2); null where none is known.
+  - `String? get stack` — How the plug-in ran the render, `stack` at the record's top (§12.2); null where the answer said nothing.
   - `double get totalCostUsd` — The record's cost, 0 where none is known.
   - `RenderItem? itemAt(int n)` — The item whose `n` is [n] (§12.2), the first where a hand-written record repeats one; null for none.
 - **class `Take`** — A media file discovered by name (§12.1).
@@ -378,6 +432,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `final Map<String, PathValue> outfitBoxes` — Every box of the outfit form on a dotted path (A.2), and what each holds.
 - **variable** `final Map<String, PathValue> propBoxes` — Every box of the prop form on a dotted path (A.3), and what each holds.
 - **variable** `const List<String> propKinds` — A prop's kinds (Project Specification A.3), in A.3's order: the prop form's chips and the new-prop dialog's entries.
+- **variable** `const List<String> documentKinds` — A document's kinds (Project Specification §9.6), in its order: the document page's pull-down.
+- **variable** `const List<String> documentExtensions` — The extensions a document's source file may have (§9.6), lower case: what *Add document* takes.
 - **variable** `const List<String> outfitConditions` — An outfit's conditions (Project Specification A.2), in A.2's order: the outfit form's chips.
 - **variable** `const List<String> garmentKeys` — The keys of one garment (A.2), in the order its boxes are drawn; `condition` is prose here, not the outfit's enum.
 - **variable** `const Map<String, String> fieldReferences` — The text boxes that hold another entity's tag, and what each points at: [fieldShapes] names them so.
@@ -408,6 +464,31 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String get token` — The word a batch item's `deliverable` and a `picks` key spell it with (§1.4, §12.2).
   - `static Deliverable? fromPrefix(String prefix)`
 
+### `lib/src/epoch_choice.dart`
+
+- **variable** `const useAtEpochsKey` — The key a base listed its chosen epochs under before versions per epoch: read and kept as stored, deciding nothing (§8.2); the writer keeps it out of the content time.
+- **variable** `const versionsPerEpochKey` — The key a base says under whether the person wants a version at each epoch its scenes use (§8.2).
+- **variable** `const epochChoiceTypes` — The types whose base is asked whether it wants a version per epoch (§8.2): a character, a location and a prop; an outfit keeps one base for every epoch, unasked.
+- **enum `PerEpochAnswer`** — The person's answer to the versions-per-epoch question (§8.2); [unanswered] is treated as [no] everywhere.
+  - values: `yes`, `no`, `unanswered`
+- **class `PerEpoch`** — What [perEpochOf] answers for one entity, with every input it read, for its caller's log.
+  - `const PerEpoch({required this.answer, required this.stored, required this.type, required this.usedAt, required this.missing, required this.declared…` — Records the answer and what it was read from.
+  - `final PerEpochAnswer answer` — The base in use's answer: `true` yes, `false` no, anything else unanswered.
+  - `final Object? stored` — The passed document's `versions_per_epoch` as stored, whatever it is, an overlay's ignored value included; null where absent or there is no document.
+  - `final EntityType type` — The entity's type.
+  - `final List<String> usedAt` — The declared epochs the film's scenes use the entity at, each once, in the project's epoch order.
+  - `final List<String> missing` — The epochs of [usedAt] with no file of the entity, a deleted one counting as a file and a discarded one as none.
+  - `final List<String> asked` — The used epochs as the caller read them, before the undeclared ones and the base were dropped.
+  - `final Map<String, List<String>> files` — The stems of the entity's files at each epoch, as the caller passed them.
+  - `final List<String> declared` — The project's declared epoch ids, in order.
+  - `final bool baseIsBase` — Whether the document passed as the base in use is a base; an overlay's value is ignored.
+  - `bool get asks` — Whether the question is asked: a character, a location or a prop used at two or more declared epochs.
+  - `String get why` — Why [asks] answers as it does: `typeNotAsked`, `noEpochs`, `oneEpoch` or `usedAtSeveral`.
+  - `bool get awaits` — Whether the question still waits on the person (§8.2): asked, and unanswered, or answered yes with an epoch of [usedAt] still missing its version, which Yes again makes.
+  - `bool get wantsVersions` — Whether versions are wanted at [missing]: asked and answered yes.
+  - `Map<String, Object?> toLog()` — The whole reading, for a log line.
+- **function** `PerEpoch perEpochOf({required Map<String, dynamic>? baseInUse, required EntityType type, required Iterable<String> usedAt, required Map<String, Lis…` — Whether an entity of [type] whose base in use is [baseInUse] wants a version at each epoch its scenes use (§8.2).
+
 ### `lib/src/epochs.dart`
 
 - **variable** `const String baseEpoch` — The reserved epoch token of an entity's epoch-independent file, its base (§8.2): never a story epoch.
@@ -421,14 +502,21 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `EpochDeclaration`** — One declared epoch.
   - `const EpochDeclaration({required this.tag, this.label, this.year, this.order})` — Defines one immutable declaration without reserving its token.
   - `final String tag` — The token used in filenames, e.g. `30yo`, `post-war`.
-  - `final String? label` — A sentence for people: "After the war".
+  - `final String? label` — Its name for people, "After the war": the key `name`, read from its legacy spelling `label` where `name` is absent (§8.2).
   - `final int? year` — The calendar year the epoch stands for, when there is one.
   - `final int? order` — The declared position; readers order by it, then by appearance.
-  - `EpochDeclaration copyWith({String? label, bool clearLabel = false, int? year, bool clearYear = false, int? order})` — Copies the declaration, clearing label or year only when requested.
-  - `Map<String, Object?> toJson()` — Encodes the declaration's present label, order and year.
+  - `EpochDeclaration copyWith({String? label, bool clearLabel = false, int? year, bool clearYear = false, int? order})` — Copies the declaration, clearing the name or the year only when requested.
+  - `Map<String, Object?> toJson()` — Encodes the declaration's present name, order and year; never the legacy `label`.
 - **function** `List<EpochDeclaration> declaredEpochs(Map<String, dynamic> projectJson)` — The epochs a project file declares, in order.
+- **function** `Object? declarationName(Map<dynamic, dynamic> entry)` — A declaration's name by presence (§8.2, §8.8): `name` where the key is present — even empty or null — else its legacy spelling `label`.
+- **function** `({Map<String, dynamic> document, List<String> converted}) declarationNames(Map<String, dynamic> project)` — [project] with every epoch's and storyline's name under `name` (§8.2, §8.8), and the `<map>.<token>` it changed.
 - **function** `Map<String, Object?> encodeEpochs(List<EpochDeclaration> epochs, {Map<String, dynamic>? previous})` — The `epochs` object to write for [epochs] in this order.
 - **function** `List<String> epochsDroppedInUse(Map<String, dynamic> before, Map<String, dynamic> after, Map<String, int> usage,)` — The epochs [before] declares that [after] does not, and that files are at (§8.2).
+
+### `lib/src/fed_line.dart`
+
+- **typedef** `typedef FedLine` — The line a shot may be fed, with every entry's decision for its caller's log (§9.0).
+- **function** `FedLine fedLineOf(Map<String, dynamic> json, String block)` — Selects the line in use ([takeInUse]: the pick, else the first usable), then tests that line's audio (§9.0).
 
 ### `lib/src/field_maps.dart`
 
@@ -454,6 +542,31 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **function** `Map<String, Object?> flattenJson(Map<String, dynamic> json, {Set<String> skip = const {}, String prefix = ''})` — A file's JSON as one row per leaf path (§13.3): a nested object becomes dotted paths, a list stays whole as one value.
 - **function** `List<String> mergeOrder(List<String> left, List<String> right)` — The row order of a comparison (§13.3).
+
+### `lib/src/flat_settings.dart`
+
+- **function** `({Map<String, Object> settings, Map<String, String> omitted}) flatSettings(Map<String, dynamic>? params)` — The flat entries of a render request's [params], and each other key with why it was left out (§6.17).
+
+### `lib/src/frame.dart`
+
+- **variable** `const renderSizeTolerance` — The approved relative equality of render shapes and short-side line shortfalls.
+- **variable** `const projectResolutionTiers` — The project page's delivery and render tiers, measured on the shorter side.
+- **function** `({String token, double ratio, String from}) projectAspect(Map<String, dynamic>? pj)` — Reads a string aspect, using 16:9 for an absent or unreadable value and retaining its provenance.
+- **function** `({int lines, String? token, String from}) projectLines(Map<String, dynamic>? pj)` — Reads the shorter side from resolution, then whole positive dimensions, else 1080 lines.
+- **function** `({int width, int height}) frameSize(double ratio, int lines)` — Places an aspect at short-side lines, rounding an odd short side up and the long side to even.
+- **typedef** `typedef ProjectFrame` — The common frame's pixels and the sources of its shape and short-side lines.
+- **function** `ProjectFrame projectFrame(Map<String, dynamic>? pj)` — Reads the common frame, preserving a stated size of the film's shape within the approved tolerance.
+- **function** `({int lines, String token, String from}) renderTarget(Map<String, dynamic>? pj, MediaStage stage, String medium)` — Reads a prototype or final image/video target, retaining unreadable values while using its default lines.
+- **class `RenderSizePick`** — A catalogue size decision and the complete trail its consumer logs.
+  - `const RenderSizePick({this.resolution, this.aspectRatio, required this.met, required this.reason, required this.considered, required this.unplaced})` — Holds the chosen tokens, target outcome, placed candidates and unreadable tokens.
+  - `final String? resolution` — The listed resolution chosen, or null where no size can be placed.
+  - `final String? aspectRatio` — The listed aspect chosen, or null where no separate aspect is chosen.
+  - `final bool met` — Whether the chosen size meets the target within the approved shortfall.
+  - `final String reason` — Why a size was picked or no size could be picked.
+  - `final List<Map<String, Object?>> considered` — Each placed size's shape, lines, relative distance, shortfall and shape-group eligibility.
+  - `final List<Object?> unplaced` — The listed values that state no readable pixel size.
+  - `Map<String, Object?> toLog()` — Serializes the whole decision, including the approved tolerance, for the caller's log.
+- **function** `RenderSizePick pickRenderSize({List<Object?>? resolutions, List<Object?>? aspectRatios, required double aspect, required int lines})` — Picks the closest shape group, then its lowest sufficient size or, where none meets, its highest.
 
 ### `lib/src/input_limits.dart`
 
@@ -573,25 +686,32 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `const String mediaContainerKey` — The key of an entity's media container (§9.0).
 - **variable** `const Map<EntityType, Map<String, Set<MediaKind>>> entityMediaPlaces` — Each type's places (§9.0), in the order its media card shows them, with the kinds each takes.
 - **variable** `const Map<EntityType, Map<String, String>> entityPlacePrompts` — The prompt each place of [entityMediaPlaces] is rendered from, its kind under `prompts` (§9.0): a type's reference pictures its `reference`, its sheets its `sheet`, a character's voice samples its `voice`.
-- **function** `String? placePromptKind(EntityType type, String? group)` — The kind of the prompt [type]'s place [group] is rendered from ([entityPlacePrompts]), or null where it has none.
+- **function** `String? placePromptKind(EntityType type, String? group)` — The kind of the prompt [type]'s place [group] is rendered from ([entityPlacePrompts]), or null where it has none; a location's Camera view `view_N` its own, `prompts.view_N` (§10.5).
 - **variable** `const Map<String, String> mediaTokenGroups` — The group each media token's word names (§5).
+- **variable** `const List<String> soundTokenWords` — The token words of a block's own sounds (§5), in the block's group order: never a picture.
+- **variable** `const String shotClipWord` — The token word of a shot's nth voice clip, `@audio-<n>` (§5, §14.8).
 - **function** `bool isReservedGroup(String name)` — Whether [name] is `preview` or `media`, which are never a group's name (§9.0).
 - **function** `bool isMediaGroupName(String name)` — Whether [name] can name a group: a lowercase snake_case word that is not reserved (§1.4, §9.0).
 - **function** `Set<MediaKind> acceptedKindsFor(String group)` — The kinds a group takes (§9.0, §10.3): what a place's file dialog, drop and address accept.
-- **function** `bool acceptsFile(Set<MediaKind> kinds, String name)` — Whether a place that takes [kinds] takes the file [name] names, as an upload, a drop or an address: a picture, a clip or a sound of one of [kinds].
-- **enum `MediaStage`** — The stage a render was asked at (§12.2, §9.0): `prototype`, `draft` or `final`, the file's words.
+- **function** `bool acceptsFile(Set<MediaKind> kinds, String name)` — Whether a place that takes [kinds] takes the file [name] names, as an upload, a drop or an address: a picture, a video or a sound of one of [kinds].
+- **enum `MediaStage`** — A render stage: Prototype or Final for new renders, with Draft retained only as record history (§12.2, §9.0).
   - values: `prototype`, `draft`, `finalCut`
   - `const MediaStage(this.token)`
   - `final String token` — The word a file writes.
   - `static MediaStage? fromToken(Object? value)` — The stage [value] names, or null for anything else.
 - **function** `MediaStage renderStageOf(Map<String, dynamic>? json)` — The stage a version's renders are asked at (§9.0).
+- **function** `DateTime? renderStageSetAt(Map<String, dynamic>? json)` — When the person last changed the holder's stage, absent until first set.
+- **enum `SpeechAudio`** — An audio entry's playback and render setting (§9.0); only voice lines may feed a shot.
+  - values: `feedClip`, `play`, `mute`
+  - `const SpeechAudio(this.token)` — Associates the setting with its stored token.
+  - `final String token` — The value written in the entry's `audio` key.
+  - `static SpeechAudio? fromToken(Object? value)` — The setting named by [value], or null where absent or unknown.
 - **class `MediaEntry`** — One entry of a group (§9.0): the media it names, the batch item that made it, and what the version decides about it.
-  - `factory MediaEntry({ required String reference, String? batch, int? item, bool favorite = false, bool archived = false, bool deleted = false, Strin…` — A new entry: `reference` first, then what is given, a cleared flag and a blank note left out.
+  - `factory MediaEntry({ required String reference, String? batch, int? item, bool archived = false, bool deleted = false, String? note, int? durationM…` — A new entry: `reference` first, then what is given, a cleared flag and a blank note left out.
   - `static MediaEntry? fromJson(Object? json)` — The entry [json] is, or null where it is not an object with a non-empty string `reference`.
   - `String get reference` — A media reference (§6.3): a take's stem, a file name in `media/`, or an address.
   - `String? get batch` — The stem of the batch record that made it, `rd_<id>_<author>`; null for a file no record describes.
   - `int? get item` — The `n` of the item in [batch] that made it.
-  - `bool get favorite` — Favoured by the version: present in the file only as `true`.
   - `bool get archived` — Kept but not shown, nor offered to a model, by default (§9.0): present in the file only as `true`.
   - `bool get deleted` — Deleted: never shown, and never offered to a model (§9.0).
   - `String? get note` — The person's words about it; a blank note reads as none.
@@ -599,21 +719,27 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `int? get durationMs` — The media's length in milliseconds, 0 for a still (§9.0); null where unknown.
   - `int? get width` — The media's width in pixels; null where unknown.
   - `int? get height` — The media's height in pixels; null where unknown.
-  - `bool? get audio` — Whether a clip has sound, as measured once at insertion (§9.0); null where it was not measured, and its sound then plays where the file has one.
+  - `bool? get audio` — Whether a video has sound, as measured once at insertion (§9.0); null where it was not measured, and its sound then plays where the file has one.
+  - `SpeechAudio? get speechAudio` — The explicit audio setting, or null where absent or of another shape (§9.0).
+  - `SpeechAudio audioSetting(String group)` — The setting in [group]: absent means feed on voice lines and play elsewhere (§9.0).
   - `MediaStage? get stage` — The stage its render was asked at; null for an upload.
   - `MediaSpans? get spans` — The blocks or the extent a block's media covers (§9.0, §10.3); null where it covers its block alone, a wrong shape included.
+  - `List<Map<String, dynamic>>? get covered` — The clip's covered block ids and stored times, or null where absent or of another shape.
   - `bool get unreviewed` — A render not yet kept or rejected: present in the file only as `true`.
   - `bool get usable` — Whether a person may use it (§9.0): kept or still unreviewed; only [deleted] or [archived] is not usable.
   - `String? get keptAt` — When it was kept: shown with the entry, and the order that decides a group's latest kept entry.
+  - `String? get checkedAt` — When the person acknowledged this take's prior dependency changes (§9.0).
   - `Map<String, Object?> get extra` — Every key the core does not read, in the file's order.
-  - `MediaEntry withFlags({bool? favorite, bool? archived, bool? deleted, String? note, String? tag, bool? unreviewed, String? keptAt})` — This entry with a flag, the note, the tag or [keptAt] changed, each key keeping its place.
+  - `MediaEntry withFlags({bool? archived, bool? deleted, String? note, String? tag, bool? unreviewed, String? keptAt, String? checkedAt, List<Map<Strin…` — Copies this entry with its flags, text, timestamps, coverage or audio setting changed, each key keeping its place.
   - `Map<String, dynamic> toJson()` — The entry as a file writes it, `reference` first.
 - **function** `List<String> mediaGroupsOf(Map<String, dynamic> json)` — The container's group names, in file order (§9.0).
 - **class `MediaPlaces`** — A document's first places and the index of each block id, from one walk of it, for [entriesIn] (§9.0, §10.3).
   - `MediaPlaces.of(Map<String, dynamic> json)` — The places of [json] as it is now.
 - **function** `List<MediaEntry> entriesIn(Map<String, dynamic> json, String group, {String? block, MediaPlaces? places})` — The readable entries of [group], in order (§9.0): the entity's, or with [block] the first block of that id's.
+- **function** `bool inheritsMediaGroup(Map<String, dynamic> overlay, Map<String, dynamic>? inherited, String group)` — Whether an epoch's overlay [overlay] inherits [group] from [inherited], its effective record (§8.2, §9.3).
 - **function** `Iterable<MediaEntry> pickedIn(Map<String, dynamic>? document, String group)` — The entries of [group] a person picked in [document], in file order (§9.3).
 - **function** `MediaEntry? entryNaming(Map<String, dynamic> json, String reference)` — The entry that names [reference] where the document reads it, or null.
+- **function** `({String group, String? block, int? position, MediaEntry entry})? mediaPlaceOf(Map<String, dynamic> json, String reference, {MediaPlaces? places})` — The place and entry naming [reference], by either spelling of a take (§6.3, §9.0).
 - **function** `bool isArchived(Map<String, dynamic> json, String reference)` — Whether the document keeps [reference] archived: hidden from a place and from a model by default (§9.0).
 - **function** `bool isDeleted(Map<String, dynamic> json, String reference)` — Whether the document's entry for [reference] is deleted (§9.0).
 - **function** `List<String> liveReferencesOf(Map<String, dynamic> json)` — Every reference the document names in a live entry — read and not deleted — in file order (§9.0).
@@ -622,7 +748,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `bool isViewersTake(Take take, Author? viewer)` — Whether [take] is [viewer]'s own (§9.0): its renderer is the viewer, or a workspace of theirs (§5.6), as a plug-in's render under `<viewer>.<tag>` is.
 - **function** `List<String> documentsNamingTake(FilmProject project, Take take)` — The stems of the documents of [project] that name [take], by its stem or its file name, in an entry not deleted.
 - **function** `MediaInsertionResult withEntriesInserted(Map<String, dynamic> json, String group, Iterable<MediaEntry> entries, {bool first = false, MediaKind Func…` — [json] with [entries] put into [group], each whose reference no group of the document holds (§9.0).
-- **function** `MediaInsertionResult withEntryAttributes(Map<String, dynamic> json, String group, String reference, {bool? favorite, bool? archived, bool? deleted,…` — [json] with the entry of [reference] in [group] — the entity's, or with [block] that block's — given a flag, a note, a tag or its review (§9.0, §10.3).
+- **function** `MediaInsertionResult withEntryAttributes(Map<String, dynamic> json, String group, String reference, {bool? archived, bool? deleted, String? note, S…` — Copies [json] with [reference]'s flags, text, review, timestamps, coverage or audio changed in [group] (§9.0, §10.3).
+- **function** `List<Map<String, dynamic>> coveredBlocksOf(Map<String, dynamic> document, Iterable<String> ids)` — Snapshots existing [ids] in their supplied order with each block's stored time, where one is held.
+- **function** `MediaInsertionResult withTakeChecked(Map<String, dynamic> json, String group, String reference, String at, {String? block})` — Acknowledges [reference] at [at], refreshing a block clip's surviving recorded blocks without changing spans.
+- **typedef** `typedef TakePicked` — What [withTakePicked] did: the copy, the order, the reviews, and what it archived and cleared.
+- **function** `TakePicked withTakePicked(Map<String, dynamic> json, String group, String reference, String at, {String? block, bool acknowledge = false, Set<Strin…` — Picks [reference] in [group] at [at], kept and reviewed, first, with the waiting others reviewed (§9.3).
+- **typedef** `typedef TakeArchived` — What [withTakeArchived] did: the copy, whether the pick went (`unpicked`), and the takes it unkept.
+- **function** `TakeArchived withTakeArchived(Map<String, dynamic> json, String group, String reference, {String? block})` — Archives [reference] in [group] (or [block]'s); where it is the place's pick, the pick goes too (§9.0).
 - **enum `VoiceKeepProblem`** — Why a voice could not be kept in a document (§9.1).
   - values: `noSample`, `wrongShape`
 - **class `VoiceKept`** — A copied document and the outcome of keeping a voice in it ([withVoiceKept]); a problem leaves it as it was.
@@ -631,10 +763,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final bool changed`
   - `final VoiceKeepProblem? problem`
 - **function** `VoiceKept withVoiceKept(Map<String, dynamic> json, String reference, { required String voiceId, String? provider, String? auditionText, Map<String,…` — Keeps the live voice sample [reference] as [voiceId] in a copy of [json] (§9.1).
-- **function** `VoiceKept withVoiceBound(Map<String, dynamic> json, String provider, String voiceId)` — Keeps [voiceId] as the character's voice on [provider] in a copy of [json] (§9.1).
+- **function** `VoiceKept withVoiceBound(Map<String, dynamic> json, String provider, String voiceId, {String? created, Map<String, Object?>? from})` — Keeps [voiceId] as the character's voice on [provider] in a copy of [json] (§9.1).
 - **function** `MediaInsertionResult withEntriesReordered(Map<String, dynamic> json, String group, List<String> references, {String? block})` — [json] with the readable entries of [group] — the entity's, or with [block] that block's — in the order [references] gives (§9.0).
 - **function** `List<ProjectWarning> mediaWarnings(Map<String, dynamic> json)` — What the loader reports of a document's media (§9.0, §18.2): a reference named twice, an entry that cannot be read, a key of `media` that cannot name a group, and a `media` that is not an object.
-- **function** `List<String> mediaCopyKeys(Map<String, dynamic> left, Map<String, dynamic> right)` — What copying the media card from [right] would write into [left] (§13.3): `media.<group>` for each group that gains an entry or a flag, then `preview` where the right's differs, then a character's `voice.active_refere…
+- **function** `List<String> mediaCopyKeys(Map<String, dynamic> left, Map<String, dynamic> right)` — What copying the media card from [right] would write into [left] (§13.3): `media.<group>` for each group that gains an entry or a flag, then `preview` where the right's differs.
 - **function** `void copyMediaInto(Map<String, dynamic> left, Map<String, dynamic> right)` — Copies the media card from [right] into [left] (§13.3), as [mediaCopyKeys] names it.
 
 ### `lib/src/media_slot.dart`
@@ -656,6 +788,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Map<String, dynamic> json`
   - `final bool changed`
   - `final MediaSlotProblem? problem`
+
+### `lib/src/media_types.dart`
+
+- **function** `String? mediaTypeOf(EntityType type, String? group, {bool designsVoice = false})` — The model-choice media key for a place and action, or null for an unlisted place.
+
+### `lib/src/messages_names.dart`
+
+- **function** `String messagesFileNameOf(EntityType type, String tag)` — The messages file of an entity group, without an epoch or author (§4.2).
+- **function** `String messagesOutboxFileNameOf(EntityType type, String tag)` — The device's pending messages for an entity group (§4.2).
+- **function** `bool isMessagesFileName(String name)` — Whether a name is reserved for messages: every `.jsonl` file in `data/` (§4.2).
 
 ### `lib/src/money.dart`
 
@@ -725,11 +867,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/placeholders.dart`
 
-- **class `Placeholder`** — A live placeholder: the block whose clip prompt plans the shot, and the blocks the shot covers, [head] first.
-  - `const Placeholder(this.head, this.blocks)` — A placeholder.
-  - `final String head` — The id of the block whose clip prompt holds the `spans`.
+- **class `Placeholder`** — A live placeholder: the block whose shot prompt plans a shot, and the blocks that shot covers, [head] first.
+  - `const Placeholder(this.head, this.blocks, {this.planner})` — A placeholder.
+  - `final String head` — The id of the block whose shot prompt holds the `spans`.
   - `final List<String> blocks` — The ids the shot covers, in script order, [head] first.
-- **function** `List<Placeholder> placeholdersOf(Map<String, dynamic> scene)` — The live placeholders of [scene], in script order (§10.3): a block's clip prompt whose `spans` ([clipSpansOf]) starts at the block, still covers consecutive blocks of the script ([coverageIntact]), and stands in no ea…
+  - `final String? planner` — The planning plug-in's tag, or null for a person's shot.
+- **function** `List<Placeholder> placeholdersOf(Map<String, dynamic> scene)` — The live placeholders of [scene], in script order (§10.3): a block's shot prompt whose `spans` ([clipSpansOf]) starts at the block, still covers consecutive blocks of the script ([coverageIntact]), and stands in no ea…
 
 ### `lib/src/plain_text.dart`
 
@@ -738,15 +881,17 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/platform_file.dart`
 
 - **enum `PlatformProblem`** — What is wrong with a catalogue file.
-  - values: `notJson`, `notObject`, `missingField`, `wrongType`, `unknownValue`, `badUrl`, `idMismatch`, `hostNotListed`, `unknownPlaceholder`, `noCredentials`, `pathNotAllowed`
+  - values: `notJson`, `notObject`, `missingField`, `wrongType`, `badField`, `unknownValue`, `badUrl`, `idMismatch`, `hostNotListed`, `unknownPlaceholder`, `noCredentials`, `pathNotAllowed`
 - **class `PlatformIssue`** — One problem, with the field or placeholder it concerns.
-  - `const PlatformIssue(this.problem, [this.field])`
+  - `const PlatformIssue(this.problem, [this.field, this.value])` — Creates a refusal diagnostic retaining its field and supplied value.
   - `final PlatformProblem problem`
   - `final String? field` — The dotted field, or the placeholder, the problem names.
+  - `final Object? value` — The supplied value of a forbidden field, retained for complete refusal diagnostics.
 - **enum `CredentialRefusal`** — Why a request carrying a platform's credentials may not go where it was pointed (§14.9).
   - values: `insecure`, `host`, `badPath`, `path`
 - **enum `PlatformKind`** — §14.9's `kind`.
-  - values: `remote`, `local`, `weights`
+  - values: `remote`, `local`, `weights`, `program`
+  - `bool get billsNothing` — Whether a route on a platform of this kind bills nothing: software on the person's machine, `local` or `program`.
 - **enum `PlatformAuthKind`** — §14.9's `auth.kind`.
   - values: `apiKey`, `oauth`, `token`, `none`
   - `const PlatformAuthKind(this.spelling)`
@@ -790,7 +935,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String id`
   - `final String name`
   - `final PlatformKind kind`
-  - `final Uri baseUrl`
+  - `final Uri baseUrl` — The network base URL, or an empty URI for a program with no network address.
   - `final List<String> hosts` — Every host a request carrying the credentials may go to, in lower case.
   - `final Map<String, List<String>> paths` — Where, on a host, such a request may go (§14.9).
   - `final PlatformAuth auth`
@@ -828,6 +973,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<PlatformIssue> issues`
   - `static PlatformListings parse(String text)` — Reads `models.json`'s `platforms` (§14.6).
 
+### `lib/src/plugin_settings_group.dart`
+
+- **enum `PluginSettingsGroup`** — A plug-in's primary Settings section, declared in `x.settingsGroup`; the seven in the order Settings lists them.
+  - values: `aiProviders`, `mediaProviders`, `aggregators`, `servers`, `localEngines`, `aiAssistants`, `specializedTools`
+  - `const PluginSettingsGroup(this.token)`
+  - `final String token` — The exact value stored in a manifest.
+  - `static PluginSettingsGroup? fromToken(Object? token)` — Reads a group token, with null for a missing or unrecognized value.
+
 ### `lib/src/project.dart`
 
 - **class `EntityVersions`** — Every version, by every author, of one entity at one epoch.
@@ -845,6 +998,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Set<String> get owners` — The owners (first handle segments) with a version here.
   - `Entity? highestBy(Author author)` — The author's working copy: their highest version not discarded (§13.1).
   - `Entity? highestOfAllBy(Author author)` — The author's highest version of all, the discarded included: what allocation counts from (§13.1).
+  - `Entity? unreviewedBy(Author author)` — [author]'s latest retained version here where it is unreviewed (§7): the one the assistant's next change updates in place; null where their latest is reviewed or they have none.
   - `Entity? highestByOwner(String owner)` — The highest retained version of any author whose owner is [owner].
 - **class `EntityGroup`** — One entity: every epoch, every author, every version, sharing a tag.
   - `EntityGroup({required this.type, required this.tag})`
@@ -853,8 +1007,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Map<String?, EntityVersions> byEpoch` — Keyed by epoch; spec entities use the single key `null`.
   - `String get key`
   - `List<String?> get epochs`
+  - `List<String?> get retainedEpochs` — The [epochs] with a retained version, in the same order: what a live view offers (§7).
   - `Iterable<Entity> get allVersions` — Every retained version, at every epoch (selection's set, §6.1).
-  - `Iterable<Entity> get everyVersion` — Every version at every epoch, the discarded included: what an existence check reads.
+  - `Iterable<Entity> get everyVersion` — Every version at every epoch, the discarded included: what allocation and exact history read, never a live view (§7).
   - `bool get hasRetained` — Whether any version is retained: an entity whose every version is discarded is shown nowhere (§7), its files kept on disk.
   - `String get name` — A display name: the first version's name, since versions of one entity normally agree.
   - `EntityVersions versionsAt(String? epoch)`
@@ -878,11 +1033,15 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<Entity> projectCandidates` — Every `pj` version in the folder, in stable order.
   - `final Entity? selectedProject` — The `pj` version this view works from (§4.1).
   - `final Entity? projectOfRecord` — The project file of record (§4.1): the one the official `pj` pointer names, else the sole author's.
+  - `late final List<String> labels` — Every label any file of the index carries (§7), the shared library's included, normalised, sorted: global to the project and never stored.
+  - `static String? normaliseLabel(String typed)` — [typed] as a label is kept (§7): trimmed and lowercased; null where nothing is left.
+  - `static List<String> labelsOf(Map<String, dynamic> json)` — The `labels` of one file's [json] (§7), in its order, each normalised, blanks, repeats and non-text left out.
   - `bool get needsProjectChoice` — Several project authors and nothing official: the reader asks (§4.1).
   - `final Entity? Function(EntityVersions versions)? working` — The read view's callback ([withWorking]): the version a chain reads in place of its pick, or null.
   - `FilmProject withSelectedProject(Entity project)` — The same index working from another project version, as a read view still where this is one.
   - `FilmProject withWorking(Entity? Function(EntityVersions versions) working)` — A read view of the same index (Software Specification §5.4): [pickAt] asks [working] first, and a version it answers is the one in use, [PickReason.working]; a chain it answers null for resolves as before.
   - `SetRecord? pendingOf(EntityType type, Author? viewer)` — The [viewer]'s pending record of [type] (§12.7), or null.
+  - `SetRecord? latestChatOf(Author? viewer)` — The [viewer]'s latest assistant chat (§12.7): the newest `as` record they wrote, by `created`, two of one second (or both undated) going to the later allocated id; null for none and without a viewer.
   - `List<SetRecord> historyOf(EntityType type)` — Every record of [type] that is no author's pending one, newest first (§12.7).
   - `String get label`
   - `String? diskPathOf(Entity entity)` — The absolute path of an entity's file on this machine, for the file browser; null when it is not on disk.
@@ -894,7 +1053,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `EpochDeclaration? get soleUnusedEpoch` — The sole declared epoch when no indexed file explicitly uses its token (§8.2).
   - `String get defaultEpoch` — The epoch an implicit reference falls back to (§6.1): the first declared epoch, else the reserved token `default`.
   - `String? epochLabel(String epoch)` — The label the project gives an epoch, if any.
-  - `Map<String, int> get epochUsage` — How many files are at each epoch token (§8.2), so a reader can say whether an epoch may be dropped.
+  - `Map<String, int> get epochUsage` — How many retained files are at each epoch token (§8.2), so a reader can say whether an epoch may be dropped.
+  - `Set<String> get everyEpochUsed` — Every epoch token any file is at, the discarded included ([epochsOf]): what allocation must never give again (§13.1).
   - `static Set<String> epochsOf(Entity entity)` — The epoch tokens [entity] is at, as [epochUsage] counts them: its filename's, else its content's `epoch`, its `location_epoch`, and every cast or props entry's.
   - `List<String?> sortedEpochs(Iterable<String?> epochs)` — [epochs] in the project's declared order.
   - `bool isDirector(Author? author)` — Whether [author] is one of the project's directors (§8.3).
@@ -902,6 +1062,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Commentary? commentaryBy(EntityGroup group, Author author)` — The commentary file [author] keeps about [group], if any (§13.4).
   - `String? pickedStem(EntityVersions versions, Author? viewer)` — The stem [viewer] picks at [versions]' epoch (§13.4 `pick`).
   - `String? ownPickStem(EntityVersions versions, Author author)` — The pick [author]'s own commentary file records at [versions]' epoch.
+  - `List<Entity> unreviewedOf(Author author)` — [author]'s unreviewed versions in this film (§7), retained and the project's own, by stem: what a new chat asks about.
   - `static String trackingStem(EntityVersions versions)` — The `pick` value that means "the official version, whichever it is" (§13.4).
   - `Pick? pickAt(EntityVersions versions, Author? viewer)` — The version in use for the viewer among [versions] — the **pick** (§6.1 step 2).
   - `Pick? officialPickAt(EntityVersions versions)` — §6.1 step 2 for a file an official pointer names: official, else the sole owner's highest (step 3), and nothing else.
@@ -911,6 +1072,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `bool hasNoPick(EntityVersions versions, Author? viewer)` — Nothing is in use here and the reader cannot choose: several owners, nothing official, no pick.
   - `String nameOf(EntityGroup group, Author? viewer, {Entity? referencing})` — An entity's name as the version in use says it.
   - `FilmProject forViewer(Author? viewer)` — The same index with the project version the viewer's pick names.
+  - `static const tagTypes` — The types whose tags are global (Project Specification §5.2): the library's objects and the documents, in the order that sorts two objects under one file tag.
+  - `late final List<TagEntry> tags` — Every object `@` reaches (§5.2), one entry per group of [tagTypes], the shared library's included, in natural tag order and then [tagTypes]' order; derived, never stored.
+  - `TagEntry? tagEntry(String id)` — The entry the exact id [id] (`<type>_<tag>`, a leading `@` dropped) names; null when none does.
+  - `EntityGroup? tagTakenBy(EntityType type, String tag)` — The object a new [type] under [tag] would collide with (§5.2): the type's own group, or — for one of [tagTypes] — the first object of [tagTypes] holding [tag] as its file tag.
+  - `List<Map<String, Object?>> tagEntriesFor(Author? viewer)` — [tags] as the [viewer] reads them: each entry's map with the name of the version in use ([nameOf]).
   - `EntityGroup? group(EntityType type, String tag)`
   - `List<EntityGroup> groupsOf(EntityType type)` — Groups of one type in natural tag order.
   - `List<EntityGroup> retainedGroupsOf(EntityType type)` — The groups of [type] with a retained version, in [groupsOf]'s order: what the tree, a list or a chooser offers.
@@ -921,9 +1087,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Resolution resolve(EntityType type, String reference, { String? epoch, bool epochIsExplicit = false, Author? viewer, Entity? referencing, })` — Resolves a short reference (a tag) or a full reference (a stem) to one entity file, following §6.1.
   - `EffectiveRead effectiveRead(EntityType type, String tag, { String? epoch, Author? viewer, Entity? referencing, Entity? base, Entity? overlay, Map<S…` — The entity [tag] of [type] as a reader uses it at [epoch] (§8.2): its base overlaid with the epoch's overlay.
   - `List<Take> takesFor(EntityGroup group)` — Every take rendered for any version of the entity [group] (§12.1).
-  - `List<Commentary> commentaryFor(EntityGroup group)` — Every commentary file about [group], from every author.
   - `RenderBatch? batch(String stem)`
   - `Map<EntityType, int> groupCounts({EntityOrigin origin = EntityOrigin.project})` — Counts per type, for the overview, leaving out a group wholly discarded.
+- **class `TagEntry`** — One object `@` reaches (§5.2) by its exact id: the group it names.
+  - `const TagEntry({required this.group})`
+  - `final EntityGroup group` — The object: every version, epoch and author under its type and file tag.
+  - `String get tag` — The object's file tag; two types may share it, so it alone names no object.
+  - `EntityType get type` — The object's type, one of [FilmProject.tagTypes].
+  - `String get fileTag` — The tag in the object's file names, which typed references and `@<type>_<tag>` mentions read; equal to [tag].
+  - `String get id` — The canonical `<type>_<file tag>`, what `@` names.
+  - `Map<String, Object?> toJson(String name)` — The entry as a door answers it, with [name], the version in use's.
 - **enum `PickReason`** — Why a version is the one in use (§6.1 step 2), for tooltips.
   - values: `picked`, `tracksOfficial`, `official`, `own`, `soleOwner`, `working`
 - **class `Pick`** — The version in use at one epoch, and why.
@@ -968,16 +1141,26 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `MediaLocation? locate(String relativePath)` — Where a media file can be loaded from, or null when this source cannot show media.
   - `String? diskPath(String relativePath)` — The absolute path of one file on this machine's disk, for showing it in the file browser.
   - `bool get canWrite` — Whether [writeText] and [deleteFile] work here.
-  - `Future<void> writeText(String relativePath, String text, {String? expectedText, bool create = false})` — Writes [text] as UTF-8 to a root-relative path, creating or replacing the file.
+  - `Future<void> writeText(String relativePath, String text, {String? expectedText, bool create = false})` — Writes [text] as UTF-8, creating or replacing the file at a root-relative path.
   - `Future<void> deleteFile(String relativePath, {String? expectedText})` — Removes one file, checking [expectedText] the same way.
-  - `Future<Uint8List> readBytes(String relativePath)` — The bytes of one file: a picture, a clip, a thumbnail.
+  - `Future<Uint8List> readBytes(String relativePath)` — The bytes of one file: a picture, a video, a thumbnail.
   - `Future<int?> fileLength(String relativePath)` — The size of one file in bytes, or **null when there is no such file**.
   - `Future<void> writeBytes(String relativePath, Stream<List<int>> bytes, {int? length, bool create = false})` — Writes [bytes] to a root-relative path, streaming rather than held in memory.
-- **class `StaleFileException`** — The file changed on disk since it was read (or already exists where a new file was to be created).
+- **class `StaleFileException`** — A file guard refused a write or deletion.
   - `const StaleFileException(this.path)`
   - `final String path`
 - **class `MediaLocation`** — How the UI reaches a media file.
   - `const MediaLocation()`
+- **class `UrlMedia`** — A media file fetched from its URL by the image provider.
+  - `const UrlMedia(this.url)` — Keeps the URL without fetching it.
+  - `final Uri url` — The file route, including its project-relative path.
+- **class `SourceUnavailableException`** — The source itself could not be read, rather than one document being malformed.
+  - `const SourceUnavailableException(this.stage, {this.path, this.status, this.error, this.text = ''})` — Keeps the failing stage, path, HTTP status or transport cause and answer text.
+  - `final String stage` — The failed operation: list or read.
+  - `final String? path` — The project-relative file, absent for a listing.
+  - `final int? status` — The HTTP refusal, absent when no answer arrived.
+  - `final Object? error` — The original transport or response-decoding failure.
+  - `final String text` — The complete refusal text.
 - **class `AssetMedia`** — A Flutter asset key, e.g. `assets/sample/the-cartographer/media/x.png`.
   - `const AssetMedia(this.key)`
   - `final String key`
@@ -990,7 +1173,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `MemoryProjectSource`** — A project held in memory: path → text.
   - `MemoryProjectSource(this.files, { this.label = 'In memory', Map<String, Uint8List>? binaries, })`
   - `final Map<String, String> files`
-  - `final Map<String, Uint8List> binaries` — The files that are not text: pictures, clips, thumbnails (§4.2).
+  - `final Map<String, Uint8List> binaries` — The files that are not text: pictures, videos, thumbnails (§4.2).
 - **class `OverlayProjectSource`** — A source that reads through [base] and keeps every write in memory.
   - `OverlayProjectSource(this.base, {String? label})`
   - `final ProjectSource base`
@@ -1005,7 +1188,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Map<String, Object?> data` — The request and outcome, or the diagnostic for an unassigned outfit's absent wearer.
 - **function** `Entity? effectiveEntityOf(EffectiveRead read)` — The entity view a reader hands on for an effective [read] (§8.2).
 - **function** `PromptContextReference promptSource(FilmProject project, Entity source, {Author? viewer})` — The writer's [source] as it reads it, merged once with its other chain (§8.2).
-- **function** `List<PromptContextReference> promptContext(FilmProject project, Entity source, {Iterable<String> blockIds = const [], Author? viewer, String? notes…` — Resolves a scene's block context, a character's default outfit or an outfit's wearer, then each character, location or prop the prompt's own [notes] mention (`why: notes`), for any source.
+- **function** `List<PromptContextReference> characterOutfits(FilmProject project, String characterTag, {String? epoch, Author? viewer, Entity? referencing})` — A character's outfits at [epoch] (§9.0): each outfit whose tag is a child of [characterTag], the tree's own rule, in the tree's natural tag order (`coat-2` before `coat-10`), each the effective entity there (§8.2).
+- **function** `List<PromptContextReference> promptContext(FilmProject project, Entity source, {Iterable<String> blockIds = const [], Author? viewer, String? notes…` — Resolves selected blocks' First and Last context, a character's default outfit or an outfit's wearer.
 - **function** `List<String?> blockMentionTexts(ScriptBlock block)` — The texts of [block] an `@` mention may stand in, for its context and its named tags: its dialogue, direction, action and each beat's description.
 - **function** `Set<String> mentionedTags(String? text)` — The tagged media tokens (`@md_<tag>`) [text] names, as written, each once, in order.
 
@@ -1013,11 +1197,30 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **variable** `const promptsKey` — The key of a holder's prompts, keyed by kind (§9.0).
 - **variable** `const promptCreatedKey` — The key of the instant a prompt was written (§9.0): the writer stamps it.
+- **variable** `const promptEmptiedAtKey` — The time the writer last emptied a prompt's creation stamp.
 - **variable** `const promptPluginKey` — The key of the tag of the plug-in that wrote a prompt (§9.0), absent when a person wrote it.
 - **variable** `const promptWriterKey` — The key of the id of the plug-in's writer that wrote a prompt (§9.0), saved beside [promptPluginKey]: the pair names the writer; absent when a person wrote it.
-- **variable** `const promptSpansKey` — The key of the blocks a block's clip prompt spans (§10.3): `{"blocks": [head, …]}`, a planned shot.
-- **function** `List<String>? clipSpansOf(Map<dynamic, dynamic>? prompt)` — The blocks the clip [prompt]'s `spans` names, the head first (§10.3); null where it has none or holds anything but a non-empty list of ids, which the prompt keeps as written.
-- **function** `bool isPromptStampPath(String path)` — Whether the dotted [path] names a prompt's `created`, `plugin` or `writer` (`prompts.<kind>.created`, at any depth): what the writer stamps and who wrote it, no person's words (§9.0).
+- **variable** `const promptForModelKey` — The key of the catalogue entry id a writer was asked to write a prompt for (§9.0).
+- **variable** `const promptStampKeys` — The writer and planner stamps a copied prompt leaves behind (§9.0).
+- **variable** `const promptSpansKey` — The key of the blocks a block's shot prompt spans (§10.3): `{"blocks": [head, …]}`, a planned shot.
+- **variable** `const promptTypeKey` — The key of the shot type a block's shot prompt stores (§9.0).
+- **variable** `const promptAnswersKey` — The key of the answers a picture's or a shot's prompt stores (§9.0): question id to answer id, as the prompt plug-in's `setType` asked them.
+- **variable** `const promptOwnKey` — The key saying the person writes this prompt's words (§9.0): `own: true`, the person's choice of *I'll write my own*; absent, the AI Assistant writes them.
+- **function** `bool promptIsOwn(Map<dynamic, dynamic>? prompt)` — Whether the person chose to write [prompt]'s words themselves (§9.0): `own` is `true`; anything else is the AI Assistant, the default.
+- **variable** `const promptPlannerKey` — The tag of the plug-in that planned a shot, absent on a person's shot (§9.0).
+- **variable** `const promptModelKey` — The key reserved for a shot's own model choice (§9.0).
+- **variable** `const promptOverKey` — The key of the last plan's diagnostic mark on a block's shot prompt (§9.0).
+- **function** `Map<String, dynamic>? clipOverOf(Map<dynamic, dynamic> block)` — The last plan's diagnostic mark on [block], or null where it holds no object.
+- **function** `ClipType? clipTypeOfPrompt(Map<dynamic, dynamic>? prompt)` — The [ClipType] the shot [prompt] stores (§9.0), or null.
+- **variable** `const promptSpeechKey` — The key of a shot's Render speech on its head block's clip prompt (§9.0, §14.8).
+- **enum `ShotSpeech`** — How a shot sends its speech to a model whose `audio` takes several voice clips: its *Render speech* (§9.0, §14.8).
+  - values: `lines`, `reference`, `consolidated`
+  - `const ShotSpeech(this.key)`
+  - `final String key` — The value the format writes.
+  - `static ShotSpeech? byKey(Object? key)` — The mode [key] names, or null where it names none.
+- **function** `ShotSpeech shotSpeechOf(Map<dynamic, dynamic>? prompt)` — The [ShotSpeech] the shot [prompt] stores, else [ShotSpeech.lines], the default (§9.0).
+- **function** `List<String>? clipSpansOf(Map<dynamic, dynamic>? prompt)` — The blocks the shot [prompt]'s `spans` names, the head first (§10.3); null where it has none or holds anything but a non-empty list of ids, which the prompt keeps as written.
+- **function** `bool isPromptStampPath(String path)` — Whether [path] names a prompt's writer or planner stamp at any depth (§9.0).
 - **class `PromptPath`** — Where one prompt object of a document stands: its dotted [path] — within the document, or within the block whose id is [block] — and its [kind].
   - `const PromptPath(this.path, this.kind, {this.block})`
   - `final String path` — The dotted path of the prompt object, from the document's top or, for a block's, from the block's.
@@ -1026,11 +1229,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `List<PromptPath> promptPaths(Map<dynamic, dynamic> document)` — The prompt objects [document] holds (§9.0): `prompts.<kind>` at its top and each block's `prompts.<kind>` by the block's id — every object under a `prompts` object, of a kind known or not; a value of another shape, an…
 - **function** `Map<String, Map<dynamic, dynamic>> blocksById(Map<dynamic, dynamic> document)` — The blocks of [document] by id, the first block of each id: where [promptAt] finds a block's prompt.
 - **function** `Map<String, dynamic>? promptAt(Map<dynamic, dynamic> document, PromptPath at, {Map<String, Map<dynamic, dynamic>>? blocks})` — The prompt object at [at] in [document], or null where it holds none there; a block's is looked up in [blocks], [document]'s [blocksById], where the caller has it.
-- **function** `Map<String, dynamic> documentApartFromPromptTimes(Map<String, dynamic> document)` — [document] with every prompt's `created` (§9.0) set aside, for a comparison: what was stamped is not content.
+- **function** `Map<String, dynamic> documentApartFromPromptTimes(Map<String, dynamic> document)` — Sets aside every prompt's creation and emptying stamps, leaving [document] untouched.
+- **function** `Object? blockApartFromStamps(Object? block)` — [block] as two versions' blocks are compared (§13.3), its stamps set aside.
 - **enum `PromptState`** — What a prompt is against its holder (§9.0).
   - values: `empty`, `current`, `outdated`
-- **function** `PromptState promptStateOf(Map<dynamic, dynamic>? prompt, String? holderUpdated)` — What [prompt] is against [holderUpdated], its holder's `updated` — the file's for a prompt at the top, the block's for a block's (§9.0): [PromptState.empty] when `positive` is blank or absent; [PromptState.current] wh…
-- **function** `String? promptHolderUpdated(Map<String, dynamic> document, PromptPath at)` — The holder time [promptStateOf] reads the prompt at [at] of [document] against (§9.0): the block's `updated` for a block's prompt — for a block's clip prompt with `spans` ([clipSpansOf]) the latest readable `updated`…
+- **function** `bool promptForAnotherModel(Map<dynamic, dynamic>? prompt, String? model)` — Whether a writer wrote [prompt] for another model than [model] (§9.0).
+- **function** `PromptState promptStateOf(Map<dynamic, dynamic>? prompt, String? holderUpdated, {String? model})` — What [prompt] is against its holder's [holderUpdated] and the [model] a render is asked with (§9.0).
+- **function** `String? promptHolderUpdated(Map<String, dynamic> document, PromptPath at)` — The holder time [promptStateOf] reads the prompt at [at] of [document] against (§9.0): the block's `updated` for a block's prompt — for a block's shot prompt with `spans` ([clipSpansOf]) the latest readable `updated`…
 
 ### `lib/src/recycle_bin.dart`
 
@@ -1038,25 +1243,23 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/reference_analysis.dart`
 
-- **variable** `const pictureLeaves` — The leaves a description of a picture writes: texts, but `appearance.marks`, a list of texts.
-- **variable** `const recordingLeaves` — The leaves a description of a recording writes: how the voice sounds, never the voice speech uses (`voice.provider_bindings`) or the sample in use (`voice.active_reference`), which a description does not name.
-- **variable** `const analysisTextMost` — The most characters one text a description writes may hold; a longer one refuses the description.
-- **class `AnalysisChanges`** — What a description would write: its leaves by dotted path and the clothing it saw, or why none is taken.
-  - `const AnalysisChanges(this.leaves, {this.clothing, this.refused})` — A description's changes; [refused] names what no leaf may take, and then nothing is written.
-  - `final Map<String, Object> leaves` — The leaves it writes, each a text or, for `appearance.marks`, a list of texts.
-  - `final String? clothing` — The clothing a picture showed, as prose, which joins the character's appearance notes.
+- **variable** `const recordingLeaves` — The leaves a description of a recording writes: how the voice sounds, never the voice speech uses (`voice.provider_bindings`) or the sample picked from media, which a description does not name.
+- **class `AnalysisChanges`** — What a description would write: its leaves by dotted path, or why none is taken.
+  - `const AnalysisChanges(this.leaves, {this.refused})` — A description's changes; [refused] names what no leaf may take, and then nothing is written.
+  - `final Map<String, Object> leaves` — The leaves it writes, each a text or a list of texts.
   - `final String? refused` — The path of what the description said that no leaf may take — a value of another type, a text too long or holding a control character, a word of no vocabulary — where it said one.
   - `bool get isEmpty` — Whether it tells nothing a character could take.
-- **function** `AnalysisChanges analysisChanges(String kind, Map<String, Object?> fields)` — What a description of [kind] (`image`, `audio`) answered as [fields], in the document's spelling, as the leaves it writes (the plug-in interface's `CharacterPicture` and `VoiceHeard`).
+- **function** `AnalysisChanges analysisChanges(String kind, Map<String, Object?> fields)` — What a description of [kind] (`audio`; any other is refused `kind`) answered as [fields], in the document's spelling, as the leaves it writes (the plug-in interface's `VoiceHeard`).
 - **function** `String? unexpectedLeaf(Map<String, Object?> fields, Set<String> leaves, [String prefix = ''])` — The first path of [fields], in its order, that is none of [leaves] nor an object on the way to one: what a projection's answer names beside what it takes (§18.3).
-- **function** `({Map<String, dynamic> json, bool changed, List<String> paths, String? refused}) withAnalysisApplied(Map<String, dynamic> json, AnalysisChanges cha…` — A copied document with [changes] written, the leaves whose value that changed ([paths], the notes once) and whether anything did; or, where one of them cannot be written without taking away what the document holds — a…
+- **function** `({Map<String, dynamic> json, bool changed, List<String> paths, String? refused}) withAnalysisApplied(Map<String, dynamic> json, AnalysisChanges cha…` — A copied document with [changes] written, the leaves whose value that changed ([paths]) and whether anything did; or, where one of them cannot be written without taking away what the document holds — a leaf under a te…
 - **function** `List<MediaEntry> uploadsIn(FilmProject project, Map<String, dynamic> json, String group, MediaKind kind)` — The live entries of [group] a person uploaded that are [kind] media, the most recent first (§12.3): each named by an import's record, newest `created` first — of two in one second, the later record's, whose id counts…
 
 ### `lib/src/reference_codec.dart`
 
-- **enum `ReferenceKind`** — The five kinds of canonical prose references, independent of filename types.
-  - values: `character`, `location`, `epoch`, `prop`, `media`
+- **enum `ReferenceKind`** — The kinds of canonical prose references, independent of filename types.
+  - values: `character`, `location`, `epoch`, `prop`, `document`, `outfit`, `style`, `misc`, `media`
   - `String get prefix` — The canonical two-letter prefix of this reference kind; a media token's is written only before a tag.
+- **variable** `const referenceEntityTypes` — The one table of the reference kinds that name a film's entity, each with its filename type: where a new kind is added, and what the mention picker offers and a chip opens (§5.2).
 - **class `ReferenceTarget`** — The kind and exact id a prose reference names, without resolving a version.
   - `const ReferenceTarget(this.kind, this.id)` — Creates a target whose id is checked when canonical source is encoded.
   - `final ReferenceKind kind` — The reference's kind, separate from the filename entity enum.
@@ -1066,9 +1269,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final int start` — The inclusive UTF-16 offset of the mention's at sign.
   - `final int end` — The exclusive UTF-16 offset after the longest valid id prefix; a tag's token is whole or none.
   - `final bool? isKnown` — Whether the supplied knowledge check recognizes the target, or null when unassessed.
-- **class `ReferenceCodec`** — The pure codec for canonical mentions and shorthand, retaining their source ranges.
+- **class `ReferenceCodec`** — The pure codec for canonical mentions and the escaped literal at sign, retaining their source ranges (Project Specification §5.2).
   - `static List<ReferenceToken> parse(String text, { bool Function(ReferenceTarget target)? isKnown, })` — Parses mentions in source order, annotating unknown targets without replacing them.
   - `static String encode(ReferenceTarget target)` — Encodes a valid target exactly as canonical source, refusing an invalid id.
+  - `static String unescape(String text)` — [text] with every escaped at sign (`\@`) shown as `@`, for words that leave the source; nothing else changes.
+  - `static String escape(String text)` — [text] with a backslash before every at sign that has none, so that none of them starts a reference.
   - `static bool isMediaTag(String tag)` — Whether [tag] is a media entry's tag (§9.0), the grammar the codec reads and a tag's editor is to check.
 
 ### `lib/src/render_treatment.dart`
@@ -1140,11 +1345,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `SlugLine slugLineOf(Entity scene, {String? place, String? kind})` — A scene's slug line, read from what the scene already holds (§10.2).
 - **enum `ScreenplayLineKind`** — What one line of a screenplay is (§10.3): a cue, a parenthetical, dialogue, a lyric, action, a transition, a note, or unread.
   - values: `cue`, `parenthetical`, `dialogue`, `lyric`, `action`, `transition`, `note`, `unread`
+- **function** `String bareDirection(String direction)` — Removes a direction's enclosing note brackets while keeping cue extensions (§10.4).
 - **typedef** `typedef ScreenplayLine` — One line of a screenplay, as a page draws it and an export writes it.
 - **function** `List<ScreenplayLine> screenplayLinesOf(Object? entry)` — A block read as the lines of a screenplay, in the order a page sets them (§10.3, §10.4).
 
 ### `lib/src/script_block.dart`
 
+- **function** `Set<String> movedBlockIds(List<String> before, List<String> after)` — The ids whose position among the ids both lists hold changed, ignoring insertions and deletions.
 - **variable** `const nextBlockKey` — The scene's key for the number the next new block takes (§10.3).
 - **variable** `const beatPositions` — The places a beat takes against its block's dialogue (§10.3); a block without dialogue gives its beats none.
 - **class `Beat`** — One beat of a block (§10.3): an instruction that guides the block's video prompt, in the order the block lists it.
@@ -1186,15 +1393,15 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `const blockTextKeys` — The keys of a block's text and its prompts (§10.3): a change of any but `prompts` moves its `updated`; not its `media` or `output_duration_sec`.
 - **function** `Map<String, dynamic> documentApartFrom(Map<String, dynamic> document, { Set<String> keys = const {}, Set<String> blockKeys = const {}, })` — [document] without the [keys] at its top and the [blockKeys] of every block of its script (§7, §10.3), for a comparison; nothing of it is kept.
 - **function** `bool sameDocumentApartFrom(Map<String, dynamic> a, Map<String, dynamic> b, { Set<String> keys = const {}, Set<String> blockKeys = const {}, })` — Whether documents [a] and [b] say the same once the [keys] at their top and the [blockKeys] of every block of their script are set aside (§7, §10.3).
-- **function** `Map<String, dynamic> documentApartFromTimes(Map<String, dynamic> document)` — [document] without the times the writer stamps — the file's `updated` and `updated_for`, each block's and each prompt's `created` (§9.0) — for a comparison.
-- **function** `bool sameApartFromTimes(Map<String, dynamic> a, Map<String, dynamic> b)` — Whether [a] and [b] say the same apart from the times the writer stamps: the file's `updated` and `updated_for`, each block's and each prompt's `created`.
+- **function** `Map<String, dynamic> documentApartFromTimes(Map<String, dynamic> document)` — [document] without the times the writer stamps — the file's `updated` and `updated_for`, each block's and each prompt's `created` and `emptied_at` (§9.0) — for a comparison.
+- **function** `bool sameApartFromTimes(Map<String, dynamic> a, Map<String, dynamic> b)` — Whether [a] and [b] say the same apart from the times the writer stamps: the file's `updated` and `updated_for`, each block's and each prompt's `created` and `emptied_at`.
 - **function** `int? blockNumber(String? id)` — The number in a `bl_<n>` id, or null for any other id.
 - **function** `String blockLogName(String? id, int index)` — The name a usage record and a warning give the block at [index]: its id where that is `bl_<n>`, else `#<place>` from 1 (§10.3).
 - **function** `int nextBlockNumber(Map<String, dynamic> json)` — The number the next new block of [json] takes (§10.3).
 - **function** `String nextBlockId(Map<String, dynamic> json)` — The id the next new block of [json] takes: `bl_<nextBlockNumber>`.
 - **function** `void withNextBlockRaised(Map<String, dynamic> json, int number)` — Raises [json]'s `next_block` past [number], so that [number] is never given out again in this file.
 - **enum `ScriptEditProblem`** — Why a change to a scene's blocks was not made; the document is then as it was.
-  - values: `wrongShape`, `noEntry`, `notABlock`
+  - values: `wrongShape`, `noEntry`, `notABlock`, `notLive`, `ownShot`
 - **class `BlockEdit`** — What a change to a scene's blocks did: the id it gave a block, or the problem that stopped it.
   - `const BlockEdit.done({this.id, this.changed = true})` — A change made; [id] is the id a block took where the change gave one.
   - `const BlockEdit.refused(ScriptEditProblem this.problem)` — A change refused; nothing was written.
@@ -1207,7 +1414,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `BlockEdit withBlockNumbered(Map<String, dynamic> json, int at)` — Gives the block at [at] in [json]'s blocks its number where it has none, as its first change would (§10.3).
 - **function** `BlockEdit withBlockChanged(Map<String, dynamic> json, int at, ScriptBlock Function(ScriptBlock block) apply)` — Writes [apply]'s answer over the block at [at] in [json]'s blocks, without retired keys.
 - **function** `BlockEdit withBlockPrompt(Map<String, dynamic> json, String blockId, String kind, Map<String, dynamic>? prompt)` — Sets the prompt of [kind] of the block whose id is [blockId] in [json] to [prompt] — removing it, and a `prompts` it leaves empty, for null — and nothing else (§10.3): the block's other keys stay as they were.
-- **function** `BlockEdit withClipSpans(Map<String, dynamic> json, String blockId, List<String>? blocks)` — Sets the `spans` of the clip prompt of the block whose id is [blockId] in [json] to [blocks], the head first — removing them for null — and nothing else of the prompt (§10.3): a block without a clip prompt is given on…
+- **function** `BlockEdit withClipSpans(Map<String, dynamic> json, String blockId, List<String>? blocks, {List<Placeholder>? live})` — Sets or removes the shot extent of [blockId], refusing an extent across another person's live head.
+- **function** `BlockEdit withShotKept(Map<String, dynamic> json, String head)` — Keeps a live shot by removing its planner stamp and diagnostic mark, leaving all content intact.
+- **function** `BlockEdit withShotRemoved(Map<String, dynamic> json, String head)` — Removes a live person's shot: its extent, type, speech, answers, model and diagnostic mark.
+- **function** `BlockEdit withOwnShotAt(Map<String, dynamic> json, String blockId, ClipType regularType)` — Adds a person's singleton shot with the caller's regular type, never a long-form switch.
 - **function** `BlockEdit withBlocksReordered(Map<String, dynamic> json, int from, int to)` — Moves the entry at [from] of [json]'s blocks so that it ends at position [to]; every id stays.
 - **function** `BlockEdit withBeatAdded(Map<String, dynamic> json, int at, {String? position})` — Appends a beat to the block at [at] in [json]'s blocks (§10.3).
 - **function** `BlockEdit withBeatChanged(Map<String, dynamic> json, int at, int k, Beat Function(Beat beat) apply)` — Writes [apply]'s answer over beat [k] of the block at [at] in [json]'s blocks; `noEntry` where there is no beat [k].
@@ -1236,6 +1446,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `bool isDialogueBlock(ScriptBlock block)` — Whether somebody speaks in [block]: its dialogue holds more than white space, the block a script filter's *Dialogue only* keeps.
 - **typedef** `typedef DirectionParts` — A direction's two parts: Fountain's extensions at its head, and the note that follows them.
 - **function** `DirectionParts splitDirection(String? direction)` — A block's direction split into Fountain's extensions at its head and the note that follows them.
+- **function** `String bareDirectionNote(String note)` — A direction's note without the brackets put around the whole of it, which a screenplay adds itself (§10.4).
 - **function** `String blockLineOf(Object? entry)` — One block as one line of text, as a comparison's row shows it.
 
 ### `lib/src/script_diff.dart`
@@ -1300,6 +1511,33 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `bool sameAddress(Uri other)` — Whether [other] is still **the address the person typed**.
   - `bool sameOrigin(Uri other)` — Whether [other] has the same scheme, host and port: what a redirect may stay within, before [sameAddress] asks about the base path too.
 
+### `lib/src/set_cameras.dart`
+
+- **variable** `const String setDefaultCameraId` — The id of the camera a set is given where it has none (§10.5).
+- **function** `SetRulesAnswer withFirstCamera(EntityType type, Map<String, dynamic> effective)` — Adds the default camera a 3D set starts with (§10.5).
+
+### `lib/src/set_colors.dart`
+
+- **variable** `const int setColourStep` — The nudge's step per channel, the owner's word 8 (§10.5).
+- **variable** `const String setDefaultColour` — The renderer's own colour of a primitive without one (§10.5).
+- **class `SetRuleChange`** — One value a set rule writes: [after] at [path], a path of the document the rule read.
+  - `const SetRuleChange({required this.path, required this.before, required this.after, required this.rule, required this.reason, this.entry})` — A change of its parts.
+  - `final List<String> path` — The document path of the value written, from the root.
+  - `final Object? before` — The value the effective document held there, null where none.
+  - `final Object? after` — The value written.
+  - `final String rule` — `colour` or `camera`.
+  - `final String? entry` — The top-level entry of the set a colour belongs to; null for a camera.
+  - `final String reason` — Why: `new-primitive` or `clash` for a colour; `no-public-camera` for a camera.
+  - `Map<String, Object?> toLog()` — The change as the log tells it.
+- **class `SetRulesAnswer`** — What a set rule decided: its [changes] and what it read, for the caller to apply and log.
+  - `const SetRulesAnswer(this.changes, this._log, {this.exhausted = false})` — An answer of its parts.
+  - `final List<SetRuleChange> changes` — The values to write, in the order decided.
+  - `final bool exhausted` — Whether a colour's search found nothing free and the colour was kept as asked (§10.5).
+  - `Map<String, Object?> toLog()` — Everything the rule read and decided, with its changes.
+- **function** `void applySetChanges(Map<String, dynamic> document, List<SetRuleChange> changes)` — Writes each change's value at its path in [document], making the maps the path needs; the one writer of a change.
+- **function** `Iterable<String> setColourCandidates(String colour)` — The candidates of the nudge from [colour], in the order of §10.5.
+- **function** `SetRulesAnswer distinctSetColours(EntityType type, Map<String, dynamic>? before, Map<String, dynamic> after)` — The colour rule of §10.5 over every set of [after], against [before], both effective documents.
+
 ### `lib/src/set_record.dart`
 
 - **class `SetRecord`** — One pending set's record: a comp, an assistant session or a render queue (§12.7).
@@ -1316,6 +1554,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String? get kind` — The record's `kind`: `comp`, `session` or `queue`, an unknown word as written.
   - `String? get status` — The record's `status` in its type's own words (§12.7), an unknown word as written.
   - `String? get created` — When the record was first written, as the file has it.
+  - `String? get scope` — The scope stem of one press's queue, which is never the pending basket (§12.7).
+  - `Map<String, dynamic>? get autopilot` — The queue's Autopilot request and progress, or null for an absent or non-object member (§12.7).
+  - `List<Map<String, dynamic>> get actions` — The queue's non-render work, keeping every object and ignoring other list entries (§12.7).
   - `static String pendingStatusOf(EntityType type)` — The status in which a record of [type] is its author's pending set: `open` for a session, `pending` otherwise.
   - `bool get isPending` — Whether this record is in its type's pending status.
   - `int get nextItem` — The next item's `n` (§12.7), never at or below an `n` already taken.
@@ -1330,10 +1571,45 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String? get summary` — An assistant session's own summary of what it did.
   - `String? get run` — The app run's command session.
   - `String? get assistantSession` — The host's id of the assistant's session.
+  - `bool get isDiscarded` — Whether the person's *Discard all* ended this chat (Project Specification §12.7): `discarded` is present, whatever its value.
   - `String? get assistant` — The selected assistant's id.
   - `String? get action` — The catalog action's id the session's chat opened with (§12.7); absent on a record from before it was kept.
   - `String? get entity` — The entity a field's or form section's action opened at, as its exchange id (`ch_julius_now`); absent otherwise.
+  - `List<Map<String, dynamic>> get messages` — An assistant session's conversation (§12.7): every object of `messages`, read as written; none where absent.
+  - `bool get conversationSaved` — Whether a session's conversation was saved: `messages` is a list, an empty one included; a record from before conversations were kept has none (§12.7).
+  - `bool get unanswered` — Whether a session's conversation ends unanswered: its last conversational message — the person's words or the assistant's final words, never a `step`, a tool call or a tool's answer — is the person's (§12.7).
   - `static int newestFirst(SetRecord a, SetRecord b)` — Newest first by `created`, a record without a readable `created` last, equal instants by stem (§12.7).
+
+### `lib/src/set_views.dart`
+
+- **variable** `const String cameraViewsKey` — The key of a location's Camera views (§10.5).
+- **variable** `const String setViewsGroup` — The unshown group a set picture drawn for a render is kept in (§9.0): no place shows it and it carries no tag.
+- **function** `bool isCameraViewGroup(EntityType type, String? group)` — Whether [group] of an entity of [type] is a Camera view: a location's `view_<n>`, `n` from 1 with no leading zero.
+- **class `CameraView`** — One Camera view of a location (§10.5): its id `view_N`, the layout and the camera it names.
+  - `const CameraView(this.id, this.layout, this.cameraId)` — A Camera view [id] of [layout] through [cameraId].
+  - `final String id` — `view_N`: its key in `camera_views`, its media group and its prompt's key.
+  - `final String layout` — The layout it names, never copied.
+  - `final String cameraId` — The camera it names, never copied.
+  - `Map<String, Object?> toLog()` — The view as a log line holds it.
+- **class `CameraViewsRead`** — What [cameraViewsOf] read: the Camera views in file order, and each record it skipped with why.
+  - `const CameraViewsRead(this.views, this.skipped)` — [views] read and [skipped] by key.
+  - `final List<CameraView> views` — The readable Camera views, in file order.
+  - `final Map<String, String> skipped` — Each key left out, with why.
+  - `Map<String, Object?> toLog()` — The read as a log line holds it.
+- **function** `CameraViewsRead cameraViewsOf(Map<dynamic, dynamic> json)` — A location document's Camera views (§10.5), in file order; a key that is not `view_N`, or a record that is not a `layout` and a `camera_id` of text, is skipped with its reason for the caller's log (warn, don't enforce).
+- **function** `String nextCameraViewId(Iterable<String> held)` — The first `view_N` not among [held]: a new Camera view's id.
+- **enum `SetOutput`** — What a set token draws (§10.5): the shaded `clay`, the flat object map `ids`, the `depth` map, or the Camera view's picked `render`.
+  - values: `clay`, `ids`, `depth`, `render`
+- **class `SetToken`** — A set token (§5, §10.5): `@set.<layout>.<camera>.<output>`, a location's own, or `@lo_<tag>:set.…` scoped to [location].
+  - `const SetToken({this.location, required this.layout, required this.camera, required this.output})` — The token of [output] of [layout] through [camera], scoped to [location] where given.
+  - `final String? location` — The location's tag of a scoped token; null for a location's own.
+  - `final String layout` — The layout's id.
+  - `final String camera` — The camera's id.
+  - `final SetOutput output` — What it draws.
+  - `String get id` — The media id the codec reads, without its at sign.
+  - `String encode()` — The token as a prompt writes it.
+  - `static SetToken? parse(String id)` — The set token the media id [id] is, or null for any other media id or a malformed one.
+  - `Map<String, Object?> toLog()` — The token as a log line holds it, unchecked, so that a malformed one is logged too.
 
 ### `lib/src/short_name.dart`
 
@@ -1356,6 +1632,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static ShortNameProblem? validateUsername(String value)` — The first problem with [value] as a person's username (§5.6), or null when it is one.
   - `static ShortNameProblem? validateHandle(String value)` — The first problem with [value] as an author handle (§5.6).
   - `static String normalise(String raw)` — The nearest segment to free text.
+  - `static String foldLatin(String text)` — Folds marked Latin letters in [text] to their base letters.
+
+### `lib/src/shot_check.dart`
+
+- **typedef** `typedef ClipShotCheck` — A shot's refusal, own-shot mark, temporal fit and the complete facts its caller logs.
+- **function** `ClipShotCheck clipShotCheck({required String type, required Iterable<String> types, required int blocks, required Map<Object?, Object?>? choice, re…` — Checks mixed types, singleton-only types, the model choice and temporal fit, in that order.
 
 ### `lib/src/spans.dart`
 
@@ -1380,6 +1662,40 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final MediaSpans? defaultSpans` — The spans a new entry is written with; null for none.
 - **variable** `const Map<String, BlockMediaGroup> blockMediaGroups` — A block's six media groups in their order (§10.3).
 - **function** `MediaSpans? spansAllowed(MediaSpans? spans, String group)` — [spans] where [group] allows its shape, else null; an unknown group allows nothing.
+
+### `lib/src/spoken_language.dart`
+
+- **function** `({String? language, String from}) spokenLanguage(Object? own, Object? project)` — The language [own], a text's own `lang` (a block's, an audition's `audition_lang`, a request's `params.lang`), resolves to over [project], the project's `lang`.
+
+### `lib/src/spoken_languages.dart`
+
+- **typedef** `typedef SpokenLanguageEntry` — A language a line may be spoken in: its [code] as the format writes it, the [names] a screenplay or a person calls it by, and the other [codes] standards give it.
+- **variable** `const List<SpokenLanguageEntry> spokenLanguageTable` — Every language this table knows, by its code as the format writes a language (Project Specification §10.3, §14.7): ISO 639-1 where the language has one, else ISO 639-3 — `zh` Mandarin Chinese, `yue` Cantonese, `nan` H…
+- **variable** `final Map<String, String> spokenLanguageNames` — Every name of [spokenLanguageTable], folded to lower case with its spaces single, to its code.
+- **function** `String? spokenLanguageCode(String text)` — The code the format writes for the language [text] names, or null where the table does not know it.
+- **function** `String? spokenLanguagePrimary(String code)` — The language [code] is a variety of, as the table writes it — `pt-BR` is `pt`, `cmn` is `zh` — or null where the table does not know its first subtag.
+- **function** `bool sameSpokenLanguage(Object? a, Object? b)` — Whether [a] and [b] name the same language (Project Specification §10.3): the same first subtag once each is read through the table, so `en` is `en-US`'s and `cmn` is `zh`'s, while `zh` and `yue` are two; a code the t…
+
+### `lib/src/staging_anchors.dart`
+
+- **class `StagingAnchors`** — An anchor list checked without changing the document or deciding references.
+  - `final List<Map<String, Object?>> anchors` — The frozen list, present only when the entire list holds to the shape.
+  - `final List<ShapeProblem> problems` — Shape problems, by path; reference existence is the resolver's concern.
+- **function** `StagingAnchors readStagingAnchors(Object? value)` — Parses a complete ordered anchor list, validating all five points as shapes only.
+- **function** `List<Map<String, Object?>> beatIdProblems(Object? beats)` — Checks optional beat ids as strings unique within this block, without assigning or reusing an id.
+- **function** `List<Map<String, Object?>> stagingAnchorOrderProblems(Object? anchors, {String path = 'staging'})` — Reports repeated semantic points and First after Last at their paths, without sorting or rewriting anchors.
+- **class `AnchorLocations`** — A scene's locations laid in resolver order, with the complete walk for its caller to log.
+  - `final String? location` — The effective location at the requested point, or after the whole walk when no point was requested.
+  - `final List<String> locations` — Unique locations in first-use order, including the scene's initial location where readable.
+  - `final String code` — Completed, or the reason an invalid request could not be walked.
+  - `List<Map<String, Object?>> get steps` — Each raw block/anchor's code and effective location, including skipped damaged or unbuilt points.
+  - `Map<String, Object?> toLog()` — The complete input, decisions, result and elapsed time for the caller's operation log.
+- **function** `AnchorLocations sceneAnchorLocations(Map<String, Object?> scene, {int? index, Object? at})` — Enumerates locations only where the staging resolver lays a readable, built, non-repeated anchor.
+- **class `AnchorBlockMove`** — An isolated moved block and its unchanged reference identities, or an honest refusal to guess a location.
+  - `final Map<String, Object?>? block` — The copied block, with inherited locations pinned on its built and defined unbuilt shot anchors; null for refusal.
+  - `final String code` — References carried, or the reason the source block could not be planned.
+  - `Map<String, Object?> toLog()` — Copies the source, location walk, every materialized location and result for the caller's log.
+- **function** `AnchorBlockMove planAnchorBlockMove(Map<String, Object?> scene, String block)` — Carries a moved block's references unchanged, pinning source locations at built and defined unbuilt shot anchors.
 
 ### `lib/src/stems.dart`
 
@@ -1435,15 +1751,88 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static ParsedName parse(String path)` — Parses a project-relative path or a bare filename.
   - `static List<ProjectWarning> namingWarnings(ParsedName name)` — Reports segments outside the grammar, exempting allocated tag and epoch ids and UUID tag segments (§5.2).
 
+### `lib/src/take_in_use.dart`
+
+- **function** `MediaEntry? takeInUse(Iterable<MediaEntry> entries)` — The take in use among a place's [entries], the one rule of use for every place (Project Specification §9.0).
+- **function** `bool isPickedTake(MediaEntry entry)` — Whether [entry] can be a place's pick: usable, reviewed, and kept at an instant that parses (§9.0).
+- **function** `String takeInUseHow(MediaEntry? entry)` — How [takeInUse] reached [entry], for a caller's log: `picked`, `first_usable` or `none`.
+
+### `lib/src/transcript.dart`
+
+- **class `TranscriptWord`** — One word heard: its text, where it starts and ends in milliseconds from the recording's start, and its speaker where the service told speakers apart (0 the first).
+  - `const TranscriptWord({required this.text, required this.startMs, required this.endMs, this.speaker})` — A word [text] from [startMs] to [endMs], said by [speaker] where known.
+  - `final String text` — The word as written, its punctuation kept.
+  - `final int startMs` — Its start, in milliseconds from the recording's start.
+  - `final int endMs` — Its end, in milliseconds from the recording's start.
+  - `final int? speaker` — Its speaker, 0 the first, where the service told speakers apart.
+  - `Map<String, Object?> toJson()` — As a segment's `words` writes it; the speaker is the segment's.
+- **class `TranscriptSegment`** — A stretch of words said by one speaker without a long pause, ending at a sentence's end where one comes first.
+  - `TranscriptSegment(this.words)` — A segment of [words], which is not empty.
+  - `final List<TranscriptWord> words` — Its words, in order.
+  - `int get startMs` — Where it starts: its first word's start.
+  - `int get endMs` — Where it ends: its last word's end.
+  - `int? get speaker` — Its speaker: its first word's.
+  - `String get text` — Its words joined by spaces, but with none between two CJK characters, which are written without them.
+  - `Map<String, Object?> toJson()` — As the transcript's `segments` writes it.
+- **variable** `const int transcriptPauseMs` — The pause between two words, in milliseconds, at or above which a new segment starts.
+- **function** `List<TranscriptSegment> transcriptSegments(List<TranscriptWord> words, {void Function(Map<String, Object?> decision)? decided})` — [words] grouped into segments, in order: a new one starts where the speaker changes, after a word that ends a sentence (`.`, `?`, `!` or `…`, a closing quote or bracket after it allowed; an honorific such as `Ms.` doe…
+- **function** `String transcriptTimecode(int ms)` — [ms] as a timecode, `hh:mm:ss`.
+- **function** `String transcriptText(List<TranscriptSegment> segments, {required String Function(int speaker) speakerName})` — The transcript as a document's readable `text`: one line per segment, its timecode first, then its speaker where the service told speakers apart (`Speaker 1` the first), then its words.
+
+### `lib/src/transcript_timing.dart`
+
+- **class `TimingWord`** — One word of a transcript with its place in the document: its segment, its index there, its text and its times.
+  - `const TimingWord({required this.segment, required this.index, required this.text, required this.startMs, required this.endMs})` — The word [text], the [index]th of segment [segment], from [startMs] to [endMs] of the recording.
+  - `final int segment` — The segment of `transcript.segments` that holds it.
+  - `final int index` — Its index in that segment's `words`.
+  - `final String text` — The word as heard, its punctuation kept.
+  - `final int startMs, endMs` — Where it starts and ends, in milliseconds from the recording's start.
+- **function** `List<TimingWord> timingWordsOf(Object? transcript)` — The words of a transcript document's `transcript` object, in order, each with its place.
+- **typedef** `typedef TimingScene` — A scene as the timing reads it: its stem and its blocks as its file holds them, in order.
+- **enum `TimingMethod`** — How a block's time was found.
+  - values: `words`, `window`, `gap`
+  - `const TimingMethod(this.code)`
+  - `final String code` — The method as the metadata and the log write it.
+- **class `BlockTiming`** — One block's place in the film.
+  - `const BlockTiming({required this.method, required this.startMs, required this.endMs, this.spokenStartMs, this.spokenEndMs, this.pauseAfterMs = 0, t…` — A timing holding the values given.
+  - `final TimingMethod method` — How it was found.
+  - `final int startMs, endMs` — Where the block starts and ends in the film, its pause after the line included.
+  - `final int? spokenStartMs, spokenEndMs` — Where its line was heard, for [TimingMethod.words] and [TimingMethod.window].
+  - `final int pauseAfterMs` — The pause after its line before the next one, where nothing in the script stands between: 0 for none.
+  - `final int? firstWord, lastWord` — The first and last transcript words its line is timed by, indices into the words given.
+  - `final int matched, tokens` — How many of the line's words were found, of its [tokens].
+  - `int get durationMs` — The block's milliseconds in the film.
+- **class `TranscriptTiming`** — The timing of every block of the scenes given, with what decided it.
+  - `const TranscriptTiming({required this.blocks, required this.stats, required this.decisions})` — A result holding the values given.
+  - `final List<List<BlockTiming?>> blocks` — Per scene, per block, its timing; null for a block given none.
+  - `final Map<String, Object?> stats` — The counts the log and the person are told.
+  - `final List<Map<String, Object?>> decisions` — Every decision a rule took that the plain reading would not, with its reason, in the order taken.
+  - `int get linesTimed` — How many lines were found, by their words or between the lines around them.
+- **function** `List<String> timingTokens(String text)` — Splits [text] into the words the timing compares.
+- **variable** `const int timingRunWords` — The largest transcript-token separation within one matched run.
+- **variable** `const int timingRunGapMs` — Matches further apart in time than this also start a new run: a line is not heard across a long silence.
+- **variable** `const double timingMinShare` — A line is found by its words where its largest run holds at least this share of them.
+- **variable** `const int timingAnchorCells` — The word-product selecting anchoring first; it chooses a method and refuses nothing.
+- **variable** `const int timingMsPerLetter` — The milliseconds per letter beyond which an edge word is taken to hold silence.
+- **variable** `const int timingWordFloorMs` — The least a word may last before its edge is taken to hold a silence.
+- **variable** `const double timingShareWeight` — The proportional word-share weight beside textual similarity when several lines share a window.
+- **function** `TranscriptTiming transcriptTiming(List<TimingScene> scenes, List<TimingWord> words, {required int durationMs})` — The timing of [scenes], in script order, from the transcript's [words], in a recording of [durationMs].
+- **variable** `const String transcriptTimingKey` — The key under a block's and a scene's `metadata` where the timing keeps what it found and what it wrote.
+- **typedef** `typedef TranscriptVoice` — Where a line is heard in the film: the span its voice take is cut from (Project Specification §12.3).
+- **function** `List<TranscriptVoice> transcriptVoicesOf(Map<String, dynamic> scene, List<BlockTiming?> timings, {required String transcript, void Function(Map<Str…` — The voice of each line of [scene] given a time in [timings], in the scene's order (§12.3).
+- **function** `Map<String, dynamic> sceneWithTiming(Map<String, dynamic> scene, List<BlockTiming?> timings, List<TimingWord> words, {required String transcript, r…` — [scene] with [timings] written into its blocks, and the scene's own summary: a new document; [scene] is not changed.
+
 ### `lib/src/usage_estimate.dart`
 
 - **function** `CatalogueAccess? pricedAccess(CatalogueEntry? entry, String platform, Map<String, Object?> params)` — The access row a call on [platform] is priced by.
 - **function** `({int? bound, ExactDecimal? rateIn, ExactDecimal? rateOut, String why}) creditOutputBound(CatalogueAccess? access, int inputBytes, int availableCen…` — The balance-funded output maximum at the access row's highest input and output token rates.
 - **enum `PriceBasis`** — How the catalogue chose a price, or why a total remains unknown.
   - values: `match`, `when`, `least`, `unmatched`, `none`, `partial`
+- **function** `Money? worstEstimate(CatalogueEntry? entry, String platform, {Map<String, Object?> params = const {}, void Function(Map<String, Object?>)? onDecisi…` — Prices outputs from the access row's declared worst case before their prompt exists.
 - **function** `({ExactDecimal? price, PriceBasis basis}) pricePer(CatalogueAccess row, String per, Map<String, Object?> params)` — The price of one [per] on [row] and how the call's [params] selected it.
-- **function** `Money? usageEstimate(CatalogueEntry? entry, String platform, { Map<String, Object?> params = const {}, int characters = 0, int? bytes, void Functio…` — The catalogue's price for a call as asked (§6.7, *started*): the least the call can cost.
+- **function** `Money? usageEstimate(CatalogueEntry? entry, String platform, { Map<String, Object?> params = const {}, int characters = 0, int? bytes, int? picture…` — The catalogue's price for a call as asked (§6.7, *started*): the least the call can cost.
 - **function** `Money? usagePrice(CatalogueEntry? entry, String platform, Map<String, ExactDecimal> units, { Map<String, Object?> params = const {}, void Function(…` — What [units] a call used cost at the catalogue's price (§6.7, basis `price`), where that is one answer.
+- **function** `bool? priceMatches(CataloguePrice price, Map<String, Object?> params)` — Whether every textual selector equals the call's setting.
 
 ### `lib/src/usage_record.dart`
 
@@ -1478,13 +1867,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Map<String, Object> toJson()` — The operation as a record's `operations` hold it: `status` `settled` with its `charged_cents`, else `pending`.
   - `static UsageOperation? fromJson(Object? json)` — An operation as a record holds it, or null for one that is not.
 - **class `UsagePurpose`** — What a call was for (§6.7, `purpose`).
-  - `const UsagePurpose({this.project, this.target, this.field, this.plugin})`
-  - `final String? project`
-  - `final String? target`
-  - `final String? field`
+  - `const UsagePurpose({this.project, this.target, this.field, this.plugin, this.batch})` — The call's purpose, optionally attributed to one queue item or action.
+  - `final String? project` — The project file's stem.
+  - `final String? target` — The entity or shot the call was for.
+  - `final String? field` — The field or place the call was for.
   - `final String? plugin` — For a plug-in's call: `<plug-in stem>/<hook>`.
-  - `Map<String, String> toJson()`
-  - `static UsagePurpose? fromJson(Object? json)` — A purpose as a record holds it, or null for one that is not an object of strings.
+  - `final Map<String, Object?>? batch` — The queue record's stem and item or action number, as `{stem, n}` (§6.7).
+  - `Map<String, Object> toJson()` — The purpose as a record holds it, including its optional batch identity.
+  - `static UsagePurpose? fromJson(Object? json)` — Reads string fields and an optional batch identity, or null for an unreadable member.
 - **class `UsageLine`** — One line of a month file, read (§6.7, *Reading*).
   - `const UsageLine()`
 - **class `UsageRecordLine`** — A line that holds a record.
@@ -1550,6 +1940,17 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final ExactDecimal possiblyCharged` — Estimates possibly charged, for calls the platform says do not exist.
   - `final int costUnknown` — How many calls cost something nobody knows ([UsageChain.costUnknown]), on the month's line for the platform: the one in their estimate's currency where there is one.
 - **function** `List<UsageTotal> usageTotals(Iterable<UsageChain> chains)` — The totals of [chains] by month, platform and currency, newest month first.
+- **variable** `const usageTokenRoutes` — The routes a use has no price on (§6.7): a plan, and a model on this computer; their tokens say what they used.
+- **variable** `const usageTokenUnits` — The token units a use on a route with no price is totalled by (§6.7, *Totals*).
+- **class `UsageTokenTotal`** — A line of the token totals (§6.7, *Totals*): one month, platform, route and label, its uses and their tokens.
+  - `const UsageTokenTotal({ required this.month, required this.platform, required this.route, required this.label, required this.uses, required this.in…`
+  - `final String month` — The month, as its file is named: `2026-12`.
+  - `final String platform`
+  - `final String route` — One of [usageTokenRoutes].
+  - `final String? label` — The plan's or the program's name as the records give it (`ChatGPT plan`), null where none did.
+  - `final int uses` — How many uses counted tokens.
+  - `final ExactDecimal input, cached, output` — The input tokens, those of them read from the platform's cache ([cached]), and the output tokens.
+- **function** `List<UsageTokenTotal> usageTokenTotals(Iterable<UsageChain> chains)` — The tokens of [chains] on the routes with no price ([usageTokenRoutes]), by month, platform, route and label, newest month first (§6.7, *Totals*).
 
 ### `lib/src/visual_style.dart`
 
@@ -1557,10 +1958,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `const visualStyleLeaves` — The leaves of a visual treatment (A.11), by dotted path under [visualStyleKey], with the tokens of each that is a vocabulary's; a leaf with none is a text, but `palette`, a list of colours.
 - **variable** `const treatmentPromptLeaves` — The treatment's primary leaves (A.11), in the order a render's prompt takes them, each with the words that name it there — English, whatever the app's language, since the prompt is the model's (§8.7).
 - **variable** `const styleSharedLeaves` — The leaves a Style (A.7) shares with a treatment, which a scene's Style brings to what applies to it (§8.7).
-- **variable** `const paletteMost` — The most colours a palette holds (A.11).
-- **variable** `final paletteColour` — A colour of a palette: `#rrggbb`.
-- **function** `bool isPalette(List<Object?> colours)` — Whether [colours] make a palette (A.11): at most [paletteMost], each a text `#rrggbb` once trimmed.
-- **function** `Map<String, Object> styleLeavesOf(Object? profile)` — The leaves [profile] holds that a reader takes (A.11), by dotted path: absent ones — a null, an empty text or an empty list (§13.3) — and a value of another shape left out; a palette taken whole, lowercased, or not at…
+- **function** `bool isPalette(List<Object?> colours)` — Whether [colours] make a palette (A.11): every entry a text, none blank once trimmed.
+- **function** `Map<String, Object> styleLeavesOf(Object? profile)` — The leaves [profile] holds that a reader takes (A.11), by dotted path.
 - **class `ComposedTreatment`** — A treatment composed for an entity (§8.7): each leaf that applies with the stem of the document it came from.
   - `const ComposedTreatment(this.leaves, this.sources, {this.ambiguous = false, this.style, this.sceneEpoch})` — A composition of [leaves], each from [sources]; [ambiguous] where the entity's place in the script is; [style] the named Style's read.
   - `final Map<String, Object> leaves` — The leaves that apply, by dotted path.
@@ -1574,7 +1973,6 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `ComposedTreatment treatmentFor(FilmProject project, Entity entity, { Author? viewer, ScriptOutline? outline, bool withOwn = true, })` — What applies to [entity] (§8.7), as [viewer] reads the film: the project's profile, each folder's that holds it from the outermost in, its own where it is a folder ([withOwn]), then the Style a scene names — leaf by l…
 - **function** `({List<Entity> folders, bool ambiguous}) scriptPlaceOf(ScriptOutline outline, EntityType type, String tag, {bool unfiled = false})` — Where [type] [tag] stands in the script: the folders that hold it, outermost first, and whether its place is ambiguous — listed more than once, or beneath a folder listed more than once or under itself.
 - **function** `String composePrompt(String own, {Map<String, Object> leaves = const {}})` — The prompt a render is asked with (§8.7): [own], the entity's, first; then each primary leaf of [leaves] that holds words, as `Camera: …`, in [treatmentPromptLeaves]' order — each part trimmed, an empty one left out,…
-- **function** `AnalysisChanges styleChanges(Map<String, Object?> fields)` — A picture's described treatment as checked leaves under [visualStyleKey].
 
 ### `lib/src/vocabulary.dart`
 
@@ -1588,19 +1986,21 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/voice_samples.dart`
 
 - **variable** `const String voiceSamplesGroup` — The group a character's voice samples are in (§9.0).
-- **function** `bool isVoiceId(Object? value)` — Whether [value] is an id a platform gives a voice or a preview of one: 1 to 128 letters, digits, `_` and `-`.
+- **function** `bool isVoiceId(Object? value)` — Whether [value] is an id a platform gives a voice or a preview of one: one or more letters, digits, `_` and `-`.
 - **function** `bool isVoicePlatform(Object? value)` — Whether [value] names a platform as the catalogue does: `elevenlabs`.
-- **class `VoiceBinding`** — A voice sample's provenance (§9.1): the platform it came from, the voice it was kept as, the preview it was.
-  - `VoiceBinding({required this.provider, this.voiceId, this.generatedVoiceId, this.recipe})` — A binding; each id, where given, of [isVoiceId]'s grammar.
+- **class `VoiceBinding`** — A voice sample's provenance on the platform that kept it (§9.1).
+  - `VoiceBinding({required this.provider, this.voiceId, this.generatedVoiceId, this.recipe, this.created})` — A binding; each id, where given, of [isVoiceId]'s grammar.
   - `final String provider` — The platform tag the sample came from: `elevenlabs`.
   - `final String? voiceId` — The persistent voice id the sample was kept as, which speech takes.
   - `final String? generatedVoiceId` — The id of the temporary preview the sample was.
+  - `final String? created` — When the sample was kept, in RFC 3339 UTC; absent for older samples.
   - `final Map<String, Object?>? recipe` — How the voice was designed, as it was kept (§9.1): `model`, `prompt` and `seed` from the preview's record's request, `preview_index` its place among the previews, and `metadata` that record's container whole, unread.
   - `static VoiceBinding? fromJson(Object? json)` — The binding [json] is, or null where it is not one: an object whose `provider` names a platform and whose ids are of the grammar, none required.
   - `Map<String, Object?> toJson()` — The binding as an entry writes it.
-  - `VoiceBinding keptAs(String id, {Map<String, Object?>? recipe})` — This binding kept as [id]: the preview it was, now a voice of its platform, with [recipe] where one is given and else the recipe it had, so that picking a kept sample again keeps it.
+  - `VoiceBinding keptAs(String id, {Map<String, Object?>? recipe, String? created})` — Keeps this sample as [id], preserving its recipe and time when picked again (§9.1).
 - **function** `VoiceBinding? voiceBindingOf(MediaEntry entry)` — The binding [entry] carries (§9.1), or null where it carries none it can read.
-- **function** `String? activeVoiceIdFor(Map<String, dynamic> json, String platform)` — The voice [json]'s character speaks with on [platform] (§9.1): `voice.provider_bindings`' id for it, or null.
-- **function** `MediaEntry? activeVoiceSample(Map<String, dynamic> json)` — The live voice sample `voice.active_reference` names (§9.1), archived or not; null where it names none, which a reader ignores, never taking another sample in its place.
+- **function** `Map<String, Object?>? activeVoiceBindingFor(Map<String, dynamic> json, String platform)` — Reads the whole platform binding, with no recorded source for a legacy id (§9.1).
+- **function** `String? activeVoiceIdFor(Map<String, dynamic> json, String platform)` — The voice this character speaks with on [platform], from an object or legacy id (§9.1).
+- **function** `({MediaEntry? sample, String via}) voiceSampleFor(Map<String, dynamic> json, String platform, String voiceId)` — The live sample bound to a platform's voice id, directly before its active binding's source (§9.1).
 - **function** `List<MediaEntry> voicePreviews(Map<String, dynamic> json)` — The voice samples of [json] that are previews not yet kept (§9.1): live, shown, their binding naming a preview and no voice, in the group's order.
 - **function** `bool isPreviewOnly(Map<String, dynamic> json, String id)` — Whether [id] is only a preview's in [json]: a voice sample's binding names it as the preview it was and no sample was kept as it.

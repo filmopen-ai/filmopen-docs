@@ -13,7 +13,7 @@ The fixtures every package's tests share: `loadFixture` and `fixtureSource` buil
 
 ## Used by
 
-`filmopen_app`, `filmopen_browser`, `filmopen_cloud`, `filmopen_dictation`, `filmopen_engine_mlt`, `filmopen_engine_mpv`, `filmopen_exchange`, `filmopen_forms`, `filmopen_insertion`, `filmopen_insertion_ui`, `filmopen_jobs_ui`, `filmopen_media`, `filmopen_plugin_host`, `filmopen_prompt_ui`, `filmopen_recorder`, `filmopen_render_ui`, `filmopen_sharing`, `filmopen_state`, `filmopen_store`, `filmopen_support`, `filmopen_sync`, `filmopen_timeline`, `filmopen_timeline_ui`
+`filmopen_app`, `filmopen_browser`, `filmopen_cloud`, `filmopen_dictation`, `filmopen_engine_mlt`, `filmopen_engine_mpv`, `filmopen_exchange`, `filmopen_forms`, `filmopen_insertion`, `filmopen_insertion_ui`, `filmopen_jobs_ui`, `filmopen_media`, `filmopen_plugin_host`, `filmopen_prompt_ui`, `filmopen_recorder`, `filmopen_render_ui`, `filmopen_sharing`, `filmopen_stage_ui`, `filmopen_state`, `filmopen_store`, `filmopen_support`, `filmopen_sync`, `filmopen_timeline`, `filmopen_timeline_ui`
 
 ## Public API
 

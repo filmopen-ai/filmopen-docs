@@ -4,16 +4,16 @@
 
 Dictation on a text box, as Software Specification §9.6 describes it.
 
-**Flutter.** 16 files, 4,779 lines under `lib/`; 154 tests in 20 files. Barrel: `lib/filmopen_dictation.dart`.
+**Flutter.** 16 files, 4,786 lines under `lib/`; 154 tests in 20 files. Barrel: `lib/filmopen_dictation.dart`.
 
 ## Depends on
 
 - **filmopen_format** — uses `Catalogue`, `ExactDecimal`, `Money`, `MoneyBasis`, `UsageBasis`, `UsageOperation`, `UsagePurpose`, `UsageRecord`, `UsageStatus`, `newUsageId`, `usageRecordTime`
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_platform** — uses `AudioDevice`, `AudioFormat`, `AudioRecording`, `AudioSource`, `AudioSourceUnavailable`, `CredentialStore`, `CredentialStoreUnavailable`
-- **filmopen_state** — uses `CreditFunding`, `ExitTasks`, `FundingResult`, `FundingUnavailable`, `LiveDictation`, `MicrophoneGranted`, `MicrophoneOccupied`, `MicrophoneOwner`, `MicrophoneOwnership`, `NavIndex`, `PluginCatalogueView`, `ProviderFunding`, `Settings`, `SpeechProvider`, `appVersionProvider`, `catalogueProvider`, `kFilmOpenDomain`, `kTranscriptionOperation`, `navIndexProvider`, `pluginRouteLine`, `projectProvider`, `providerFundingProvider`, `settingsProvider`, `settingsTabProvider`, `speechProviderOf`
+- **filmopen_state** — uses `CreditFunding`, `ExitTasks`, `FundingResult`, `FundingUnavailable`, `LiveDictation`, `MicrophoneGranted`, `MicrophoneOccupied`, `MicrophoneOwner`, `MicrophoneOwnership`, `NavIndex`, `PluginCatalogueView`, `ProviderFunding`, `Settings`, `SpeechProvider`, `appVersionProvider`, `bundledCatalogueProvider`, `kFilmOpenDomain`, `kTranscriptionOperation`, `navIndexProvider`, `pluginRouteLine`, `projectProvider`, `providerFundingProvider`, `settingsProvider`, `settingsTabProvider`, `speechProviderOf`
 - **filmopen_store** — uses `AppLog`, `LogLevel`, `UsageLog`, `UsageLogUnavailable`
-- **filmopen_ui** — uses `EditableTextSelection`, `EditableTextTarget`, `ProvisionalTextEdit`, `SectionCard`, `ShortNameBox`, `ShortNameField`, `TextEditGeneration`, `TextEditOutcome`, `showMessage`
+- **filmopen_ui** — uses `EditableTextSelection`, `EditableTextTarget`, `HelpTip`, `ProvisionalTextEdit`, `SectionCard`, `ShortNameBox`, `ShortNameField`, `TextEditGeneration`, `TextEditOutcome`, `showMessage`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
 Third-party: flutter_riverpod, stream_channel, web_socket_channel.
@@ -59,8 +59,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String? get microphoneBusyOwner` — The occupied owner's captured kind, localized without exposing an arbitrary identifier.
   - `String? get deviceId` — The microphone chosen in the menu, or null for the system's default.
   - `final Duration noSpeechLimit` — How long a session may hear no speech before it stops.
-  - `final Duration sessionLimit` — How long the platform keeps a session open.
+  - `final Duration? sessionLimit` — How long the platform keeps a session open: its provider's documented maximum, null where it documents none.
   - `final Duration warningBefore` — How long before [sessionLimit] the controller raises [nearLimit].
+  - `static const closeGrace` — How long a session's close is waited for after a stop, a grace kept so that a silent platform still ends it.
   - `final Duration captureStopLimit` — How long a recording's stop is waited for: past it the stop is logged as failed and the microphone is released.
   - `static ExactDecimal minutesOf(int frames)` — [frames] of audio in minutes, to the six places §6.7 allows, rounded half up in whole numbers.
   - `bool get capturing` — Whether returned microphone capture is still awaiting a completed stop.
@@ -98,6 +99,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String shortName` — The service's compact brand, unchanged in every language.
   - `final String host` — The host its sessions open on, by which [EngineTranscriber] tells which messages a session speaks.
   - `final Transcriber Function(ChannelConnector connect) transcriber` — Its sessions' messages, over connections the connector given makes.
+  - `final Duration? sessionMaximum` — The longest session the provider documents, which a session is ended at; null where none is documented, and a session then runs until the person stops it or it hears no speech (Rule A, §9.6).
 - **variable** `const openAiDictation` — OpenAI's `gpt-live-transcribe`, also the engine of an endpoint on no engine's host.
 - **variable** `const xaiDictation` — xAI's `grok-voice-transcribe-2.0`, the default speech service.
 - **variable** `const qwenDictation` — Qwen Cloud's `qwen-audio-3.1-asr-flash-streaming`, on the person's own Qwen key or on FilmOpen credit.
@@ -167,24 +169,22 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/openai_transcriber.dart`
 
 - **typedef** `typedef ChannelConnector` — Opens a connection to [url] carrying [headers], or throws a [TranscriberConnectFailure].
-- **class `TranscriberConnectFailure`** — A connection that did not open, with a code: `ws_<status>` for a refused handshake, `timeout` or `connection`.
+- **class `TranscriberConnectFailure`** — A connection that did not open, with a code: `ws_<status>` for a refused handshake, or `connection`.
   - `const TranscriberConnectFailure(this.code)`
   - `final String code`
 - **function** `Map<String, Object?> transcriptionSessionUpdate({required String model, required String language})` — The session's configuration.
 - **function** `SessionRefusal? refusalOf(Object? error)` — A platform error's `type`, `code`, `param` and `message`, each where it is text, as it came.
 - **function** `Map<String, Object> audioAppend(Uint8List frame)` — One frame of audio, as the platform takes it.
 - **class `OpenAiTranscriber`** — Opens sessions with OpenAI through [connect].
-  - `OpenAiTranscriber(this.connect, {this.acceptTimeout = const Duration(seconds: 15)})`
+  - `OpenAiTranscriber(this.connect)`
   - `final ChannelConnector connect` — How a connection is made: a WebSocket in the app, a channel controller in the tests.
-  - `final Duration acceptTimeout` — How long the platform has to accept the session once connected.
 
 ### `lib/src/qwen_transcriber.dart`
 
 - **variable** `const qwenSentenceSilenceMs` — The silence after which Qwen ends a sentence by itself, in milliseconds: below the device's 0.8 s (`SpeechGate`), so that long speech is still cut into sentences as it is spoken.
 - **class `QwenTranscriber`** — Opens sessions with Qwen through [connect].
-  - `QwenTranscriber(this.connect, {this.acceptTimeout = const Duration(seconds: 15)})`
+  - `QwenTranscriber(this.connect)`
   - `final ChannelConnector connect` — How a connection is made: a WebSocket in the app, a channel controller in the tests.
-  - `final Duration acceptTimeout` — How long the platform has to start the first task once connected.
 
 ### `lib/src/speech_gate.dart`
 
@@ -281,9 +281,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `const xaiEndpointingMs` — The silence after which xAI ends an utterance by itself, in milliseconds.
 - **function** `Uri xaiSessionUrl(Uri endpoint, {required String model, required String language})` — Where a session opens: [endpoint] with the session asked for in its query.
 - **class `XaiTranscriber`** — Opens sessions with xAI through [connect].
-  - `XaiTranscriber(this.connect, {this.acceptTimeout = const Duration(seconds: 15)})`
+  - `XaiTranscriber(this.connect)`
   - `final ChannelConnector connect` — How a connection is made: a WebSocket in the app, a channel controller in the tests.
-  - `final Duration acceptTimeout` — How long the platform has to say it is ready once connected.
 
 ## Internal
 

@@ -4,17 +4,18 @@
 
 The tree pane: the tree view (`TreeView`, drawing `filmopen_state`'s `TreeNode`s; with a `TreeDragDrop` its rows can be dragged — it knows places on a row, `DropPlace`, and shows them, while what may be dragged and what a drop does is `ScriptActions`', the one move), the project menu with *New project*, the sample, *Copy to a folder…* and the library folder, the new-project dialog (the title first, then the folder for the project — its parent, and its own name, which follows the title until one is typed — with no kind; under them `filmopen_sharing`'s cloud choice and director block, the director made the username before the project is made, then the record or the cloud set up, a stage that fails after the project exists said with what finishes it; what it creates opens on the new project's own `pj` version, on *Edit*, its first scene waiting in the script), the new-entity dialog (a character, a location or a prop from their category page — a prop's kind optional, A.3's ten with *None* first; a folder or a scene from a row's menu or a page — it is here because the tree opens it and may not import the pages, which import the tree), `RowMenuButton` and `showRowMenu` (the ⋯ of a row and its menu, which a page's rows use too), and `ScriptActions`: what a row of the script offers in its menu — *Add folder…*, *Add scene…*, *Move up*, *Move down*, *Move to…*, *Remove from folder* — each calling the one `ProjectController` method for it; and the move dialog (`showMoveDialog`, `moveDestinations`: Script and the folders the viewer may change, read off the tree's own model, without the moved folder's branch).
 
-**Flutter.** 15 files, 4,685 lines under `lib/`; 50 tests in 8 files. Barrel: `lib/filmopen_tree.dart`.
+**Flutter.** 15 files, 5,083 lines under `lib/`; 76 tests in 10 files. Barrel: `lib/filmopen_tree.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `Author`, `ChildEntry`, `Entity`, `EntityType`, `FilmProject`, `ProjectManifest`, `ShortName`, `ShortNameProblem`, `StaleFileException`, `VersionStem`, `baseEpoch`, `characterKinds`, `childTypes`, `danglingReason`, `folderIsOrHolds`, `folderKinds`, `folderTagPrefix`, `nextFolderTag`, `nextSceneTag`, `projectKeyOf`, `projectManifestFileName`, `propKinds`, `takenChildTags`
-- **filmopen_store** — uses `AppLog`, `EntityExistsException`, `ProjectFolderIsLinkException`, `ProjectFolderNotEmptyException`, `canCreateProjects`, `createProject`, `deleteProjectFolder`, `firstSceneTag`, `isDeletableProjectFolder`, `sameFolderPath`
-- **filmopen_state** — uses `AccountAuthentication`, `AccountProjects`, `AccountProjectsRefused`, `AccountSnapshot`, `AccountSnapshots`, `AddedChild`, `ChildBeside`, `ChildrenLock`, `CreatedProject`, `EntitySelection`, `EntityTreeIcon`, `ExitTasks`, `GlyphTreeIcon`, `IndexNotPublishedException`, `MovedChildren`, `NavIndex`, `OpenDrafts`, `OpenRefusedException`, `PageAccess`, `ProjectController`, `ProjectImportException`, `ProjectNotOpenedException`, `ProjectRecord`, `RecentProject`, `ScriptPlace`, `Selection`, `Settings`, `TreeBuilder`, `TreeGlyph`, `TreeIcon` and 27 more
-- **filmopen_ui** — uses `AppColors`, `Breakpoints`, `EmptyState`, `ExpandCollapseAllButtons`, `InfoChip`, `ShortNameField`, `iconFor`, `kLongMessage`, `showMessage`, `showMessageOn`
+- **filmopen_format** — uses `Author`, `ChildEntry`, `Entity`, `EntityType`, `FilmProject`, `ProjectManifest`, `ShortName`, `ShortNameProblem`, `StaleFileException`, `VersionStem`, `baseEpoch`, `characterKinds`, `childTypes`, `danglingReason`, `folderIsOrHolds`, `folderKinds`, `folderTagPrefix`, `isDeleted`, `nextFolderTag`, `nextSceneTag`, `projectKeyOf`, `projectManifestFileName`, `propKinds`, `takenChildTags`
+- **filmopen_store** — uses `AppLog`, `EntityExistsException`, `LogLevel`, `ProjectFolderIsLinkException`, `ProjectFolderNotEmptyException`, `canCreateProjects`, `createProject`, `deleteProjectFolder`, `firstSceneTag`, `isDeletableProjectFolder`, `sameFolderPath`
+- **filmopen_state** — uses `AccountAuthentication`, `AccountProjects`, `AccountProjectsRefused`, `AccountSnapshot`, `AccountSnapshots`, `AddedChild`, `ChildBeside`, `ChildrenLock`, `CreatedProject`, `EntitySelection`, `EntityTreeIcon`, `ExitTasks`, `GlyphTreeIcon`, `IndexNotPublishedException`, `MovedChildren`, `NavIndex`, `OpenDrafts`, `OpenRefusedException`, `PageAccess`, `ProjectController`, `ProjectImportException`, `ProjectNotOpenedException`, `ProjectRecord`, `RecentProject`, `SaveFailedException`, `SceneBlocksDrag`, `ScriptPlace`, `Selection`, `Settings`, `ShareInvitation` and 31 more
+- **filmopen_ui** — uses `AppColors`, `Breakpoints`, `EmptyState`, `ExpandCollapseAllButtons`, `HelpTip`, `ShortNameField`, `iconFor`, `kLongMessage`, `showMessage`, `showMessageOn`, `treeLabelStyle`
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_dictation** — uses `DictateButton`, `DictationLook`, `DictationTarget`, `dictateShortName`
 - **filmopen_sharing** — uses `AccountSnapshotBuilder`, `CloudChoice`, `CloudOptions`, `CloudProvider`, `DirectorChoice`, `DirectorSource`, `PullProgress`, `RecordPullFailure`, `RecordResult`, `shareNewProjectOnDrive`, `sharingModelProvider`, `showAliasDialog`
+- **filmopen_messaging** — uses `MessagingHost`, `messagingHostProvider`
 
 Third-party: flutter_riverpod, file_selector.
 
@@ -52,12 +53,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/new_entity_dialog.dart`
 
 - **variable** `const Set<EntityType> addableTypes` — The library types a person can add from their category page.
-- **function** `Future<VersionStem?> showNewEntityDialog(BuildContext context, EntityType type, {bool forScene = false})` — Asks for the filename, the name, and a character's role or a prop's kind, then writes the first version of a new character, location or prop at the base as the username in effect, which it asks nothing about (`Project…
+- **function** `Future<VersionStem?> showNewEntityDialog(BuildContext context, EntityType type, {bool forScene = false})` — Asks for the filename, the name, and a character's role or a prop's kind, then writes a new character, location or prop at the base as the username in effect, which it asks nothing about (`ProjectController.createEnti…
 - **function** `Future<AddedChild?> showNewChildDialog(BuildContext context, EntityType type, {required Entity parent})` — *Add folder…* and *Add scene…*: one dialog for the two types a script holds, asking **the name first** and nothing else a person has to think about.
 
 ### `lib/src/new_project_dialog.dart`
 
 - **function** `Future<CreatedProject?> showNewProjectDialog(BuildContext context, {Future<String?> Function()? chooseFolder})` — Asks for a new project's title, then the folder it goes into: the parent folder and the folder's own name, the short name its files carry (§9.2).
+
+### `lib/src/open_project_dialog.dart` — only showOpenProjectDialog
+
+- **function** `Future<void> showOpenProjectDialog(BuildContext context)` — Shows *Open project…* (§9.2): a local folder, the account's projects on filmopen.ai, *Shared with me* with its invitations to accept or decline, and a section coming soon.
 
 ### `lib/src/row_menu.dart`
 
@@ -121,14 +126,19 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/tree_view.dart`
 
+- **enum `TreeFilterMode`** — How the tree's filter reads (§9.2): plain text, a label being typed after `#`, or one of the project's labels whole.
+  - values: `text`, `labelPrefix`, `label`
+- **function** `({TreeFilterMode mode, String query}) readTreeFilter(String filter, List<String> labels)` — [filter] as the tree reads it, against the [labels] the tree's rows carry (Project Specification §7): case-insensitive; without `#` the text a row's name, tag or labels contain; after `#` a label, whole where it is on…
+- **function** `bool treeNodeMatches(TreeNode node, TreeFilterMode mode, String query)` — Whether [node] itself matches the filter read as [mode] and [query]: its text contains it, one of its labels starts with it, or it holds exactly that label.
 - **class `TreeView`** — A flat, virtualised rendering of a [TreeNode] forest.
-  - `const TreeView({ super.key, required this.roots, required this.isExpanded, required this.selectedId, required this.filter, required this.onSelect,…`
+  - `const TreeView({ super.key, required this.roots, required this.isExpanded, required this.selectedId, required this.filter, this.labels = const [],…`
   - `static const Duration openOnRest` — How long a drag rests on a closed folder before it opens (§3.11).
   - `static const double scrollEdge` — How near the list's top or bottom a drag scrolls it (§3.11).
   - `final List<TreeNode> roots`
   - `final bool Function(TreeNode node) isExpanded`
   - `final String? selectedId`
   - `final String filter`
+  - `final List<String> labels` — The labels the rows carry ([TreeModel.labels]), which tell a whole label after `#` from the start of one.
   - `final ValueChanged<TreeNode> onSelect`
   - `final ValueChanged<TreeNode> onToggle`
   - `final Set<String> marked` — The rows marked for an act that takes more than one, by node id (§8.3): each is tinted, whatever their count.
@@ -144,6 +154,5 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
-- `lib/src/open_project_dialog.dart`: `showOpenProjectDialog`, `OpenProjectDialog`, `_OpenProjectDialogState`, `_ComingSoon`
 - `lib/src/tree_drag_widgets.dart`: `DragFeedback`, `MouseDraggable`, `TouchDraggable`
 - `lib/src/tree_row.dart`: `TreeRow`, `_TreeRowState`, `_RowLabel`, `_Chevron`

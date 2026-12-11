@@ -12,7 +12,7 @@ The timeline engine interface as pure Dart (Software Specification §19): `Engin
 
 ## Used by
 
-`filmopen_app`, `filmopen_engine_android`, `filmopen_engine_bench`, `filmopen_engine_mlt`, `filmopen_engine_mpv`, `filmopen_media_ui`, `filmopen_state`, `filmopen_timeline`, `filmopen_timeline_ui`
+`filmopen_app`, `filmopen_browser`, `filmopen_engine_android`, `filmopen_engine_bench`, `filmopen_engine_mlt`, `filmopen_engine_mpv`, `filmopen_media_ui`, `filmopen_state`, `filmopen_timeline`, `filmopen_timeline_ui`
 
 ## Public API
 
@@ -113,7 +113,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/file_timeline.dart`
 
-- **function** `EngineTimeline fileTimeline(String path, MediaProbe probe, {required bool video})` — The one-file timeline of [path] as [probe] measured it, for a clip or a sound.
+- **function** `EngineTimeline fileTimeline(String path, MediaProbe probe, {required bool video})` — The one-file timeline of [path] as [probe] measured it, for a video or a sound.
 
 ### `lib/src/logging_engine.dart`
 
@@ -131,7 +131,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **enum `TrackKind`** — The kind of a lane: the one picture track, or an audio kind.
   - values: `picture`, `speech`, `music`, `effects`
-- **enum `ItemKind`** — The kind of an item: a video clip, a still, black, or a sound.
+- **enum `ItemKind`** — The kind of an item: a video, a still, black, or a sound.
   - values: `video`, `image`, `black`, `audio`
 - **class `EngineTimeline`** — One timeline an engine plays or exports: flat, fully resolved, with no project, stem or draft in it.
   - `const EngineTimeline({ required this.id, required this.revision, required this.fpsNum, required this.fpsDen, required this.width, required this.hei…` — A timeline; [validate] says whether an engine may play it.

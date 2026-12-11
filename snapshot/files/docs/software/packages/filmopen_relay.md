@@ -4,7 +4,7 @@
 
 *Remote control* (Software Specification §6.6c): the one socket this device holds to filmopen.ai's relay, `wss://<kFilmOpenDomain>/v1/relay/socket`, so that the person's chat app reaches this device's commands through the website, and a device that lends a plug-in hears the lending notices at once.
 
-**Flutter.** 7 files, 890 lines under `lib/`; 3 tests in 3 files. Barrel: `lib/filmopen_relay.dart`.
+**Flutter.** 7 files, 888 lines under `lib/`; 3 tests in 3 files. Barrel: `lib/filmopen_relay.dart`.
 
 ## Depends on
 
@@ -12,7 +12,7 @@
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_state** — uses `CommandCaller`, `CommandRegistry`, `CommandResult`, `DeviceRegistration`, `Lending`, `Settings`, `kFilmOpenDomain`, `runningPlatformName`
 - **filmopen_store** — uses `AppLog`
-- **filmopen_ui** — uses `SectionCard`, `showMessage`
+- **filmopen_ui** — uses `HelpTip`, `SectionCard`, `showMessage`
 
 ## Used by
 

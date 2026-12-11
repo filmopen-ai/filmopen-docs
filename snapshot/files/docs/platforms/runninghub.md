@@ -5,7 +5,7 @@ slug: docs/platforms/runninghub
 sidebar:
   label: RunningHub
   order: 13
-lastUpdated: 2026-11-17
+lastUpdated: 2026-11-30
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -26,16 +26,40 @@ RunningHub runs ComfyUI workflows on its own GPUs. FilmOpen sends it its own Com
 | Z-Image Turbo | Makes a picture from a prompt |
 | FLUX.2 klein 4B | Changes one picture as the prompt says |
 | Wan 2.2 TI2V 5B | Animates one first frame into a clip, 81 frames at 24 fps |
+| Wan 2.2 14B | Animates one first frame into a clip, 81 frames at 16 fps; unquantised (fp16) on the larger cards, where it also makes 1280x720 |
 
-All three workflows are marked *executed*: each ran on RunningHub at its default size and steps; what it made was not inspected, and RunningHub's bytes for these files are not proved.
+Some run on more than RunningHub's default machine. The render dialog's **Variant** list offers each machine as a way of its own, its card named at the end: *· 48 GB card* or *· 84 GB card*.
+
+| Model | Default card | 48 GB card | 84 GB card |
+|---|---|---|---|
+| Z-Image Turbo | yes | yes | yes |
+| Wan 2.2 14B (fp8) | yes | yes | yes |
+| Wan 2.2 14B unquantised (fp16) | — | yes | yes |
+
+Every workflow is marked *executed*: each ran on RunningHub at its default size and steps, on each card it is offered on; what it made was not inspected, and RunningHub's bytes for these files are not proved.
 
 ## Pricing
 
-RunningHub says what a task cost only when it ends, so the render dialog shows an estimate, about a cent or two: USD 0.0104 a Z-Image Turbo picture, 0.00884 a FLUX.2 klein 4B edit and 0.01638 a Wan 2.2 clip. Each is the time one task took on RunningHub's default machine when FilmOpen tested it (40, 34 and 63 seconds), at USD 0.00026 a second. The charge is what RunningHub reports when the task ends, in US dollars, and FilmOpen's Usage records it. On an account that pays in RunningHub's points, the cost stays unknown. RunningHub's own account page shows what you were billed.
+RunningHub says what a task cost only when it ends, so the render dialog shows an estimate. On the default machine, Z-Image Turbo, FLUX.2 klein 4B and Wan 2.2 TI2V 5B cost about a cent or two: USD 0.0104 a picture, 0.00884 an edit and 0.01638 a clip, each the time one task took when FilmOpen tested it (40, 34 and 63 seconds) at USD 0.00026 a second.
+
+Wan 2.2 14B and the larger cards are estimated at what RunningHub charged for the one task FilmOpen ran on each, at the size it ran at:
+
+| Way | Size | Estimate (USD) |
+|---|---|---:|
+| Z-Image Turbo, 48 GB card | 1024x1024 | 0.008 |
+| Z-Image Turbo, 84 GB card | 1024x1024 | 0.022 |
+| Wan 2.2 14B, default card | 832x480 | 0.074 |
+| Wan 2.2 14B, 48 GB card | 832x480 | 0.099 |
+| Wan 2.2 14B, 84 GB card | 832x480 | 0.268 |
+| Wan 2.2 14B fp16, 48 GB card | 832x480 | 0.155 |
+| Wan 2.2 14B fp16, 48 GB card | 1280x720 | 0.435 |
+| Wan 2.2 14B fp16, 84 GB card | 832x480 | 0.374 |
+
+At any other size these have no estimate yet: the dialog says *Cost unknown until it runs.* A larger card is not always faster: in FilmOpen's tests the 84 GB card took longer than the 48 GB one. The charge is what RunningHub reports when the task ends, in US dollars, and FilmOpen's Usage records it. On an account that pays in RunningHub's points, the cost stays unknown. RunningHub's own account page shows what you were billed.
 
 ## FilmOpen credit
 
-You can use FilmOpen credit instead of your own RunningHub key: FilmOpen can run all three on your balance.
+You can use FilmOpen credit instead of your own RunningHub key: FilmOpen can run these models on your balance. FilmOpen's credit rate for the 84 GB card is not set yet.
 
 **Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on what RunningHub reports a task cost and charges 8% plus the payment processor's fees when you top up. While a task runs, FilmOpen holds enough of your balance for ten minutes of RunningHub's machine, and lets go of the rest when the task ends.
 

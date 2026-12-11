@@ -4,7 +4,7 @@
 
 Application-owned jobs, persistence and scheduling, independent of the film and its screens.
 
-**pure Dart.** 14 files, 1,617 lines under `lib/`; 106 tests in 20 files. Barrel: `lib/filmopen_jobs.dart`.
+**pure Dart.** 14 files, 1,761 lines under `lib/`; 117 tests in 23 files. Barrel: `lib/filmopen_jobs.dart`.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ Nothing of FilmOpen.
 
 ## Used by
 
-`filmopen_app`, `filmopen_cloud`, `filmopen_drive`, `filmopen_forms`, `filmopen_insertion`, `filmopen_insertion_ui`, `filmopen_jobs_ui`, `filmopen_plugin_host`, `filmopen_render`, `filmopen_render_ui`, `filmopen_sharing`, `filmopen_state`, `filmopen_sync`
+`filmopen_app`, `filmopen_cloud`, `filmopen_drive`, `filmopen_forms`, `filmopen_insertion`, `filmopen_insertion_ui`, `filmopen_jobs_ui`, `filmopen_plugin_host`, `filmopen_render`, `filmopen_render_ui`, `filmopen_sharing`, `filmopen_stage_ui`, `filmopen_state`, `filmopen_sync`
 
 ## Public API
 
@@ -59,6 +59,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final JobPersistence persistence`
   - `final JobHold? hold`
   - `Map<String, Object?> get payload`
+- **typedef** `typedef JobSubmission` — A request with the runtime binding its runner is handed (`JobEngine.submitAll`).
 - **class `JobHold`** — A policy hold carries its explanation and the commands that can lift it.
   - `JobHold(this.code, {Iterable<JobAction> actions = const [JobAction.resume, JobAction.stop]})`
   - `final String code`
@@ -116,6 +117,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `factory JobEngine({String? directory, DateTime Function()? now, bool autoTick = true, Map<String, int> capacities = const {}, JobReport? onJournalP…` — Creates an inert engine whose exact capacities override the longest trailing-star prefix.
   - `void register(String kind, JobRunner runner, {JobRunner? cancel, bool interruptible = false})` — [cancel] reconciles a stopped, previously started job under its execution claim.
   - `Future<String> submit(JobRequest request, {Object? binding})` — Returns the accepted job id after its queued commit even if scheduling fails.
+  - `Future<List<String>> submitAll(List<JobSubmission> submissions)` — Accepts every one of [submissions] together, in their order, with one publication of the views; answers their ids.
   - `Future<void> restore(String? projectKey, {required BindJob bind})`
   - `List<JobView> get snapshot`
   - `Stream<List<JobView>> get views`
@@ -169,7 +171,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
 - `lib/src/execution_claim.dart`: `ExecutionClaim`, `ExecutionClaims`, `MemoryExecutionClaims`, `_MemoryClaim`
-- `lib/src/job_engine_impl.dart`: `JobEngineImpl`, `_Run`
+- `lib/src/job_engine_impl.dart`: `JobEngineImpl`, `_Run`, `_Batch`
 - `lib/src/journal.dart`: `Journal`, `MemoryJournal`, `JournalProblem`
 - `lib/src/journal_io.dart`: `FileJournal`, `JournalWrites`, `DiskJournalWrites`, `atomicWrite`, `FileLeaseStore`
 - `lib/src/journal_stub.dart`: `sessionJournal`, `sessionLeaseStore`

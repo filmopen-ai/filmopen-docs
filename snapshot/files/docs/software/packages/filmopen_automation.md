@@ -4,13 +4,13 @@
 
 The agent layer's in-app half (the MCP Specification): Flutter's driver extension, the protocol of its data channel, and the host that answers it.
 
-**Flutter.** 5 files, 1,664 lines under `lib/`; 44 tests in 7 files. Barrel: `lib/filmopen_automation.dart`.
+**Flutter.** 5 files, 1,808 lines under `lib/`; 48 tests in 9 files. Barrel: `lib/filmopen_automation.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `EntityType`, `FilmProject`
+- **filmopen_format** — uses `Entity`, `EntityType`, `FilmProject`
 - **filmopen_store** — uses `AppLog`, `LogEntry`, `LogSink`
-- **filmopen_state** — uses `AutomationHost`, `BatchSelection`, `CategorySelection`, `ClipboardAsks`, `EntitySelection`, `ExitTasks`, `FieldRegistry`, `NavIndex`, `OpenDrafts`, `OpenRefusedException`, `OtherFilesSelection`, `PendingSelection`, `ProjectOverviewSelection`, `ScriptSelection`, `Selection`, `Settings`, `SettingsWrite`, `ViewerChangeOutcome`, `activationOf`, `browserProvider`, `currentTab`, `entityTabs`, `findById`, `findByIdentifier`, `findByLabel`, `globalRect`, `kSettleQuiet`, `keepsLanguage`, `localizationsProvider`, `navIndexProvider` and 12 more
+- **filmopen_state** — uses `AutomationHost`, `BatchSelection`, `CategorySelection`, `ClipboardAsks`, `Command`, `EntitySelection`, `ExitTasks`, `FieldRegistry`, `NavIndex`, `OpenDrafts`, `OpenRefusedException`, `OtherFilesSelection`, `PendingSelection`, `ProjectOverviewSelection`, `SaveFailedException`, `ScriptSelection`, `Selection`, `Settings`, `SettingsWrite`, `ThemePalette`, `ViewerChangeOutcome`, `activationOf`, `browserProvider`, `currentTab`, `entityTabs`, `findById`, `findByIdentifier`, `findByLabel`, `globalRect`, `kSettleQuiet` and 14 more
 - **filmopen_recorder** — uses `Recorder`
 
 Third-party: flutter_driver, flutter_test, flutter_riverpod.
@@ -25,7 +25,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/driver_extension.dart`
 
-- **function** `void installAgentExtension()` — Installs Flutter's driver extension with [handleAgentCommand] as its data channel.
+- **function** `void installAgentExtension({bool nativeTextInput = false})` — Installs Flutter's driver extension with [handleAgentCommand] as its data channel.
 - **function** `void installClipboardAsks(TestDefaultBinaryMessenger messenger)` — Sends the outgoing platform calls of [messenger] through [ClipboardAsks], as the product's binding does (§4.2).
 
 ### `lib/src/driver_host.dart`
@@ -46,7 +46,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **variable** `const String kPingCommand` — The handshake: a literal, so a one-line probe needs no parser.
 - **variable** `const List<String> kTabIds` — The tabs `set_tab` names: an entity page's, in the order it shows them, then Settings', then the GPU page's three, then the Script page's `contents` and the scriptwriting plug-in's `workflow` (§9.3), then Activity's `…
-- **variable** `const List<String> kThemes` — The themes `set_theme` names: `ThemeMode`'s own names.
+- **variable** `const List<String> kThemes` — The brightness names accepted by `set_theme`, including the legacy FilmOpen choice.
+- **variable** `final List<String> kPalettes` — The palette names accepted by `set_palette`.
 - **variable** `const List<String> kClickKeys` — The modifier keys `click` holds, by name: each at most once in one click.
 - **variable** `const List<String> kDragPlaces` — Where on its target row `drag` lets go, by name: one-sixth, one-half and five-sixths of its height.
 - **class `AgentCode`** — What an answer's `code` says when `ok` is false.
@@ -58,6 +59,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static const intercepted` — A question is on screen instead of what was asked for (the fork before Compare, the Software Specification §9.3); `detail` names what was asked.
   - `static const timeout` — The op could not be answered within its time, and `detail` says where it was.
   - `static const failed` — The host failed unexpectedly; `detail` is the error's type, and the log has the rest (`agent.failed`).
+  - `static const notVisible` — The app's view is not on screen, so nothing can paint it: a picture is refused rather than drawn without a surface (Android with another app in front).
 - **class `AgentError`** — Thrown by a host, or by the protocol's own checks, to answer an op with a code instead of a result.
   - `const AgentError(this.code, [this.detail])`
   - `final String code` — One of [AgentCode].
@@ -70,8 +72,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `MouseInput`** — What a host answers beyond [AutomationHost] when it moves a **mouse** over the page (`DriverAutomationHost`): a click with modifier keys held, as a person marks rows.
   - `Future<bool> click(String identifier, List<String> keys)` — Clicks the centre of the node [identifier], shown first, with a mouse while [keys] ([kClickKeys]) are held; false when no such node is on screen.
   - `Future<void> drag(String from, String to, String place)` — Presses a mouse on the centre of the node [from] and lets go at [place] ([kDragPlaces]) of the node [to], both shown and on screen before the press; [AgentError] `not_found` naming the one that is not.
-- **class `FileAnswers`** — What a host answers beyond [AutomationHost] when it answers the next file dialog for the person (`DriverAutomationHost`): `pick_files`.
+- **class `FileAnswers`** — What a host answers beyond [AutomationHost] when it answers the next file dialog for the person (`DriverAutomationHost`): `pick_files` and `pick_save`.
   - `Future<void> pickFiles(List<String> paths)` — Holds [paths] — each absolute and an existing file, else [AgentError] `bad_args` / `paths` — as the answer of the next file dialog, an empty list being a cancel; a second answer replaces the first.
+  - `Future<void> pickSave(String path)` — Holds [path] — absolute, in a folder that exists, not itself a folder, else [AgentError] `bad_args` / `path` — as the answer of the next save dialog; a second answer replaces the first.
+- **class `ViewLifecycle`** — What a host answers beyond [AutomationHost] when it reads the app's lifecycle (`DriverAutomationHost`): a picture is taken only while [viewVisible] holds for it.
+  - `AppLifecycleState? get lifecycle` — The lifecycle the binding last reported; null before the platform has reported one.
+- **function** `bool viewVisible(AppLifecycleState? lifecycle)` — Whether the app's view can be painted in [lifecycle]: every state but `hidden`, `paused` and `detached`, in which the view has no surface.
 - **class `AppExit`** — What a host answers beyond [AutomationHost] when it can end the application it runs in (`DriverAutomationHost`): `quit`, as closing the window does.
   - `Future<void> quit()` — Writes the open drafts, then has the application exit once this answer has left.
 - **class `Recording`** — What a host answers beyond [AutomationHost] when it can drive the issue recorder (`DriverAutomationHost`, Software Specification §6.8): start a recording, stop it, and say whether one runs.
@@ -81,8 +87,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `final List<String> agentOps` — Every op the channel answers, `ping` first.
 - **variable** `const Set<String> agentDiagnosticOps` — The ops that are diagnostics and never a step of a recorded sequence.
 - **function** `Future<String> handleAgentCommand(String? message, { AutomationHost? host, Duration opTimeout = const Duration(seconds: 30), })` — Answers one message of the driver's data channel (the extension's `DataHandler`).
-- **function** `Selection selectionFromJson(Object? json)` — Reads a selection in the shape of the state's [selectionToJson]; `epoch` and `stem` may be left out.
+- **function** `Selection selectionFromJson(Object? json)` — Reads a selection in the shape of the state's [selectionToJson].
 - **function** `List<Map<String, Object?>> findNodes(Object? tree, String query)` — The nodes of a semantics tree — a node is a map with an `identifier` and a `label` when it has them and its `children` when it has any, the shape [AutomationHost.semantics] answers — whose identifier or label contains…
+- **variable** `const Set<String> languagesHad` — The languages the app has had, refused `languageUnavailable` while it does not carry them (§10).
 
 ## Internal
 

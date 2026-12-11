@@ -4,7 +4,7 @@
 
 The prompt-builder picker: its model — resolved catalogs, deferred pictures, stored choices and prompt lookup through the plug-in seam — and its widgets.
 
-**Flutter.** 8 files, 973 lines under `lib/`; 43 tests in 9 files. Barrel: `lib/filmopen_picker.dart`.
+**Flutter.** 8 files, 877 lines under `lib/`; 45 tests in 10 files. Barrel: `lib/filmopen_picker.dart`.
 
 ## Depends on
 
@@ -12,6 +12,7 @@ The prompt-builder picker: its model — resolved catalogs, deferred pictures, s
 - **filmopen_ui** — uses `AppColors`
 - **filmopen_state** — uses `PluginCatalogueView`, `PluginFileRefused`
 - **filmopen_store** — uses `AppLog`
+- **filmopen_media_ui** — uses `ViewerAction`, `ViewerOutcome`, `showPictureViewer`
 
 Third-party: http.
 
@@ -61,7 +62,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/full_view.dart`
 
-- **function** `Future<bool> showPromptBuilderFull(BuildContext context, {required PickerSource source, required PickerItem item, Future<Uint8List?>? thumbnail})` — The full view of [item] over the popup: its picture, its prompt read-only, *Copy*, *Use this* and *Close*.
+- **function** `Future<bool> showPromptBuilderFull(BuildContext context, {required PickerSource source, required PickerItem item, Future<Uint8List?>? thumbnail})` — The full view of [item] over the popup, in the app's one full-size viewer (`showPictureViewer`): its picture, its prompt read-only, *Copy*, *Use this* and *Close*.
 
 ### `lib/src/picture.dart`
 
@@ -73,7 +74,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final PickerPictureKind kind` — Whether the thumbnail or full-picture bound applies.
   - `final String? path` — The package asset path, when the picture is packaged.
   - `final Uri? url` — The HTTPS address, when the picture is remote.
-  - `Future<Uint8List> load()` — Reads once, checks encoded bounds/signature and logs without revealing the address.
+  - `Future<Uint8List> load()` — Reads once, checks encoded bounds/signature and logs the read with its address.
 - **class `PickerPictureRefused`** — A safe picture refusal, with its code alone as text.
   - `const PickerPictureRefused(this.code)` — Stores a transport or encoded-picture refusal code.
   - `final String code` — The refusal reason, without a URL, path or body.

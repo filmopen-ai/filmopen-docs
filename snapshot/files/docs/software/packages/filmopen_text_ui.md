@@ -4,17 +4,17 @@
 
 The reusable prose editor and controller for fields in forms and scripts keeps shown text separate from canonical source, projects mentions as atomic placeholders and offers a literal mode. The controller owns an editable-text target adapter exposed as `controller.target`, so insertion uses shown-text offsets while saved text comes from the canonical source.
 
-**Flutter.** 6 files, 2,010 lines under `lib/`; 259 tests in 35 files. Barrel: `lib/filmopen_text_ui.dart`.
+**Flutter.** 6 files, 2,544 lines under `lib/`; 308 tests in 39 files. Barrel: `lib/filmopen_text_ui.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `AssetMedia`, `BytesMedia`, `FileMedia`, `MediaLocation`, `ReferenceCodec`, `ReferenceKind`, `ReferenceTarget`, `ReferenceToken`
+- **filmopen_format** — uses `AssetMedia`, `BytesMedia`, `FileMedia`, `MediaLocation`, `ReferenceCodec`, `ReferenceKind`, `ReferenceTarget`, `ReferenceToken`, `UrlMedia`
 - **filmopen_ui** — uses `Breakpoints`, `EditableTextSelection`, `EditableTextTarget`, `ProvisionalTextEdit`, `TextEditGeneration`, `TextEditOutcome`, `imageProviderFor`
 - **filmopen_l10n** — uses nothing by name the digest could see
 
 ## Used by
 
-`filmopen_forms`, `filmopen_prompt_ui`, `filmopen_render_ui`
+`filmopen_app`, `filmopen_assistant_ui`, `filmopen_browser`, `filmopen_forms`, `filmopen_prompt_ui`, `filmopen_render_ui`
 
 ## Public API
 
@@ -35,17 +35,18 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `bool isKnown(ReferenceTarget target)` — A token is known exactly when this source recognises it ([find]).
   - `String get fieldKind` — What kind of field the chooser's reports name: `prose`, or `prompt` for a prompt's box.
   - `String? emptyHint(String query)` — The one disabled line the chooser shows where [query] matches no candidate, or null — the default — to stay shut.
-  - `void report(String event, Map<String, Object> data)` — Where the editor reports the chooser's actions (`prose.mention.*`) and its clipboard's (`prose.clipboard`), silent by default.
+  - `void report(String event, Map<String, Object> data)` — Where the box reports its chooser (`prose.mention.*`), its typed runs (`prose.mention.run.*`) and its clipboard (`prose.clipboard`), silent by default.
 
 ### `lib/src/mention_query.dart`
 
 - **class `MentionQuery`** — The chooser's current query and canonical source bounds.
-  - `final int start` — The source offset of the opening at sign.
-  - `final int end` — The source caret offset at the end of the query.
+  - `final int start` — The source offset of the query's escaped at sign (`\@`), its backslash, so that a choice replaces both; or an unresolved tag's at sign.
+  - `final int end` — The source caret offset at the end of the query, or the end of the unresolved tag, wherever the caret is in it.
   - `final String text` — The query without its at sign, retaining the typed case.
+  - `final bool unresolved` — Whether the query is an unresolved tag shown as text (§9.8), which a choice replaces whole and which matches a candidate's name or its token.
   - `static MentionQuery? find(ProseController controller)` — Finds letters, digits, hyphens and dots between segments before the mapped caret.
-  - `List<MentionCandidate> matching(MentionCandidates? source)` — Orders matching names by kind, folded name and stable id, without a kind filter.
-  - `static List<MentionCandidate> ordered(MentionCandidates? source, [String query = ''])` — Orders first-per-target candidates or a folded name substring in the kind groups.
+  - `List<MentionCandidate> matching(MentionCandidates? source)` — Orders matching names by kind, folded name and stable id, without a kind filter; an unresolved tag's query matches a name or a token.
+  - `static List<MentionCandidate> ordered(MentionCandidates? source, [String query = '', bool tokens = false])` — Orders first-per-target candidates or a folded name substring in the kind groups — with [tokens], a name or a token (`ch_kira`, `of_kira.coat`, a media token's id) holding it.
 - **function** `String mentionCandidateId(ReferenceTarget target)` — The canonical kind-qualified id used by chooser semantics on one field.
 
 ### `lib/src/prose_brackets.dart`
@@ -61,10 +62,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/prose_controller.dart`
 
+- **class `ProseReporting`** — Where a prose box reports what it has no candidate source to report through (§9.3): set once by the app.
+  - `static void Function(String event, Map<String, Object> data)? sink` — The app's log; null, as in a package's own tests, reports nothing.
+  - `static void report(MentionCandidates? candidates, String event, Map<String, Object> data)` — Reports [event] through [candidates] where the box has them, else through [sink].
 - **class `ProseMention`** — One atomic mention with source and shown UTF-16 bounds.
   - `final ReferenceToken token` — The codec's token, retaining its original source bounds and spelling.
   - `final int shownStart` — The offset of the mention's single shown placeholder.
-  - `final String sourceText` — The exact saved bytes, including a known shorthand until its own action.
+  - `final String sourceText` — The exact saved bytes of the reference.
 - **typedef** `typedef ProseMentionBuilder` — Builds an atomic chip for a mention in the owning editor.
 - **class `ProseController`** — Edits shown text while keeping canonical source and its UTF-16 offset map.
   - `ProseController({String source = '', this.candidates, bool literal = false, bool readOnly = false, this.acceptsEdit})` — Loads source, strips foreign rich placeholders and collapses eligible mentions atomically.
@@ -72,6 +76,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `bool Function(String source, TextEditingValue shown)? acceptsEdit` — A pure acceptance check for proposed source and shown edits, leaving loads untouched.
   - `late final EditableTextTarget target` — The stable adapter used by dictation and other captured text insertions.
   - `ProseMentionBuilder? mentionBuilder` — The owning editor's chip builder; a plain placeholder is used without one.
+  - `String? box` — The identifier of the box drawing this controller, which its run events name; set by its editor.
   - `String get source` — The canonical source, including a provisional span until commit or cancellation.
   - `String get committedSource` — The committed canonical source, excluding any captured provisional span.
   - `bool get hasProvisional` — Whether the shown source includes an uncommitted captured span.
@@ -79,6 +84,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `int get sourceEpoch` — The reset identity used by an editor to discard the previous source's undo stack.
   - `int get historyRecordCount` — The number of retained shown-text records, exposed for bounded-history verification.
   - `List<ProseMention> get mentions` — The currently collapsed mentions in shown order.
+  - `List<ReferenceToken> get unresolved` — The references shown as their own text, in source order: those [candidates] does not resolve, and the one the person is typing in; each edited a character at a time, never a chip (§9.8).
   - `bool get canUndo` — Whether a previous committed source state is available and editing is allowed.
   - `bool get canRedo` — Whether a later committed source state is available and editing is allowed.
   - `bool undo()` — Restores one complete source transaction if the current field accepts it.
@@ -91,7 +97,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `int sourceOffset(int shownOffset)` — Maps a shown UTF-16 boundary to canonical source, including both chip edges.
   - `int shownOffset(int sourceOffset)` — Maps a canonical source boundary to shown text, with chip interiors at their end.
   - `String get selectedSource` — The selected canonical source used by the editor's own clipboard.
-  - `String get clipboardText` — Copies fully selected references canonically without changing their saved source spelling.
+  - `String get clipboardText` — The selection as the clipboard takes it: a reference as its exact id, an escaped at sign as `@` (§5.2).
+  - `void commitTyped()` — Decides the open run where it stands, the caret still in it (§9.3): Enter, the chat's send and Render ask for it before they read the source; a run there is none of, or one a composition or a dictation holds, is left…
   - `void refreshCandidates()` — Refreshes membership and displayed names without changing saved source or capture ranges.
   - `void setSource(String next)` — Switches source, invalidating captures and history while stripping only foreign rich placeholders.
   - `bool replaceShown(TextSelection range, String text, {bool collapseMentions = false})` — Replaces shown bounds with source text as one ordinary external edit, returning acceptance.
@@ -123,8 +130,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final ValueChanged<String>? onChanged` — Reports changed source rather than placeholders, including a source-only replacement.
   - `final bool autofocus` — Whether the field takes the focus when it is first drawn, as a dialog's first box does.
   - `final ValueChanged<String>? onSubmitted` — Reports the canonical source when the field is submitted, Enter or the keyboard's action.
-  - `final ValueChanged<bool>? onChooserOpen` — Reports whether one of the field's choosers — a typed mention's or a chip's replacement — is open, as it opens and closes, for a consumer whose own keys must give way to it.
-  - `final MentionOpener? opener` — What a chip opens (§9.5): asked as the chooser opens on a chip (`chooser`), whose *Open {name}* then leads it, and, on a read-only box, for the chip's own tap (`chip`); null opens nothing, as before.
+  - `final ValueChanged<bool>? onChooserOpen` — Reports whether the field's chooser — a typed mention's or an unresolved tag's — is open, as it opens and closes, for a consumer whose own keys must give way to it.
+  - `final MentionOpener? opener` — What a chip's tap opens (§9.5), editable box or read-only, asked as the chip is drawn (`chip`); null opens nothing.
   - `final UndoHistoryController? undoController` — An optional observer/controller for the field's Undo and Redo.
-- **typedef** `typedef MentionOpener` — What a chip naming [target] opens from [source] through [door] — `chooser` for the chooser's *Open {name}*, `chip` for a read-only chip's tap — or null where it opens nothing; the consumer resolves, logs and opens (§9…
+- **typedef** `typedef MentionOpener` — What a chip naming [target] opens from [source] through [door] — `chip`, a resolved chip's tap — or null where it opens nothing; the consumer resolves, logs and opens: the chip's picture large, or its object (§9.5).
 - **function** `Widget proseChip(BuildContext context, ProseController controller, ProseMention mention, int ordinal, bool bold, {required String identifier, VoidC…` — A mention's chip, the editor's and a box's alike (§9.8): its name after `@` and its picture.
+- **variable** `const double chipPreviewSize` — The side of the larger picture a hovered chip shows, in logical pixels: a display size, not a bound on the media.

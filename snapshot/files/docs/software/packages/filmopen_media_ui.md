@@ -4,23 +4,24 @@
 
 Media tiles and their provenance, the file dialog by kind, the viewer and the platform player.
 
-**Flutter.** 18 files, 2,331 lines under `lib/`; 111 tests in 12 files. Barrel: `lib/filmopen_media_ui.dart`.
+**Flutter.** 22 files, 3,360 lines under `lib/`; 138 tests in 15 files. Barrel: `lib/filmopen_media_ui.dart`.
 
 ## Depends on
 
 - **filmopen_engine** — uses `EngineClock`, `EngineEvent`, `EngineException`, `EngineOutcome`, `EngineTimeline`, `MediaProbe`, `TimelineEngine`, `fileTimeline`, `frameStart`
-- **filmopen_format** — uses `Catalogue`, `EntityType`, `ExactDecimal`, `FileMedia`, `FileNameParser`, `FilmProject`, `MediaKind`, `MediaStage`, `Pick`, `VersionStem`, `mediaExtensions`, `mediaFilePath`, `plainLine`, `projectKeyOf`, `projectSourceKey`
-- **filmopen_media** — uses `LocalMediaStore`, `MediaChange`, `MediaChangeKind`, `MediaFact`, `MediaFetch`, `MediaFetchProblem`, `MediaFetchState`, `MediaFetchStatus`, `MediaProvenance`, `MediaStatus`, `MediaStore`, `Playable`, `PlayableBytes`, `PlayableFile`, `PlayableUrl`, `ProjectMedia`
+- **filmopen_format** — uses `Catalogue`, `EntityType`, `ExactDecimal`, `FileMedia`, `FileNameParser`, `FilmProject`, `MediaKind`, `MediaStage`, `Pick`, `RenderBatch`, `RenderItem`, `TakeName`, `VersionStem`, `isMediaFileName`, `mediaExtensionOf`, `mediaExtensions`, `mediaFilePath`, `mediaKindOf`, `plainLine`, `projectKeyOf`, `projectSourceKey`, `stringField`
+- **filmopen_media** — uses `LocalMediaStore`, `MediaChange`, `MediaChangeKind`, `MediaFact`, `MediaFetch`, `MediaFetchProblem`, `MediaFetchState`, `MediaFetchStatus`, `MediaProvenance`, `MediaStatus`, `MediaStore`, `Playable`, `PlayableBytes`, `PlayableFile`, `PlayableStream`, `PlayableUrl`, `ProjectMedia`
 - **filmopen_store** — uses `AppLog`
 - **filmopen_platform** — uses `canRevealFiles`, `folderDialogsAvailable`, `revealInFileManager`
-- **filmopen_ui** — uses `AppColors`, `DashedBorderPainter`, `EmptyState`, `imageProviderFor`
+- **filmopen_state** — uses `BatchSelection`, `EntitySelection`, `browserProvider`, `canOpenEntity`, `catalogueProvider`, `localTimeText`, `projectProvider`, `selectionToJson`, `settingsProvider`
+- **filmopen_ui** — uses `AppColors`, `DashedBorderPainter`, `EmptyState`, `ObjectLink`, `imageProviderFor`, `showMessageOn`
 - **filmopen_l10n** — uses nothing by name the digest could see
 
-Third-party: file_selector.
+Third-party: web, file_selector, flutter_riverpod.
 
 ## Used by
 
-`filmopen_app`, `filmopen_browser`, `filmopen_forms`, `filmopen_insertion_ui`, `filmopen_prompt_ui`, `filmopen_render_ui`
+`filmopen_app`, `filmopen_assistant_ui`, `filmopen_browser`, `filmopen_forms`, `filmopen_insertion_ui`, `filmopen_picker`, `filmopen_prompt_ui`, `filmopen_render_ui`
 
 ## Public API
 
@@ -39,6 +40,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **getter** `bool get canChooseFolder` — The web has no folders of its own: a project made here lives in memory for the session, and so does its media.
 - **function** `Future<String?> chooseFolderPath(BuildContext context, {String? startAt})`
+
+### `lib/src/media_preview.dart`
+
+- **function** `Future<void> showMediaPreview(BuildContext context, {required ProjectMedia media, required FilmProject project, required String identifier, EntityS…` — Shows an exact picture with its object's Open link, or Object deleted when that object is gone.
+
+### `lib/src/media_properties.dart` — only mediaPropertiesItem
+
+- **function** `PopupMenuItem<T> mediaPropertiesItem<T>(BuildContext context, ProjectMedia media, { required String identifier, bool inViewer = false, })` — The shared Properties command for a tile or the viewer's current take.
 
 ### `lib/src/media_state.dart`
 
@@ -73,11 +82,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final double edge`
   - `final String? disabledReason` — Why the tile cannot be opened, for its tooltip (§6).
   - `final String? provenance` — The provenance strip's words ([provenanceText]); null draws no strip.
-  - `final bool favorite` — Whether the version marks the entry a favourite: a star leads the strip.
   - `final bool isNew` — Whether the media arrived since the person last looked (§13.4 `visited`).
   - `final bool archived` — Whether the entry is archived: drawn dimmed, with the archive mark in place of *New*.
   - `final String? note` — The version's note on the entry, for the tooltip.
   - `final Widget? action` — Drawn in the tile's top corner: a place's menu for it.
+  - `final bool showProperties` — Whether a tile without its own menu offers Properties.
   - `final String? busy` — What a job still settling on it is doing, in the job's words; null where none settles.
   - `final MediaStage? stage` — The stage its render was asked at, for the border; null for an upload and where the caller does not say.
   - `final MediaStatus? status` — Whether what it was rendered from changed since, as the caller computed it; null where it says nothing.
@@ -102,8 +111,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/media_viewer.dart`
 
-- **function** `Widget? Function(BuildContext context, ProjectMedia media, Playable playable, {required bool autoplay})? debugMediaPlayer` — The player the viewer opens for a clip or a sound.
-- **function** `TimelineEngine Function()? mediaEngineFactory` — The engine a clip or a sound plays through: the app's `main` sets it to the factory the dock's scenes play through (§19.16), so the pop-up and the dock share one backend; unset, a clip or a sound says *Coming soon*.
+- **function** `Widget? Function(BuildContext context, ProjectMedia media, Playable playable, {required bool autoplay})? debugMediaPlayer` — The player the viewer opens for a video or a sound.
+- **function** `TimelineEngine Function()? mediaEngineFactory` — The engine a video or a sound plays through: the app's `main` sets it to the factory the dock's scenes play through on native platforms (§19.16); the web uses HTML media elements independently of this factory.
 - **class `ViewerTake`** — One take of the gallery the viewer steps through (§9.3): what a single opening is given, and the project its thumbnail in the strip is drawn from.
   - `const ViewerTake({ required this.media, required this.project, this.archived = false, this.note, this.state, this.provenance, this.leading, this.me…`
   - `final ProjectMedia media` — The take's file, which the large view shows and its thumbnail draws.
@@ -112,10 +121,37 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? note` — The version's note on the take, under the large view.
   - `final MediaState? state` — The same value the take's tile wears; none draws no box.
   - `final String? provenance` — The provenance strip's words, under the large view.
-  - `final Widget? leading` — The tile's own controls for this take, drawn only while it is on show and in the tile's corners (§9.3): [leading] (its Pick) before the name, [menu] after it, [trailing] (archive, trash) at the bottom beside *Close*,…
-  - `final Widget? menu` — The tile's menu for this take, after the name.
-  - `final Widget? trailing` — The tile's archive and trash for this take, at the bottom beside *Close*.
+  - `final Widget? leading` — The tile's own controls for this take, drawn only while it is on show and on the picture's own corners once its size is decoded, else the large view's, as on its tile (§9.3): [leading] (its Pick) top left, [menu] top…
+  - `final Widget? menu` — The tile's menu for this take, on the picture's top right corner, given at most the width left of it to the Pick.
+  - `final Widget? trailing` — The tile's archive and trash for this take, on a picture's bottom right corner, else beside *Close*.
+  - `final List<ViewerAction<Object?>> actions` — The take's own actions beside *Close*, such as a preview's *Open*, drawn and logged by the viewer.
   - `List<String> get controls` — The controls drawn, by name, as the log says them.
+- **class `ViewerOutcome`** — What an action came to (§9.3): done, or refused with the reason; [message], where given, is said inside the viewer for an action that keeps it open, and [result] is logged as what the action produced.
+  - `const ViewerOutcome.done({this.message, this.result})` — The action did what it says; [message] confirms it.
+  - `const ViewerOutcome.refused(String this.message, {this.result})` — The action could not do what it says; [message] says why.
+  - `final bool refused` — Whether the action was refused.
+  - `final String? message` — The sentence said inside the viewer; null says nothing.
+  - `final Object? result` — What the action produced, for the log.
+- **class `ViewerAction`** — One button beside the viewer's *Close* (§9.3), the same for every picture and take: *Copy*, *Use this*, *Open*.
+  - `const ViewerAction({required this.identifier, required this.label, this.icon, this.primary = false, this.run, this.result, this.closes = false, thi…` — An action drawn under [identifier]; [input] is what it acts on, for the log.
+  - `final String identifier` — The action's semantics identifier, which an agent taps.
+  - `final String label` — The button's words.
+  - `final IconData? icon` — The button's icon; null draws none.
+  - `final bool primary` — Whether this is the dialog's primary button, drawn filled in place of *Close*'s.
+  - `final Future<ViewerOutcome> Function()? run` — What the action does, answering its outcome.
+  - `final T? result` — The value the viewer closes with.
+  - `final bool closes` — Whether the viewer closes before [run].
+  - `final Object? input` — What the action acts on — the text a *Copy* copies —, logged with it.
+  - `bool get enabled` — Whether the action can be pressed.
+  - `Map<String, Object?> get logged` — The action as the log names it.
+- **function** `Future<T?> showPictureViewer<T>(BuildContext context, { required String title, required String source, Future<Playable> Function()? open, Future<Pl…` — Opens a picture that is not a take of the film — a prepared input, a picker's picture, a notice's — in the one viewer frame (§9.3), with [actions] beside *Close*, answering the [ViewerAction.result] of the action that…
+- **class `RenderOutputLink`** — Opens the exact output of a render batch item, or all of the batch's outputs in the media viewer.
+  - `const RenderOutputLink({super.key, required this.project, required this.batch, required this.store, this.item})` — Shows a View link when at least one recorded output can be viewed in the project's store.
+  - `final FilmProject project` — The project that owns the output files.
+  - `final RenderBatch batch` — The record that names the output files.
+  - `final MediaStore? store` — The project's media store, which fetches a remote file on demand.
+  - `final RenderItem? item` — The exact item to open, or null to show all recorded media outputs in order.
+- **function** `Future<void> showRenderOutputs(BuildContext context, { required FilmProject project, required RenderBatch batch, required MediaStore store, RenderI…` — Opens an individual recorded output, or a gallery of the batch's media outputs, in their original order.
 - **class `ViewerUpdate`** — A place's takes as they stand after a change, given to an open viewer (§9.3): [action] names the control that made it, where one did, for the log.
   - `const ViewerUpdate(this.takes, {this.action})`
   - `final List<ViewerTake> takes` — Every take of the place, in its order, each wearing its controls.
@@ -164,3 +200,5 @@ Files under `lib/` the barrel does not reach; nothing outside the package may im
 - `lib/src/player/media_player.dart`
 - `lib/src/player/media_player_io.dart`: `canPlayMedia`, `mediaPlayerFor`, `_EnginePlayer`, `_Shows`, `_EnginePlayerState`
 - `lib/src/player/media_player_stub.dart`: `canPlayMedia`, `mediaPlayerFor`
+- `lib/src/player/media_player_web.dart`: `canPlayMedia`, `mediaPlayerFor`, `_WebPlayer`, `_WebPlayerState`
+- `lib/src/player/web_player_state.dart`: `WebPlayerShows`, `WebPlayerState`

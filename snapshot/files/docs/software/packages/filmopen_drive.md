@@ -4,11 +4,11 @@
 
 Google sign-in, the Drive HTTP client and a resumable target for sharing a film. The application's root package does not import it — `filmopen_sharing` does — and Drive is never a media root. The package has no media store, source panel, folder-id preferences or cache.
 
-**Flutter.** 10 files, 2,358 lines under `lib/`; 174 tests in 14 files. Barrel: `lib/filmopen_drive.dart`.
+**Flutter.** 10 files, 2,548 lines under `lib/`; 206 tests in 14 files. Barrel: `lib/filmopen_drive.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `ProjectArea`, `documentsFolder`, `isMediaFileName`, `mediaFolder`, `newUsageId`, `projectAreaOf`, `projectManifestFileName`
+- **filmopen_format** — uses `ProjectArea`, `documentsFolder`, `isMediaFileName`, `isMessagesFileName`, `mediaFolder`, `newUsageId`, `projectAreaOf`, `projectManifestFileName`
 - **filmopen_media** — uses `StoreProblem`
 - **filmopen_platform** — uses `CredentialStore`, `IncomingLinks`
 - **filmopen_store** — uses `AppLog`
@@ -65,16 +65,18 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final int? size` — The bytes, where Drive reported them: a folder has none, and so does a file whose metadata was not asked for.
   - `final String? md5` — The MD5 reported by Drive for these bytes.
   - `static DriveFile? fromJson(Object? json)`
-- **class `DriveDownload`** — A ranged download's actual starting byte and bounded response stream.
-  - `const DriveDownload({required this.from, required this.bytes})` — Keeps the actual start separate from the requested offset when Drive sends the whole file.
+- **class `DriveDownload`** — A ranged download's actual starting byte, the whole file's length where the response says it, and its stream.
+  - `const DriveDownload({required this.from, required this.bytes, this.length, this.status})` — Keeps the actual start separate from the requested offset when Drive sends the whole file.
   - `final int from` — The first byte answered, zero for a full response or the verified Content-Range start.
+  - `final int? length` — The whole file's length as the response says it: a 200's Content-Length, a 206's numeric Content-Range total; null where it does not say (a 206 whose total is `*`, a 200 without Content-Length).
+  - `final int? status` — The response's status, 200 or 206, for the lines of a caller that refuses it.
   - `final http.ByteStream bytes` — The file bytes, bounded between chunks and cancelled by their consumer.
 - **class `DriveClient`** — The calls, over whatever client the caller hands in.
   - `DriveClient(this.client, { Uri? api, Uri? uploads, this.timeout = const Duration(seconds: 30), this.chunkTimeout = const Duration(minutes: 2), })`
   - `final http.Client client` — A client that already carries the token, or a stand-in.
   - `final Duration timeout` — The bound for a metadata request and its response body.
   - `final Duration chunkTimeout` — The bound for sending one resumable chunk and reading its response.
-  - `void close()` — Gives the connections back.
+  - `void close()` — Releases the client it was handed: for a sign-in's token client that is the wrapper alone, since the connection pool under it is the sign-in's, closed at sign-out.
   - `final Uri api` — Where the calls go.
   - `final Uri uploads` — Where the bytes of an upload go, which is a host of its own.
   - `Future<List<DriveFile>> childrenOf(String parentId, { bool foldersOnly = false, })` — The folders and files directly inside [parentId] (`root` for *My Drive*).
@@ -108,7 +110,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `Uri driveConsentUri({ required String clientId, required String redirectUri, required String scope, required String codeVerifier, required String s…` — The address to open in the person's own browser.
 - **function** `String androidRedirectUri(String clientId)` — Google's redirect for an **Android** OAuth client: the client id reversed, as a scheme of its own, with a path Google's own examples use.
 - **function** `String androidRedirectScheme(String clientId)` — The scheme alone, which is what the manifest declares.
-- **function** `Future<String> codeFromDriveRedirect(Stream<Uri> links, { required String scheme, required String state, Duration within = const Duration(minutes:…` — The code in the first redirect **of ours** to arrive on [links], within [within].
+- **function** `Future<String> codeFromDriveRedirect(Stream<Uri> links, { required String scheme, required String state, Future<void>? abandon, })` — The code in the first redirect **of ours** to arrive on [links], however long the person takes.
 - **function** `String codeChallengeFor(String verifier)` — The S256 challenge of a verifier: base64url of its SHA-256, without padding (RFC 7636 §4.2).
 - **function** `String newCodeVerifier()` — 128 unreserved characters from a secure source (RFC 7636 §4.1).
 - **function** `String newState()` — What ties the answer to this request, so that a reply for somebody else's is refused.
@@ -148,5 +150,5 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
 - `lib/src/drive_sign_in.dart`
-- `lib/src/drive_sign_in_io.dart`: `kDriveConsentTimeout`, `signInThroughBrowser`, `_openInTheBrowser`, `_throughTheLoopback`, `_throughTheLinkDoor`, `_consentThen`, `_codeFromRedirect`
-- `lib/src/drive_sign_in_stub.dart`: `kDriveConsentTimeout`, `signInThroughBrowser`
+- `lib/src/drive_sign_in_io.dart`: `signInThroughBrowser`, `_openInTheBrowser`, `_throughTheLoopback`, `_throughTheLinkDoor`, `_consentThen`, `_codeFromRedirect`
+- `lib/src/drive_sign_in_stub.dart`: `signInThroughBrowser`

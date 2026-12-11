@@ -12,7 +12,7 @@ FilmOpen reaches AI models through plugins, one for each platform. You pay for a
 
 - **FilmOpen credit.** Top up your account on filmopen.ai and use the platforms below without a key of your own. FilmOpen passes on the provider's rate, as each platform's page states it, and charges 8% plus the payment processor's fees when you top up.
 - **Your own key.** Open an account with a platform, add money there, create an API key, and save it on the plugin's page under **Settings → Plugins**. FilmOpen then sends your requests to that platform, and the platform bills you directly, at its own prices.
-- **Your own machine.** ComfyUI and WanGP run on your own computer or a server you name, with no key and no charge per use from FilmOpen.
+- **Your own machine.** ComfyUI and WanGP run on your own computer or a server you name, with no key and no charge per use from FilmOpen. FilmOpen's own MiniMax H3 engines run on your computer alone, also with no key.
 
 :::note[Prices change]
 Every page dates its prices. Platforms change them often, so each page links to the platform's current pricing. Where a table says **Not published**, the platform's own pages don't say.
@@ -32,8 +32,10 @@ Every page dates its prices. Platforms change them often, so each page links to 
 | [Fish Audio](/docs/platforms/fishaudio/) | Voice design, speech and dialogue | `fo-fish` | Yes |
 | [Atlas Cloud](/docs/platforms/atlascloud/) | Images and video, from many makers | `fo-atlascloud` | Yes |
 | [Salad](/docs/platforms/salad/) | A rented GPU server for ComfyUI | `fo-salad` | Yes, as server compute |
+| [RunPod](/docs/platforms/runpod/) | A rented GPU pod for ComfyUI, the models kept on your volume | `fo-runpod` | Not yet |
 | [ComfyUI](/docs/platforms/comfyui/) | Images and video on your own machine or a server | `fo-cui` | Runs on your machine |
 | [WanGP](/docs/platforms/wan2gp/) | Frames, clips and writing on your own machine or a server | `fo-wan2gp` | Runs on your machine |
+| [MiniMax H3 on this computer](/docs/platforms/h3ncnn/) | Pictures and clips by FilmOpen's own local engines | `fo-h3ncnn` | Runs on your machine |
 | [Qwen Cloud](/docs/platforms/qwen/) | Pictures, video and speech from Alibaba's Qwen and Wan models | `fo-qwen` | Not yet |
 | [RunningHub](/docs/platforms/runninghub/) | FilmOpen's ComfyUI pictures and clips on RunningHub's GPUs | `fo-runninghub` | Yes |
 
