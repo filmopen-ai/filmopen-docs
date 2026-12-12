@@ -1,7 +1,7 @@
 {
   "about": "Copies of the application's public documents, byte for byte from one commit of its repository. Written by scripts/import.ts and never by hand; checked by scripts/verify-snapshot.ts. To change a document, change it there and import again.",
-  "source": {"commit":"24bbf01ce286323b1ed621ad4b19c7732d65580e","committedAt":"2026-12-11T20:35:44-03:00"},
-  "importedOn": "2026-12-11",
+  "source": {"commit":"3b9ce39580d401e088ef1a32564479809e6a6aa7","committedAt":"2026-12-11T21:04:50-03:00"},
+  "importedOn": "2026-12-12",
   "files": [
     {"path":"docs/FilmOpen-MCP Specification v1.0.md","sha256":"aa0be7023deac9e2616df925601e8534e56946f5058bf396a9c35e44819d8500","bytes":168172,"version":"1.12"},
     {"path":"docs/FilmOpen-Project-Specification v1.0.md","sha256":"a2ccff97bf2d53d3b523f9c071691427bb7efe37852f5a22671336522cbe99c7","bytes":463318,"version":"1.45 — Draft"},
@@ -39,7 +39,7 @@
     {"path":"docs/platforms/huggingface.md","sha256":"661484c8cda316b6401f953e83dc5e402fbc98e3b8802cb51c23fdc143423c99","bytes":3259},
     {"path":"docs/platforms/index.md","sha256":"97eba1d4423159ba454bac0e9d137fe0d196c804a24e9e9a2b454ee9538e3b96","bytes":23225},
     {"path":"docs/platforms/openai-notes.md","sha256":"cef78d25c4e9f83e0a9c057848d8db7516811388c7c3777adde14116556b8d52","bytes":21021},
-    {"path":"docs/platforms/openai.md","sha256":"2ef7d53fec0fcc84459ce9bece39e4a6e158afee0164faa47190b4b0db9b609e","bytes":24806},
+    {"path":"docs/platforms/openai.md","sha256":"17c23bad1b0dc8526363ca0dafef07dd526ab24830d640a53fa1f5baa51a9179","bytes":25343},
     {"path":"docs/platforms/openai/key-1.png","sha256":"c0a0068b8cbbfb6b6d91a6fecb7df20744a019d6408aeef18f87f6ca74d9bd47","bytes":20530},
     {"path":"docs/platforms/openai/key-2.png","sha256":"94cd399fc102fcafb85e7e45c7d90df4bc75b4cf735d9a02d5e111663ac181ac","bytes":58740},
     {"path":"docs/platforms/openai/key-3.png","sha256":"371270a30864a6be6ea1827950af8ec74da638062f0b6cc78bbc569482bd00b0","bytes":24852},
