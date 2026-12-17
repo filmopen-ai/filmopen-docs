@@ -5,7 +5,7 @@ slug: docs/platforms/atlascloud
 sidebar:
   label: Atlas Cloud
   order: 8
-lastUpdated: 2026-11-18
+lastUpdated: 2026-12-17
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -57,7 +57,7 @@ On FilmOpen credit, FilmOpen uses Atlas Cloud's API at api.atlascloud.ai, and yo
 **How each kind of call is charged**
 
 - Before an image, clip or sound starts, FilmOpen asks Atlas Cloud to quote that exact request and holds the quote. If the quote cannot be read, FilmOpen holds its default estimate of half a dollar instead. When the generation finishes, FilmOpen charges the price Atlas Cloud reports for it; if it reports none and there was no quote, the generation is charged nothing, and FilmOpen is alerted. Stopping a generation that had no quote is charged nothing too, and FilmOpen is alerted. A request that is not a generation is charged the price Atlas Cloud reports, where it reports one, and otherwise nothing, and FilmOpen is alerted. *Exact: Atlas Cloud's own figure.*
-- If a finished generation reports no price but was quoted, FilmOpen charges Atlas Cloud's quote for it instead; this has not been seen yet. Stopping a quoted generation also charges its quote: Atlas Cloud cannot cancel one, and bills it. *Estimate: FilmOpen's issue #733.*
+- If a finished generation reports no price but was quoted, FilmOpen charges Atlas Cloud's quote for it instead; this has not been seen yet. Stopping a quoted generation also charges its quote: Atlas Cloud cannot cancel one, and bills it. *FilmOpen's estimate, resting on Atlas Cloud's quote, since the generation reports no price of its own.*
 
 **Atlas Cloud's pages**
 

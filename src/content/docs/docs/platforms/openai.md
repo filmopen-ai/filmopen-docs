@@ -5,7 +5,7 @@ slug: docs/platforms/openai
 sidebar:
   label: OpenAI
   order: 3
-lastUpdated: 2026-12-11
+lastUpdated: 2026-12-17
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -65,7 +65,7 @@ On FilmOpen credit, FilmOpen uses OpenAI's API at api.openai.com, standard tier,
 **How each kind of call is charged**
 
 - Writing is charged the input, cached, cache-write and output tokens OpenAI reports, at OpenAI's published standard price for the model, with 30-minute cache writes. A million input and output tokens cost $10.00 and $50.00 on GPT-6 Astra, $2.00 and $10.00 on GPT-6.1 Sol, $1.00 and $5.00 on GPT-6.1 Terra, $2.00 and $10.00 on GPT-6 Sol, $0.10 and $0.50 on GPT-6 Luna, $5.00 and $30.00 on GPT-5.6 Sol, $2.00 and $12.00 on GPT-5.6 Terra, and $5.00 and $30.00 on GPT-5.5. Cached input and cache writes are charged at each model's own published prices for them. A call above 272,000 input tokens takes the model's long-context prices for all its tokens. Flex is charged half these prices, Priority and Fast twice (GPT-5.5 2.5 times), and Ultrafast six times. A tier FilmOpen does not know is charged the ordinary prices, and FilmOpen is alerted. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. If you stop a streamed answer before it finishes, or it is cut off before OpenAI reports its usage, the charge is the whole hold. *Exact: OpenAI's published price.*
-- GPT-5.5's cache writes are charged at its own input price, $5.00 a million tokens ($10.00 above 272,000 input tokens): OpenAI publishes no cache-write price for GPT-5.5. *Estimate: FilmOpen's issue #735.*
+- GPT-5.5's cache writes are charged at its own input price, $5.00 a million tokens ($10.00 above 272,000 input tokens): OpenAI publishes no cache-write price for GPT-5.5. *FilmOpen's estimate, resting on GPT-5.5's own input price, since OpenAI publishes no cache-write price for it.*
 - A picture is charged its text-input, image-input and output tokens at OpenAI's published price. A million output tokens cost $30.00 on GPT Image 2.5 (flare and sunburst alike), $40.00 on GPT Image 1 and $8.00 on GPT Image 1 Mini; a million text-input tokens $5.00, $5.00 and $2.00; a million image-input tokens $8.00, $10.00 and $2.50. *Exact: OpenAI's published price.*
 - Embeddings are charged the input tokens OpenAI reports: $0.02 a million on text-embedding-3-small, $0.13 on text-embedding-3-large and $0.10 on text-embedding-ada-002. *Exact: OpenAI's published price.*
 - Each web search OpenAI reports on the Responses API is charged $0.01 a search, beside the tokens; opening or searching within a page found adds nothing. *Exact: OpenAI's published price.*
