@@ -4,7 +4,7 @@
 
 The FilmOpen file format as pure Dart, and nothing else: the filename grammar (`stems.dart`), documents (`entity.dart`), the index and resolution — `resolve`, `pickAt`, `nameOf`, `forViewer` — (`project.dart`), epochs, kinds, character age, diagnostics codes, the manifest, short names, copy-left (`copy_left.dart`), the script's one list — the `children` entry grammar, what a reader reports about an entry, the five edits of the list — `withChildAdded`, `withChildrenAdded`, `withChildRemoved`, `withChildrenRemoved`, `withChildMoved` —, the numbers an application gives what it creates and what a cue belongs to — (`children.dart`), the one walk of the script as a viewer sees it, with what is not in it, its lists read from a working version a reader names (`script_outline.dart`), a scene's `cast` — its entries read or not read, and the edits that keep what an entry holds — (`scene_cast.dart`), a scene's effective epoch — its own, else the nearest folder's above it that sets a declared one, else none, with the walk for its caller's log — (`scene_epoch.dart`), the flat JSON rows, the `ProjectSource` interface with its in-memory implementation, canonical JSON (`json_document.dart`), the model catalogue's platform files with its index's platform listings (`platform_file.dart`) — where a credential may go, its hosts and on each the `paths` its file allows, the path made plain first (`refuseCredentials`) — whose problems are codes, never thrown.
 
-**pure Dart.** 86 files, 18,804 lines under `lib/`; 1092 tests in 101 files. Barrel: `lib/filmopen_format.dart`.
+**pure Dart.** 87 files, 19,136 lines under `lib/`; 1128 tests in 108 files. Barrel: `lib/filmopen_format.dart`.
 
 ## Depends on
 
@@ -207,6 +207,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **typedef** `typedef ClipFit` — A choice's temporal fit, the fact and bound tested, and its requested duration where it fits.
 - **function** `ClipFit clipFitOf(Map<Object?, Object?> choice, {required num seconds, num? speechSeconds, required bool single})` — Tests a choice against output seconds, or a singleton's speech on an audio-length choice.
 
+### `lib/src/comp_item.dart`
+
+- **typedef** `typedef CompItemDefault` — What a comp item's default comment is made of (§12.7).
+- **function** `CompItemDefault compItemDefault(FilmProject project, Map<String, dynamic> item, {Author? viewer})` — The parts of [item]'s default comment in [project] for [viewer] (§12.7).
+- **variable** `const compInputRole` — The role of a flat input that names none (§12.7).
+- **function** `List<({String reference, List<String> roles})> compInputsOf(RenderRequestFacts? request)` — The files [request] names as inputs, each once with its roles in recorded order (§12.7).
+
 ### `lib/src/content_check.dart`
 
 - **variable** `final Map<String, Map<String, Object?>> fieldMapPatchDefs` — The change view of [fieldMapDefs], each record named `<name>_patch`, as the assistant's commands merge a change (Software Specification §7.3): **at a merge boundary** — the top of a document and every object reached t…
@@ -260,7 +267,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/diagnostics.dart`
 
 - **enum `WarningKind`** — The kinds of warning a reader raises while opening a project.
-  - values: `segmentOutsideGrammar`, `duplicateStem`, `headerMissing`, `headerMismatch`, `fieldShouldBeString`, `fieldShouldBeObject`, `officialLacksTarget`, `duplicateOfficial`, `officialMissingFile`, `notJsonObject`, `invalidJson`, `duplicateKey`, `couldNotRead`, `noProjectFile`, `severalProjectTags`, `severalProjectAuthors`, `noManifest`, `manifestTagMismatch`, `libraryStemShadowed`, `libraryUnavailable`, `noEpochsDeclared`, `pickMissingFile`, `pickEpochMismatch`, `pickOtherEntity`, `officialWrongTarget`, `timestampUnreadable`, `duplicateMedia`, `mediaEntryUnreadable`, `mediaGroupReserved`, `renderWithoutRequest`, `officialDiscarded`, `pickDiscarded`
+  - values: `segmentOutsideGrammar`, `duplicateStem`, `headerMissing`, `headerMismatch`, `fieldShouldBeString`, `fieldShouldBeObject`, `notJsonObject`, `invalidJson`, `duplicateKey`, `couldNotRead`, `noProjectFile`, `severalProjectTags`, `severalProjectAuthors`, `noManifest`, `manifestTagMismatch`, `libraryStemShadowed`, `libraryUnavailable`, `noEpochsDeclared`, `pickMissingFile`, `pickEpochMismatch`, `pickOtherEntity`, `timestampUnreadable`, `duplicateMedia`, `mediaEntryUnreadable`, `mediaGroupReserved`, `renderWithoutRequest`, `pickDiscarded`
 - **class `ProjectWarning`** — Something a reader should tell the user about.
   - `const ProjectWarning(this.kind, {this.args = const [], this.path})`
   - `final WarningKind kind`
@@ -326,36 +333,29 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `List<ProjectWarning> get fieldTypeWarnings` — Header fields present with the wrong JSON type.
   - `List<ProjectWarning> get mediaWarnings` — What the file's `media` holds that no reader reads (§9.0): a repeated reference, an unreadable entry, a key that cannot name a group.
 - **function** `bool isEntityDeleted(Entity entity)` — Whether [entity] is in the recycle bin: its own `deleted` is `true` (Project Specification §7).
-- **class `OfficialPointer`** — `<type>_<tag>[_<epoch>]_official.json` — the project's chosen version.
-  - `const OfficialPointer({ required this.stem, required this.path, required this.json, required this.official, this.setBy, this.setAt, this.note, this…`
-  - `static OfficialPointer? fromJson(OfficialStem stem, String path, Map<String, dynamic> json, {String? rawText, EntityOrigin origin = EntityOrigin.pr…` — Null when the file does not say which version is official.
-  - `final OfficialStem stem`
-  - `final String path`
-  - `final Map<String, dynamic> json` — The complete document, for rewriting it without losing fields.
-  - `final String? rawText` — The file's text as read, for a write that must not clobber a change made meanwhile.
-  - `final EntityOrigin origin` — Which root the pointer came from (§14.5).
-  - `bool get isFromLibrary`
-  - `final String official` — The full stem this pointer names.
-  - `final String? setBy`
-  - `final String? setAt`
-  - `final String? note`
-- **class `Commentary`** — `cm_<type>_<tag>_<author>.json`
-  - `const Commentary({ required this.stem, required this.path, required this.json, this.pick, this.pickedAt, this.visited, this.rawText, })`
-  - `factory Commentary.fromJson(CommentaryStem stem, String path, Map<String, dynamic> json, {String? rawText})`
-  - `final CommentaryStem stem`
-  - `final String path`
+- **class `OfficialPick`** — The official choice derived from one director's locked pick.
+  - `const OfficialPick({ required this.official, required this.lockedAt, required this.director, this.origin = EntityOrigin.project, })` — Retains the chosen version, its lock time and the director who locked it.
+  - `final String official` — The full version stem named by the locked pick.
+  - `final String lockedAt` — The lock time as the director's picks file records it.
+  - `final Author director` — The whole author identity whose picks file decides official.
+  - `final EntityOrigin origin` — The film or library root whose director made the choice.
+  - `bool get isFromLibrary` — Whether the library's director supplied this choice.
+- **class `Commentary`** — One author's picks and media visits in `data/<author>/picks.json` (§13.4).
+  - `const Commentary({required this.stem, required this.path, required this.json, this.rawText})` — Retains the complete picks document, including fields the reader does not use.
+  - `factory Commentary.fromJson(PicksStem stem, String path, Map<String, dynamic> json, {String? rawText})` — Reads a person's picks without accepting the former commentary shapes.
+  - `final PicksStem stem` — The author-folder identity of this file.
+  - `final String path` — The project-relative path of this person's file.
   - `final Map<String, dynamic> json` — The complete document, for rewriting it without losing fields.
   - `final String? rawText` — The file's text as read (see [Entity.rawText]).
-  - `final Object? pick` — The author's pick as written (§13.4): a stem, or an object of stems keyed by epoch.
-  - `final Object? pickedAt` — When the pick was made (§13.4 `picked_at`): an RFC 3339 UTC string, or an object keyed by epoch as [pick] is.
-  - `final Object? visited` — When the author last had the entity's media on screen (§13.4 `visited`), in [pickedAt]'s shapes: an RFC 3339 UTC string for an entity without epochs, or an object keyed by epoch.
-  - `Author get author`
-  - `String? pickStemAt(String? epoch)` — The picked stem at [epoch] (`null` for entities without one).
-  - `String? pickTimeAt(String? epoch)` — When the pick at [epoch] was made (§13.4), or null when the file does not say.
-  - `String? visitedAt(String? epoch)` — When the author last looked at the entity's media at [epoch] (§13.4), or null when the file does not say.
-  - `List<String> get pickStems` — Every stem the file picks, at any epoch, for checks and display.
-  - `List<String> get pickTimes` — Every time the file records for a pick, in either shape, for checks.
-  - `static String? epochOfStem(String stem)` — The epoch a version or pointer stem names; null for other stems.
+  - `Object? get picks` — The picks object as written, retained whole for the caller's diagnostics.
+  - `Object? get visited` — The media visit times as written, keyed by complete versions key.
+  - `Author get author` — The person whose folder holds these picks.
+  - `String? pickStemAt(String key)` — The picked version at [key], ignoring a version of another entity or epoch.
+  - `String? pickTimeAt(String key)` — When the pick at [key] was made, or null where its entry says no time.
+  - `String? lockedAt(String key)` — The lock time at [key], or null where the director has not locked the pick.
+  - `String? visitedAt(String key)` — When the author last looked at the media of [key], or null where no visit is recorded.
+  - `List<String> get pickStems` — Every string version in the picks object, including unusable values, for diagnostics.
+  - `List<String> get pickTimes` — Every pick time in the picks object, for diagnostics.
 - **class `RenderItem`** — One item of a render batch (§12.2, Appendix A.10).
   - `const RenderItem(this.json)`
   - `final Map<String, dynamic> json`
@@ -640,25 +640,32 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static SyncSettings? fromJson(Object? json)` — An absent, malformed or unknown target is not a sharing configuration.
 - **class `ProjectManifest`** — The parsed manifest.
   - `const ProjectManifest({ required this.path, required this.json, this.tag, this.note, this.sync, this.rawText, })`
-  - `factory ProjectManifest.fromJson(String path, Map<String, dynamic> json, {String? rawText})`
+  - `factory ProjectManifest.fromJson(String path, Map<String, dynamic> json, { String? rawText, })`
   - `final String path` — Project-relative path of the file; normally just the filename.
   - `final Map<String, dynamic> json` — The complete document, unknown fields included (§18.2).
+  - `String? get director` — The whole author name named as the film's one director.
+  - `String? get id` — The film identity supplied by its master file.
+  - `Map<String, dynamic>? get members` — The members and their roles and local identities, as the master file declares them.
   - `final String? tag` — The project tag the folder declares.
   - `final String? note`
   - `final SyncSettings? sync` — The shared target, where the manifest names one (§4.4).
   - `final String? rawText` — The file's text as it was read.
-  - `static Map<String, Object?> template({required String tag, String? note})` — The document a writer creates for a new project (§18.3).
+  - `static Map<String, Object?> template({ required String tag, String? note, String? director, })` — The document a writer creates for a new project (§18.3).
 
 ### `lib/src/media_names.dart`
 
-- **variable** `const String documentsFolder` — The flat folder of a project's JSON documents (§4.1).
-- **variable** `const String mediaFolder` — The flat folder of a project's takes and reference files (§4.1).
+- **variable** `const String documentsFolder` — The folder of a project's JSON documents, grouped by author (§4.1).
+- **variable** `const String mediaFolder` — The folder of a project's media, grouped by renderer or original author (§4.1).
 - **variable** `const String thumbnailsFolder` — The folder that holds a project's derived thumbnails (§4.2).
 - **enum `ProjectArea`** — Where a project-relative path lies in the layout (§4.1).
   - values: `root`, `documents`, `media`, `thumbnails`, `other`
 - **function** `({ProjectArea area, String name, bool nested}) projectAreaOf(String path)` — The area's name, the file's name, and whether it is below another folder.
-- **function** `String documentPath(String fileName)` — The project-relative path of a document by its file name (§4.1).
-- **function** `String mediaFilePath(String fileName)` — The project-relative path of a media file by its name (§4.1).
+- **function** `String documentPath(String fileName)` — Maps a logical document filename to its author's project-relative path (§4.1).
+- **function** `String documentPathForStem(String stem)` — Maps a logical document reference to its author's file in data (§4.1).
+- **function** `bool isDocumentFilePath(String path)` — Whether a path names one file in an author folder or a retained flat pointer.
+- **function** `String mediaFilePath(String fileName)` — Maps a media name to its renderer's or original author's folder, retaining user-less names flat (§6.3).
+- **function** `String? mediaFileName(String path)` — Reconstructs a media name from its physical path; old flat owned names and misplaced files are unreadable (§6.3).
+- **function** `bool isMediaFilePath(String path)` — Whether a media path is one safe leaf at the root or in one valid author folder (§4.1).
 - **function** `bool isMediaFileName(String name)` — Whether a local media reference names one file, never another folder (§6.3).
 - **enum `MediaKind`** — What a media file is, by its extension (§6.3).
   - values: `image`, `video`, `audio`, `other`
@@ -686,7 +693,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `const String mediaContainerKey` — The key of an entity's media container (§9.0).
 - **variable** `const Map<EntityType, Map<String, Set<MediaKind>>> entityMediaPlaces` — Each type's places (§9.0), in the order its media card shows them, with the kinds each takes.
 - **variable** `const Map<EntityType, Map<String, String>> entityPlacePrompts` — The prompt each place of [entityMediaPlaces] is rendered from, its kind under `prompts` (§9.0): a type's reference pictures its `reference`, its sheets its `sheet`, a character's voice samples its `voice`.
+- **function** `Map<String, int> speakingLinesIn(Iterable<Map<String, dynamic>> scenes)` — Spoken lines per character tag across the supplied scenes, independent of epoch (§9.1).
+- **function** `bool characterNeedsVoice(Map<String, dynamic> character, {Map<String, int>? speakingLines})` — Whether an effective character needs a voice: never non-speaking, else spoken in scope (§9.1).
 - **function** `String? placePromptKind(EntityType type, String? group)` — The kind of the prompt [type]'s place [group] is rendered from ([entityPlacePrompts]), or null where it has none; a location's Camera view `view_N` its own, `prompts.view_N` (§10.5).
+- **enum `MediaPickRule`** — How a Pick works in an entity's group (§9.0).
+  - values: `chooseOne`, `approveEach`
+- **function** `MediaPickRule pickRuleOf(String? group, {String? block})` — How a Pick works in an entity's [group] (§9.0): [MediaPickRule.approveEach] for `elements`, else [MediaPickRule.chooseOne].
 - **variable** `const Map<String, String> mediaTokenGroups` — The group each media token's word names (§5).
 - **variable** `const List<String> soundTokenWords` — The token words of a block's own sounds (§5), in the block's group order: never a picture.
 - **variable** `const String shotClipWord` — The token word of a shot's nth voice clip, `@audio-<n>` (§5, §14.8).
@@ -753,8 +765,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `MediaInsertionResult withTakeChecked(Map<String, dynamic> json, String group, String reference, String at, {String? block})` — Acknowledges [reference] at [at], refreshing a block clip's surviving recorded blocks without changing spans.
 - **typedef** `typedef TakePicked` — What [withTakePicked] did: the copy, the order, the reviews, and what it archived and cleared.
 - **function** `TakePicked withTakePicked(Map<String, dynamic> json, String group, String reference, String at, {String? block, bool acknowledge = false, Set<Strin…` — Picks [reference] in [group] at [at], kept and reviewed, first, with the waiting others reviewed (§9.3).
-- **typedef** `typedef TakeArchived` — What [withTakeArchived] did: the copy, whether the pick went (`unpicked`), and the takes it unkept.
+- **typedef** `typedef TakeArchived` — What [withTakeArchived] did: the copy, whether the pick went (`unpicked`), the takes it unkept, and the tag it removed (`tagRemoved`), null where it removed none.
 - **function** `TakeArchived withTakeArchived(Map<String, dynamic> json, String group, String reference, {String? block})` — Archives [reference] in [group] (or [block]'s); where it is the place's pick, the pick goes too (§9.0).
+- **typedef** `typedef TakesApproved` — What [withEveryTakeApproved] did: the copy and the references it approved, in the place's order.
+- **function** `TakesApproved withEveryTakeApproved(Map<String, dynamic> json, String group, String at)` — Approves at [at] every live take of [group] not yet approved, as one Pick of each would (§9.0, *Pick all*): only in a group whose takes are each approved ([MediaPickRule.approveEach]); elsewhere it changes nothing.
+- **function** `String freeMediaTag(String wanted, bool Function(String tag) taken)` — [wanted] where no picture of the film holds it ([taken] answers false), else the first of `<wanted>-2`, `<wanted>-3`, … that is free (§9.0): a tag names one picture in the film, so a second picture asked under a held…
 - **enum `VoiceKeepProblem`** — Why a voice could not be kept in a document (§9.1).
   - values: `noSample`, `wrongShape`
 - **class `VoiceKept`** — A copied document and the outcome of keeping a voice in it ([withVoiceKept]); a problem leaves it as it was.
@@ -797,6 +812,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **function** `String messagesFileNameOf(EntityType type, String tag)` — The messages file of an entity group, without an epoch or author (§4.2).
 - **function** `String messagesOutboxFileNameOf(EntityType type, String tag)` — The device's pending messages for an entity group (§4.2).
+- **function** `String directMessagesFileNameOf(String id)` — The history of a direct conversation, in an account folder's `data/`; `dm` is no entity type (§25).
+- **function** `String directMessagesOutboxFileNameOf(String id)` — The device's pending messages for a direct conversation (§25).
+- **function** `String messagesTranslationsFileNameOf(String threadFileName)` — The translations kept beside a thread file of either family: `<stem>.messages.translations.jsonl` (§25).
 - **function** `bool isMessagesFileName(String name)` — Whether a name is reserved for messages: every `.jsonl` file in `data/` (§4.2).
 
 ### `lib/src/money.dart`
@@ -1015,14 +1033,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `EntityVersions versionsAt(String? epoch)`
   - `bool get isFromLibrary` — Every version came from the shared library (§14.5): nothing of this entity is in the project folder.
 - **class `FilmProject`** — An opened project: the index of every file the folder holds.
-  - `FilmProject({ required this.source, this.manifest, this.librarySource, required this.entitiesByStem, required this.groupsByKey, required this.offic…`
+  - `FilmProject({ required this.source, this.manifest, this.librarySource, this.libraryManifest, this.libraryCommentaries = const [], required this.ent…`
   - `final ProjectSource source`
   - `final ProjectManifest? manifest` — The `filmopen-project.json` at the root (§4.4), or null when the folder has none.
   - `final ProjectSource? librarySource` — The shared library of models, platforms and plugins (§14.5) that was indexed alongside the project, if any.
   - `final Map<String, Entity> entitiesByStem` — Every versioned entity by full stem, e.g. `ch_main-hero_30yo_john123_v2`.
   - `final Map<String, EntityGroup> groupsByKey` — Every entity by group key, e.g. `ch_main-hero`.
-  - `final Map<String, OfficialPointer> officialsByKey` — Official pointers by versions key, e.g. `ch_main-hero_30yo`.
-  - `final List<Commentary> commentaries`
+  - `final ProjectManifest? libraryManifest` — The library's own master file, kept apart from the film's.
+  - `final List<Commentary> libraryCommentaries` — The library's own picks files, kept apart from the film's.
+  - `late final Map<String, OfficialPick> officialsByKey` — Official choices by versions key, derived only from the two directors' locked picks.
+  - `final List<Commentary> commentaries` — The film's per-author picks and media visits (§13.4).
   - `final List<RenderBatch> batches`
   - `final List<Take> takes`
   - `late final Map<String, Take> takesByStem` — Every take by its stem, the first [takes] lists where two share one (§6.3).
@@ -1032,7 +1052,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<ProjectWarning> warnings`
   - `final List<Entity> projectCandidates` — Every `pj` version in the folder, in stable order.
   - `final Entity? selectedProject` — The `pj` version this view works from (§4.1).
-  - `final Entity? projectOfRecord` — The project file of record (§4.1): the one the official `pj` pointer names, else the sole author's.
+  - `final Entity? projectOfRecord` — The loader's project version of record, chosen by official or the sole author (§4.1).
   - `late final List<String> labels` — Every label any file of the index carries (§7), the shared library's included, normalised, sorted: global to the project and never stored.
   - `static String? normaliseLabel(String typed)` — [typed] as a label is kept (§7): trimmed and lowercased; null where nothing is left.
   - `static List<String> labelsOf(Map<String, dynamic> json)` — The `labels` of one file's [json] (§7), in its order, each normalised, blanks, repeats and non-text left out.
@@ -1057,15 +1077,15 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Set<String> get everyEpochUsed` — Every epoch token any file is at, the discarded included ([epochsOf]): what allocation must never give again (§13.1).
   - `static Set<String> epochsOf(Entity entity)` — The epoch tokens [entity] is at, as [epochUsage] counts them: its filename's, else its content's `epoch`, its `location_epoch`, and every cast or props entry's.
   - `List<String?> sortedEpochs(Iterable<String?> epochs)` — [epochs] in the project's declared order.
-  - `bool isDirector(Author? author)` — Whether [author] is one of the project's directors (§8.3).
-  - `List<String> get directorHandles` — The owners `contributors` gives `role: "director"`, in the file's order.
-  - `Commentary? commentaryBy(EntityGroup group, Author author)` — The commentary file [author] keeps about [group], if any (§13.4).
+  - `bool isDirector(Author? author)` — Whether [author] is the whole author identity named as director in the master file.
+  - `List<String> get directorHandles` — The master's one director name, or none where the master names none.
+  - `Commentary? commentaryBy(EntityGroup group, Author author)` — The picks file [author] keeps for the film, if any (§13.4).
   - `String? pickedStem(EntityVersions versions, Author? viewer)` — The stem [viewer] picks at [versions]' epoch (§13.4 `pick`).
-  - `String? ownPickStem(EntityVersions versions, Author author)` — The pick [author]'s own commentary file records at [versions]' epoch.
+  - `String? ownPickStem(EntityVersions versions, Author author)` — The pick [author]'s own picks file records at [versions]' epoch.
   - `List<Entity> unreviewedOf(Author author)` — [author]'s unreviewed versions in this film (§7), retained and the project's own, by stem: what a new chat asks about.
-  - `static String trackingStem(EntityVersions versions)` — The `pick` value that means "the official version, whichever it is" (§13.4).
+  - `static String trackingStem(EntityVersions versions)` — The tracking value `<versions key>_official` means the official version, whichever it is (§13.4).
   - `Pick? pickAt(EntityVersions versions, Author? viewer)` — The version in use for the viewer among [versions] — the **pick** (§6.1 step 2).
-  - `Pick? officialPickAt(EntityVersions versions)` — §6.1 step 2 for a file an official pointer names: official, else the sole owner's highest (step 3), and nothing else.
+  - `Pick? officialPickAt(EntityVersions versions)` — §6.1 step 2 for a file an official locked pick names: official, else the sole owner's highest (step 3), and nothing else.
   - `Pick? inUseFor(EntityVersions versions, Author? viewer, {Entity? referencing})` — The version a reference held by [referencing] lands on: the viewer's world ([pickAt]).
   - `Pick? pickBeside(Entity entity, Author? viewer)` — The pick at [entity]'s epoch, for the header.
   - `bool isPickOf(Entity entity, Author? viewer)` — Whether [entity] carries the check for [viewer]: it is the version in use and something the author said put it there.
@@ -1081,9 +1101,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `List<EntityGroup> groupsOf(EntityType type)` — Groups of one type in natural tag order.
   - `List<EntityGroup> retainedGroupsOf(EntityType type)` — The groups of [type] with a retained version, in [groupsOf]'s order: what the tree, a list or a chooser offers.
   - `List<EntityGroup> childGroups(EntityType type, String parentTag)` — Direct children of a dotted tag among groups of [type].
-  - `OfficialPointer? officialPointer(EntityType type, String tag, String? epoch)`
-  - `Entity? officialEntity(EntityType type, String tag, String? epoch)` — The entity an official pointer names, if it exists and is not discarded.
-  - `bool isOfficial(Entity entity)` — Exact inspection of the pointer: whether it names [entity], discarded or not.
+  - `OfficialPick? officialAt(EntityType type, String tag, String? epoch)` — The director's locked choice at this object and epoch, including a library choice.
+  - `Entity? officialEntity(EntityType type, String tag, String? epoch)` — The entity an official locked pick names, if it exists and is not discarded.
+  - `bool isOfficial(Entity entity)` — Exact inspection of the locked pick: whether it names [entity], discarded or not.
   - `Resolution resolve(EntityType type, String reference, { String? epoch, bool epochIsExplicit = false, Author? viewer, Entity? referencing, })` — Resolves a short reference (a tag) or a full reference (a stem) to one entity file, following §6.1.
   - `EffectiveRead effectiveRead(EntityType type, String tag, { String? epoch, Author? viewer, Entity? referencing, Entity? base, Entity? overlay, Map<S…` — The entity [tag] of [type] as a reader uses it at [epoch] (§8.2): its base overlaid with the epoch's overlay.
   - `List<Take> takesFor(EntityGroup group)` — Every take rendered for any version of the entity [group] (§12.1).
@@ -1103,7 +1123,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `const Pick(this.entity, this.reason, {this.staleSince})`
   - `final Entity entity`
   - `final PickReason reason`
-  - `final OfficialPointer? staleSince` — Set when the project made another version official *after* the viewer picked this one (§13.2).
+  - `final OfficialPick? staleSince` — The official lock that superseded the viewer's own pick (§13.2).
   - `bool get isStale`
   - `bool get showsCheck` — Whether an application marks this version with a check.
 - **class `Resolution`** — The outcome of resolving one reference.
@@ -1381,6 +1401,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? action` — What happens.
   - `final num? duration` — The seconds the writer asks for, `duration_sec`; null is *auto*.
   - `final num? outputDuration` — The seconds the scene's output gives the block, `output_duration_sec`, set by a person or the assistant; null where the timeline's rule decides (§10.3).
+  - `num? get overlapMs` — The requested finite positive overlap in milliseconds; other stored values read as absent (§10.3).
+  - `String get overlapCut` — The picture transition, `l_cut` where specified and `j_cut` otherwise, keeping the raw value (§10.3).
   - `final List<Beat>? beats` — The block's beats in their order, `beats`; null where the key is absent.
   - `final List<Subtitle>? subtitles` — The block's subtitles in their order, `subtitles`; null where the key is absent.
   - `final String? lang` — The block's language, a BCP 47 tag, where it differs from the project's.
@@ -1617,7 +1639,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - values: `empty`, `invalidCharacters`, `badStart`, `tooShort`, `tooLong`, `reserved`, `tooManyDots`
 - **class `ShortName`** — The segment and handle rules, with an opaque UUID exception for entity tags.
   - `static const int maxLength` — The hard limit of §5.2.
-  - `static const int maxHandlePartLength` — The hard limit of a handle's workspace part (§5.6); the owner part is a username.
+  - `static const int maxHandlePartLength` — The hard limit of a person's entered workspace part (§5.6); the owner part is a username.
   - `static const int minUsernameLength` — The shortest username (§5.6).
   - `static const int maxUsernameLength` — The longest username (§5.6), the segment bound.
   - `static final RegExp usernamePattern` — A person's username, on the app's side and the website's: `[a-z0-9][a-z0-9-]{2,31}` (§5.6).
@@ -1630,7 +1652,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static ShortNameProblem? validate(String value)` — The first problem with [value], or null when it is a segment.
   - `static bool isDeviceName(String value)` — Whether [value] is a Windows device name.
   - `static ShortNameProblem? validateUsername(String value)` — The first problem with [value] as a person's username (§5.6), or null when it is one.
-  - `static ShortNameProblem? validateHandle(String value)` — The first problem with [value] as an author handle (§5.6).
+  - `static ShortNameProblem? validateHandle(String value)` — The first problem with [value] as a person's entered handle (§5.6).
+  - `static ShortNameProblem? validateAuthor(String value)` — The first problem with a stored author, including a plug-in-derived handle (§5.6, §7).
   - `static String normalise(String raw)` — The nearest segment to free text.
   - `static String foldLatin(String text)` — Folds marked Latin letters in [text] to their base letters.
 
@@ -1712,18 +1735,15 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String get stem` — The filename without extension, e.g. `ch_main-hero_30yo_john123_v2`.
   - `String get versionsKey` — The part shared by every version of this entity at this epoch, e.g. `ch_main-hero_30yo`.
   - `String get groupKey` — The part shared by every epoch and version of this entity, e.g. `ch_main-hero`.
-- **class `OfficialStem`** — `<type>_<tag>[_<epoch>]_official.json`
+- **class `OfficialStem`** — The tracking value `<type>_<tag>[_<epoch>]_official`, never a document name (§13.4).
   - `const OfficialStem({required this.type, required this.tag, this.epoch})`
   - `final EntityType type`
   - `final String tag`
   - `final String? epoch`
   - `String get versionsKey`
-- **class `CommentaryStem`** — `cm_<type>_<tag>_<author>.json`
-  - `const CommentaryStem({ required this.targetType, required this.tag, required this.author, })`
-  - `final EntityType targetType`
-  - `final String tag`
-  - `final Author author`
-  - `String get groupKey`
+- **class `PicksStem`** — The per-author `data/<author>/picks.json` document (§13.4).
+  - `const PicksStem({required this.author})` — Identifies the person whose folder holds the file.
+  - `final Author author` — The author handle from the folder name.
 - **class `BatchStem`** — `<type>_<id>_<author>.json`: a render batch (`rd`), a comp (`cp`) or an assistant session (`as`) (§5.4).
   - `const BatchStem({required this.id, required this.author, this.type = EntityType.renderBatch})`
   - `final String id`
@@ -1740,14 +1760,20 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String extension`
   - `String get stem`
   - `String get batchStem` — The batch record that produced this take.
+- **class `UsageStem`** — `us_<yyyy-mm>-<device8>_<author>.json`: one user's computer-month usage (§12.8).
+  - `const UsageStem({required this.id, required this.author})` — Names the computer-month [id] and the full viewer handle.
+  - `final String id` — The month and first eight characters of the computer's device id.
+  - `final Author author` — The viewer, including their workspace where present.
+  - `String get stem` — The usage filename without its extension.
 - **class `UnknownName`** — A file the grammar does not describe.
   - `const UnknownName(this.path)`
   - `final String path`
 - **function** `String entityGroupKey(EntityType type, String tag)`
 - **function** `String entityVersionsKey(EntityType type, String tag, String? epoch)`
 - **class `FileNameParser`** — Parses filenames by the grammar of §5.4.
-  - `static const String reservedOwner` — The owner handle reserved for official pointers (§5.2); never an author.
+  - `static const String reservedOwner` — The owner handle reserved for official tracking values (§5.2); never an author.
   - `static ParsedName parseStem(String stem)` — Parses a stem with no extension, as found in references (`"forked_from": "ch_main-hero_30yo_john123_v1"`).
+  - `static ParsedName parseDocumentPath(String path)` — Reads a data path whose author is its single folder, refusing flat versions (§4.1).
   - `static ParsedName parse(String path)` — Parses a project-relative path or a bare filename.
   - `static List<ProjectWarning> namingWarnings(ParsedName name)` — Reports segments outside the grammar, exempting allocated tag and epoch ids and UUID tag segments (§5.2).
 
@@ -1911,6 +1937,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? error` — A short code of the app's own, never a platform's message.
   - `final List<UsageOperation> operations` — The operations on FilmOpen credit the call's end accounts for, each with its settled charge, in the order they ended (§6.6); empty on a person's own key.
   - `static UsageLine parse(String line)` — Reads one line of a month file (§6.7, *Reading*): a record, or why the line is skipped.
+  - `static UsageLine fromJson(Object? decoded)` — Reads a record already decoded from a usage document, with the line parser's rules (§12.8).
   - `UsageRecord next({ required String id, required DateTime at, required UsageStatus status, required String app, String? error, String? request, Stri…` — The chain's next record (§6.7, *Later records*).
   - `Map<String, Object> toJson()` — The record as its line holds it, in version 2's order of fields.
   - `String toLine()` — The record's line, without its line feed.

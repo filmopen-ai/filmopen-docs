@@ -1,6 +1,6 @@
 ---
 title: Anthropic (Claude)
-description: "Anthropic's Claude models in FilmOpen, through your own key or your own Claude Code: what they cost and how to set them up."
+description: "Anthropic's Claude models in FilmOpen, through your own key, your own Claude Code or FilmOpen credit: what they cost and how to set them up."
 slug: docs/platforms/anthropic
 sidebar:
   label: Anthropic (Claude)
@@ -51,7 +51,28 @@ Prices were checked on 9 November 2026, those of Fable 5.2, Opus 5.5, Sonnet 5.5
 
 ## FilmOpen credit
 
-FilmOpen credit does not pay for this platform yet; use your own key, or your own Claude Code.
+On FilmOpen credit, FilmOpen uses Anthropic's Messages API at api.anthropic.com, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+FilmOpen's website accepts Anthropic on credit, as this section describes, and the FilmOpen app uses it whenever you have no Anthropic key of your own saved: writing with the six Claude models priced below. Claude Code never runs on credit: it bills its own account.
+
+**How each kind of call is charged**
+
+- Each message is charged the input, cache-read, cache-write and output tokens Anthropic reports, at Anthropic's published standard price for the model, with five-minute cache writes. A million input and output tokens cost $4.00 and $20.00 on Claude Opus 5.5, $2.00 and $10.00 on Claude Sonnet 5.5, $8.00 and $40.00 on Claude Fable 5.2, $0.10 and $0.50 on Claude Haiku 5.5, $5.00 and $25.00 on Claude Opus 5, and $2.00 and $10.00 on Claude Sonnet 5. Cache reads and writes are charged at each model's own published prices for them. Claude Haiku 5.5 takes its long-prompt prices when input, cache reads and cache writes together are above 100,000 tokens. Fast mode is charged twice these prices, a region other than global 1.1 times, and a one-hour cache write 1.6 times the cache-write price. A request that mixes one-hour and five-minute cache writes is charged the ordinary cache-write price for all of them, and FilmOpen is alerted to the part it could not price. A mode FilmOpen does not know is charged the ordinary prices, and FilmOpen is alerted. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. If you stop a streamed answer before it finishes, or it is cut off before Anthropic reports its usage, the charge is the whole hold. *Exact: Anthropic's published price.*
+- Each web search Anthropic reports is charged $0.01 a search, beside the tokens. *Exact: Anthropic's published price.*
+
+**Anthropic's pages**
+
+- **Prices:** [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing)
+- **Limits:** [Anthropic's limits page](https://platform.claude.com/docs/en/api/rate-limits)
+- **Dashboard, for an account of your own:** [Anthropic's dashboard](https://platform.claude.com/settings/billing)
+
+**Limits on FilmOpen's key**
+
+- **Requests and tokens a minute, and requests at once:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: Anthropic's refusal reaches you as Anthropic sent it. When Anthropic refuses one of your calls on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most.
+
+If you use your own Anthropic key, or your own Claude Code, Anthropic bills you directly and FilmOpen charges nothing.
+
+FilmOpen can hold a second Anthropic key. When it has one and Anthropic refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key: any request FilmOpen accepts on credit, such as a message, a count of its tokens, or a read; not Claude Code. An answer that has started to stream is not sent again. Any other refusal is not sent again: it reaches you as Anthropic sent it. A call is charged once, whichever key served it.
 
 ## Create your own key
 

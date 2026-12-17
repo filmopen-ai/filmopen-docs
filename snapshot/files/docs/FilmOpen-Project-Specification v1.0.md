@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Version** | 1.45 — Draft |
-| **Date** | 11 December 2026 |
+| **Date** | 15 December 2026 |
 | **Format version** | `"filmopen": 1` |
 | **Status** | Public draft. Open for comment. |
 | **Licence** | This specification: CC-BY-4.0. The JSON Schemas derived from it: CC0. |
@@ -29,6 +29,15 @@ translated or regenerated.
 ---
 
 ## Changes in 1.45
+
+- **A block's overlap** (§10.3, A.8; 13 December 2026, the owner's word): `overlap_ms` moves its sound earlier within the scene, up to the prior block's length; `overlap_cut` chooses `j_cut` or `l_cut`, defaulting to `j_cut`. Both are output timing, preserved as written and excluded from content timestamps. The version is unchanged.
+
+- **A location camera's purpose notes** (§10.5; 12 December 2026, the owner's word): an optional plain-text
+  `notes` string describes what the camera is for. Private camera copies preserve it. The version is unchanged.
+- **A comp item's comment** (§12.7; 12 December 2026, the owner's word): a comp item may hold a `comment`, the
+  person's words posted with the item, of any length. Absent, the item is posted under a comment made from the scene
+  it was made for, the block it stands in, the record's way and its stage. The version unchanged.
+- Usage lives in `data/us_<yyyy-mm>-<device8>_<author>.json`, one informational file per user, computer and month (§12.8).
 
 - **A line's language, written and imported** (§10.3, §16.6; 11 December 2026, the owner's word): a block's `lang`
   is written as the catalogues write a language (§14.7) — its ISO 639-1 code where it has one (`zh` Mandarin
@@ -81,8 +90,8 @@ translated or regenerated.
   view's pictures are the location's media group `view_<n>`, read as a location sheet and rendered from its prompt
   `prompts.view_<n>`. A **set token** names a clay drawing of a layout through a camera:
   `@set.<layout>.<camera>.<output>`, or under a location's stem `@lo_<tag>:set.<layout>.<camera>.<output>`, the output
-  `clay`, `ids`, `depth` or `render`; `ids` and `depth` are not drawn yet and `render` names the Camera view's picked
-  picture. A picture drawn for a render is kept, untagged, in the unshown group `set_views` of the entity rendered.
+  `clay`, `ids`, `depth` or `render`; `ids` is the flat object map, `depth` the depth map (11 December 2026) and
+  `render` names the Camera view's picked picture. A picture drawn for a render is kept, untagged, in the unshown group `set_views` of the entity rendered.
   When a set token becomes a picture (7 December 2026): as the render is prepared to be sent, every render drawing
   again; before that it counts as one picture of the prompt's (§9, *Media tokens*).
 - **A plugin's actions on a medium** (§14.4; 6 December 2026, the owner's words of 5 December 2026): a manifest may declare `mediaActions`, actions on the `...` menu of a medium in a place — a `render` ask, an action of its own assistant catalogue (`chat`), or a function of its code (`call`) that answers what should be rendered, a list landing at places of the same entity each with its tag, or a catalogue action. The design the owner agreed, written down; the version unchanged.
@@ -926,8 +935,8 @@ timestamp is a note about when something happened, never a rule about precedence
    Story structure lives in the documents, never in directories.
 4. **Fork is copy.** Versions are whole files: `v1`, `v2`, `v3`. Forking copies a file into your name.
    Files are edited in place; a new version is a deliberate act, not a side effect of saving.
-5. **Official is a pointer.** A small `_official.json` file names the version the project has chosen.
-   It neither locks that file nor authenticates its author.
+5. **Official is the director’s locked pick.** The director named in the root manifest chooses a
+   version by putting `locked_at` on its entry in their `picks.json` (§13.2). It does not freeze content.
 6. **Reference within, copy across.** Inside one author's work, files point at each other. Across
    authors, content is copied. Media is always referenced, never duplicated.
 7. **Media sits beside the JSON**, named so that any generated file traces back to its source. Imported
@@ -964,10 +973,10 @@ history or pull requests; **history belongs to Git**, and the format does not du
 | **media reference** | A take stem, a file name in `media/`, or a URL (§6.3). |
 | **media** | Inside an entity, the media its version keeps: named groups of entries, each entry a media reference with what the version decides about it (§9.0). |
 | **version** | A whole file, `v1`, `v2`, … The highest is the author's working copy. |
-| **official** | The version the project has chosen for an entity, named by a pointer file. |
-| **pick** | The version of an entity in use for one author at one epoch, recorded as `pick` in their commentary (`prefer` in 1.5); it comes first in resolution for them, ahead of official. An author's choice, not the project's: that is official. Without a pick an author is on official. A media place's pick (✓), its take in use, is §9.0's. |
+| **official** | The version named by a locked entry in the director’s `picks.json` (§13.2). |
+| **pick** | The version of an entity in use for one author at one epoch, recorded as `version` in their `picks.json`; it comes first in resolution for them, ahead of official. An author's choice, not the project's: that is official. Without a pick an author is on official. A media place's pick (✓), its take in use, is §9.0's. |
 | **picks** | Inside an entity, which take(s) its author chose. |
-| **commentary** | An author's own file about an entity: their picks and when they last looked (§13.4). |
+| **commentary** | An author's `picks.json` across the film: their picks and when they last looked (§13.4). |
 | **placement** | Where a shot or cue sits on the timeline: track, anchor, offset, trim. |
 | **hook** | A short JavaScript function inside a model, platform, style or project file. |
 | **plugin** | A packaged JavaScript extension that transforms, analyses, imports or exports. |
@@ -979,22 +988,44 @@ history or pull requests; **history belongs to Git**, and the format does not du
 
 ### 4.1 The folder
 
-A project folder contains a manifest at its root and three flat subfolders:
+A project folder contains a manifest at its root, documents grouped by author in `data/`, media
+grouped by renderer or original author in `media/`, and flat derived thumbnails:
 
 ```
 <project>/
   filmopen-project.json    the manifest: this folder is a film
-  data/                    every JSON document, by its file name
-  media/                   every media file, by its take name or its own name
+  data/
+    maria/                 Maria's documents, without the author in their filenames
+      ch_main-hero_base_v1.json
+      rd_8af0.json
+    john123.locale-th/     one folder for a derived handle too
+      sc_5_v1.json
+    pj_cartographer_official.json   the retained flat official pointer
+    maria/picks.json              Maria’s picks across the film
+  media/
+    maria/                 Maria's takes and originals, without their user token in the leaf
+      cs_ch_main-hero_base_maria_v1_r8af0_1.png
+    voice-calm.wav         a user-less reference, unchanged
   thumbnails/              tn_*.jpg, derived and made again when needed
 ```
 
-The project has one project tag and one or more `pj_<tag>_<author>_v<n>.json` files in `data/`.
-They are complete alternatives of that project, with an optional `pj_<tag>_official.json` pointer.
-Every document is directly in `data/`, none deeper. External media may be referenced by URL.
+The project has one project tag and one or more project versions at `data/<author>/pj_<tag>_v<n>.json`.
+They are complete alternatives of that project, with an optional `data/pj_<tag>_official.json` pointer.
+A logical reference retains its author: `ch_main-hero_base_maria_v1` names
+`data/maria/ch_main-hero_base_v1.json`. A reader reconstructs that same reference from the author folder
+and the filename. Moving the file changes no content, pick, fork, take name or plug-in reference.
+
+The folder is the full author handle under §5.6, including a workspace or plug-in run after its dot.
+A 32-character lowercase hexadecimal local id satisfies that grammar; `official` does not.
+A stored workspace follows the segment grammar, including a plug-in tag of up to 32 characters; a
+person entering a workspace remains limited to twenty characters.
+Versioned documents, render batches, comps, sessions and usage live exactly one author-folder level
+below `data/`. Official pointers remain directly in `data/` under their existing names. `picks.json` is reserved in each author folder and is not a versioned document. Flat version,
+batch and usage names are not read as documents; no old-layout compatibility read is defined.
+External media may be referenced by URL.
 
 Opening an explicit project file selects that version. When opening only a folder, a reader uses the
-viewer's own pick for the project entity when they have recorded one (`pick` in their `cm_pj_` file,
+viewer's own pick for the project entity when they have recorded one (the project key in their `picks.json`,
 §13.4); otherwise the project official pointer if present; otherwise the highest version if there is
 exactly one project author handle. If several handles have project files and nothing decides, the
 reader asks which one to open (or a command-line caller supplies the filename), rather than guessing.
@@ -1013,9 +1044,9 @@ beside it. Plugin code is JavaScript. None of these is embedded into JSON to mak
 
 | Folder | Purpose |
 |---|---|
-| `data/` | Every JSON document: the project file, entities, official pointers, commentary and batch records. Flat and synced; `.jsonl` is reserved for messaging and excluded from ordinary file sync. |
-| `media/` | Every take by its name, and any media file a person adds under its own name. Flat and synced. |
-| `thumbnails/` | Display derivatives of the project's media: one JPEG for each media file whose basename without its extension is unique, `tn_<basename without extension>.jpg`, fitting within 300 × 300 (§6.3). May be deleted and made again; small enough to travel with the JSON. |
+| `data/` | Project versions, entities, batch records and usage files (§12.8) in `data/<author>/`, with the author omitted from the filename. Official pointers and commentary keep their flat names directly in `data/`. Synced by the complete project-relative path; `.jsonl` is reserved for messaging and excluded from ordinary file sync. |
+| `media/` | Takes in `media/<renderer>/` and document originals in `media/<author>/`, with that user token omitted from the leaf (§6.3). A name carrying no user remains directly in `media/`. Synced by the complete physical path. |
+| `thumbnails/` | Display derivatives of the project's media: one JPEG for each media file whose logical name without its extension is unique, `tn_<logical media name without extension>.jpg`, fitting within 300 × 300 (§6.3). May be deleted and made again; small enough to travel with the JSON. |
 
 **Messages (24 November 2026).** An entity's messages live in `data/<type>_<tag>.messages.jsonl`,
 and its device's waiting messages in
@@ -1027,8 +1058,10 @@ and `text`. Readers keep and ignore unknown keys. A device's history is the serv
 no application drops or rewrites a history line. An outbox is local, account-bound pending work and may
 be rewritten. A support snapshot includes both files.
 
-Apart from the manifest, a reader reports a file anywhere else, or nested in `data/` or `media/`, as a
-file it does not understand. It **MUST NOT** move, rename or delete such a file. A file in
+Apart from the manifest, a reader reports a file outside these locations, below a second folder in
+`data/`, in an invalid author folder, below a second folder in `media/`, or at an old flat owned media path, as a file it does not understand.
+A document name must also match its position: a full author-bearing version filename is not valid
+inside an author folder, nor is a flat version at the top of `data/`. It **MUST NOT** move, rename or delete such a file. A file in
 `thumbnails/` is derived and is not reported as an unknown file. Application caches and indexes may
 live wherever the application chooses; neither they nor thumbnails are ever the only copy of creative content.
 
@@ -1074,7 +1107,7 @@ filmopen-project.json
 | Field | Required | Meaning |
 |---|---|---|
 | `filmopen` | yes | The format version, as in every header (§7). |
-| `tag` | yes | The project tag. The `data/pj_<tag>_…` files carry the same tag; a reader reports a disagreement. |
+| `tag` | yes | The project tag. The `data/<author>/pj_<tag>_v<n>.json` files carry the same tag; a reader reports a disagreement. |
 | `library` | no | Reserved: the shared library the project was seeded from (§14.5). Readers ignore it in this version. |
 | `note` | no | Free text. |
 | `sync` | no | Where the film is kept in step for sharing (§4.3): `target` is `drive`, `folder` or `filmopen`; for Drive, the shared folder's `id` and `name`; for FilmOpen Cloud, `id` is `<username>/<tag>`; never a path of one machine and never a credential; a reader that does not sync ignores it. For FilmOpen Cloud the file at `<path>` is the object `<id>/<path>` in the environment's FilmOpen Cloud bucket (21–22 November 2026). |
@@ -1098,7 +1131,7 @@ small enough to travel with the JSON, and let a collaborator browse before fetch
 
 ### 5.1 Case and character set
 
-Filenames are **lowercase ASCII**. macOS and Windows filesystems are case-insensitive by default; `r8Af0`
+Logical names, physical filenames and author folders are **lowercase ASCII**. macOS and Windows filesystems are case-insensitive by default; `r8Af0`
 and `r8af0` are one file there and two files on Linux. Lowercase everywhere removes that class of bug.
 
 ### 5.2 Tokens
@@ -1164,26 +1197,37 @@ reserved: `default` is an ordinary segment; the reserved author owner `official`
 | `sc` | scene — contains the blocks | spec | — |
 | `sh` | shot; tag `<scene>.<n>` | spec | — |
 | `cu` | cue; tag `<scene>.<n>`, or `<folder>.<n>` when it spans scenes | spec | — |
-| `cm` | commentary | `cm_<type>_<tag>_<author>.json` | — |
 | `rd` | render batch | `rd_<id>_<author>.json` | — |
 | `cp` | comp — media gathered to be posted (§12.7) | `cp_<id>_<author>.json` | — |
 | `as` | assistant session — what one assistant chat wrote (§12.7) | `as_<id>_<author>.json` | — |
+| `us` | usage — a user's computer-month records (§12.8) | `us_<yyyy-mm>-<device8>_<author>.json` | — |
 
 ### 5.4 Grammars
+
+These are the logical names, with `.json` shown for document names. A reference uses the complete
+logical stem without that extension. For a version, batch, comp, session or usage file, the physical
+path is `data/<author>/<logical name without its author token>`. Official pointers and commentary
+keep these names flat in `data/`. Media filenames retain their complete source and renderer tokens
+and remain flat in `media/`. Executable manifests inside plug-in packages retain the package filenames
+and locations (§14.4); document mapping does not move code.
 
 ```
 library entity     <type>_<tag>_<epoch>_<author>_v<n>.json
 spec entity        <type>_<tag>_<author>_v<n>.json
 official pointer   <type>_<tag>[_<epoch>]_official.json
-commentary         cm_<type>_<tag>_<author>.json
+picks              data/<author>/picks.json
 render batch       rd_<id>_<author>.json
 comp               cp_<id>_<author>.json
 assistant session  as_<id>_<author>.json
+usage              us_<yyyy-mm>-<device8>_<author>.json
 take (output)      <deliverable>_<source stem>_r<id>_<renderer>_<n>.<ext>
 ```
 
-A parser splits on `_`, reads the first token, and dispatches. A take's filename embeds the **entire
-stem of its source file** and the **batch and renderer that produced it**, so a generated file traces to
+A parser of a logical name splits on `_`, reads the first token, and dispatches. A document-path
+parser first restores the author token from its folder, before the version token for a version and at
+the end for a batch, comp, session or usage file. Thus `data/maria/ch_main-hero_base_v1.json` restores
+`ch_main-hero_base_maria_v1`, and `data/maria/rd_8af0.json` restores `rd_8af0_maria`.
+A take's filename embeds the **entire logical stem of its source** and the **batch and renderer that produced it**, so a generated file traces to
 its origin and to `rd_<id>_<renderer>.json` with no lookup. Imported media may instead keep its own name
 and be referenced by path (§6.3).
 
@@ -1213,15 +1257,26 @@ file (§12.3) therefore adds no prefix of its own.
 
 A person's **username** is `[a-z0-9][a-z0-9-]{2,31}`: 3 to 32 lowercase letters, digits and dashes, never
 starting with a dash, and never `official`. It is the same grammar on a filmopen.ai account, so a username
-chosen for a local project can be used online unchanged; `default` is valid. A handle's owner part is a
-username.
+used for a project has the same meaning online. A handle's owner part is a username.
+
+Each installation keeps a persistent local identity: a version 4 UUID written as 32 lowercase hex digits
+without dashes. A new film made signed out uses that identity; a new film made signed in uses the
+account's username. The username is kept across sign-out so existing films remain editable under it.
+A film retains the author folder it was made under. A member's local identity in the master file takes
+precedence over this device's local identity; otherwise an existing device-author folder precedes the
+kept username. An unreadable stored identity is reported, never automatically replaced. On screen the
+installation's identity is named *local user*, another installation's *local user (3f2a)* using its first
+four digits, and a member's local identity is named as that member once the master file identifies it.
 
 An author handle may carry a second segment after a dot: `john123.locale-th`. The owner is the first
-segment. Derived handles are used for:
+segment. A reader accepts that second segment under the segment grammar, at most 32 characters,
+so a plug-in-derived author keeps the plug-in tag's own bound. A person entering a workspace is limited
+to twenty characters. Derived handles are used for:
 
 - **Plugin runs.** A plugin invoked by `john123` writes under `john123.<plugin>[-<qualifier>]`, e.g.
   `john123.locale-th`. Everything one run produces starts at `v1`; a second run is `v2`. A run is
-  therefore one glob: `*_john123.locale-th_v1.*`. The batch record lists the files (§12.4).
+  found in `data/john123.locale-th/*_v1.json`; its media retains the full derived handle in its
+  flat take names. The batch record lists the files (§12.4).
 - **Personal workspaces.** `john123.wild` keeps an experiment from inflating the owner's main version
   numbers.
 
@@ -1230,6 +1285,10 @@ take made under it is the owner's to delete (§9.0).
 Derived handles are not listed in the project file.
 
 ### 5.7 Examples
+
+The document examples show complete logical names. For example, Maria's character version below is
+stored at `data/maria/ch_main-hero_base_v1.json`, and her batch at `data/maria/rd_8af0.json`.
+The official and commentary names stay flat in `data/`; takes and imported media stay flat in `media/`.
 
 ```
 pj_cartographer_john123_v1.json           John's project version
@@ -1256,7 +1315,7 @@ sc_5_john123.locale-th_v1.json             scene 5 as produced by a localisation
 sh_5.1_john123_v1.json                     shot 1 of scene 5
 cu_5.1_john123_v1.json                     cue 1 of scene 5
 cu_e2.1_maria_v1.json                      a cue spanning the folder e2 — score
-cm_ch_main-hero_maria.json                 Maria's commentary on main-hero
+data/maria/picks.json                     Maria’s picks across the film
 rd_8af0_maria.json                         Maria's render batch 8af0
 
 cs_ch_main-hero_base_john123_v2_r8af0_maria_1.png   concept sheet, take 1, Maria's render of John's v2
@@ -1286,18 +1345,18 @@ If the epoch was requested **explicitly** and does not exist, the reference is u
 never substitute a different age or state silently.
 
 **A version carrying `discarded` (§7) is absent from every step** — never picked, never official, never an author's
-highest, never the sole owner's: a `pick` that names one is reported and ignored (§18.2), as is an `_official.json`
+highest, never the sole owner's: a `pick` that names one is reported and ignored (§18.2), as is a locked director pick
 that names one, and the steps go on as if it were not there. A full reference (§6.2) still reaches its file for inspection; a `children` entry pinning one is dropped (§8.5; 2 December 2026).
 
 **Step 2 — Author.** Depends on the *referencing* file's status:
 
-> A file that is **not** named by an `_official.json` resolves **pick first, then official, then
+> A file that is **not** chosen as official resolves **pick first, then official, then
 > author-first**: the referencing file's author's `pick` for the entity at that epoch (§13.4) when it
 > names a file — the official version when it is `<versions key>_official`; then, for a derived
 > handle, the owner's `pick`; then **official**; then the author's highest version at that epoch;
 > then, for a derived handle, the owner's highest.
 >
-> A file that **is** named by an `_official.json` resolves through **official only**.
+> A file that **is** chosen as official resolves through **official only**.
 
 In plain words: *your pick wins, then the project's choice, then your own work.* An author who forked
 an entity is on their fork, because forking records a pick (§13.1); an author who has said nothing is
@@ -1319,7 +1378,7 @@ Project-root references use the selected `pj` file as the referencing file, with
 official status. Subsequent references use the file containing them. The selected project remains the
 context for defaults and contributors; a full reference bypasses lookup.
 
-This is a lookup over the current folder. Changing an official pointer or editing a referenced file
+This is a lookup over the current folder. Changing the director’s locked pick or editing a referenced file
 changes what the project uses; readers **SHOULD** show the resulting selections when previewing a
 promotion. Historical states come from Git.
 
@@ -1339,6 +1398,16 @@ One of:
 - an **external URL** — `https://…` — naming bytes outside the folder. Expiring signed URLs and
   credentials are not media references.
 
+**Physical media paths (14 December 2026).** A media name stays unchanged in every JSON reference,
+batch output, descriptor and grant. A take is stored at `media/<renderer>/<leaf>`, with only the
+renderer token omitted from the leaf: `cs_ch_main-hero_base_maria_v1_r8af0_john123_1.png` lives at
+`media/john123/cs_ch_main-hero_base_maria_v1_r8af0_1.png`. A document original uses its author's
+folder: `dc_script_base_maria_v1.pdf` lives at `media/maria/dc_script_base_v1.pdf`. These folders
+follow the stored-author grammar (§4.1), including derived workspaces. A name without a user stays
+directly in `media/`. A reader reconstructs the same name from the folder and leaf; it never reads
+the old flat location for a name carrying a user. An invalid author or deeper path is not a media
+location. A missing file never changes any JSON.
+
 Generated takes carry their source, batch and renderer in the name. Media a person puts in the folder by
 hand keeps its own name and is referenced by path; a batch item (§12) may describe it. A document's source file
 (§9.6) is named after the version that added it, `<stem>.<ext>`, and referenced by path from its `file` (19 November 2026). A plain reference
@@ -1348,10 +1417,10 @@ behalf is named as a take of an import batch instead (§12.3), so that no upload
 
 **Thumbnails.** A reader that shows many references at once needs a small picture it can load without
 loading the full media file. One lives in the **project**
-folder for each media file whose basename, without its extension, is unique:
+folder for each media file whose logical name, without its extension, is unique:
 
 ```
-thumbnails/tn_<basename without extension>.jpg
+thumbnails/tn_<logical media name without extension>.jpg
 cs_ch_main-hero_base_john123_v2_r68c8a1f0_john123_1.png
   → thumbnails/tn_cs_ch_main-hero_base_john123_v2_r68c8a1f0_john123_1.jpg
 ```
@@ -1359,8 +1428,8 @@ cs_ch_main-hero_base_john123_v2_r68c8a1f0_john123_1.png
 a JPEG fitting within 300 × 300 (§4.2). A `thumbnails/` path is never a media reference in
 `media`, `preview` or `picks`. It appears only as a batch item's `thumbnail` (§12.2), relative to
 the **project** folder, which lets a clone without the media show the film. The flat
-name rests on a media file's basename, extension aside, being unique — which the take grammar (§5.4) gives
-every generated and every uploaded file, since the batch id and the take number are in the name. A
+name rests on the logical media name, extension aside, being unique — which the take grammar (§5.4) gives
+every generated and every uploaded file, since the batch id, renderer and take number are in the name. A
 reference by path or URL whose basename is not unique that way (`front.png` beside
 `front.wav`) has no thumbnail of its own. A thumbnail is a display derivative and never a model input by itself (§12.2), and
 a reader that finds none shows a placeholder — a missing thumbnail is never an error.
@@ -1384,8 +1453,10 @@ a reader that finds none shows a placeholder — a missing thumbnail is never an
 
 ## 7. Common header
 
-Every entity file begins with the same fields. They **repeat the filename** deliberately: the file stays
-self-describing if renamed, and a reader can flag disagreement. Project versions use this common header without an epoch. Official pointers, commentary and render
+Every entity file begins with the same fields. They **repeat the logical name** deliberately: the file stays
+self-describing if renamed, and a reader can flag disagreement. The filename supplies type, tag, epoch
+where the type has one, and version; the author folder supplies the author. A mismatch is reported,
+and indexed identity follows the path rather than the header. A layout move leaves the JSON bytes unchanged. Project versions use this common header without an epoch. Official pointers, commentary and render
 batches use the headers shown in their own sections.
 
 ```json
@@ -1406,7 +1477,7 @@ batches use the headers shown in their own sections.
 | Field | Required | Meaning |
 |---|---|---|
 | `filmopen` | yes | format version, integer |
-| `type` `tag` `author` `v` | yes | as in the filename |
+| `type` `tag` `author` `v` | yes | as in the logical name; the physical filename supplies `type`, `tag` and `v`, and its parent folder supplies `author` |
 | `epoch` | library entities | as in the filename. A spec entity that carries `epoch` — a scene naming the epoch it is set in (§10.2) — is stating content, not repeating its filename, and a writer must not refuse it. |
 | `name` | yes | display name, any language |
 | `version_label` | no | a short word for this version in version lists — `goth`, `classic` — at most 32 characters; never part of the filename or of any reference |
@@ -1587,17 +1658,19 @@ none is declared —; the rest follows (15 November 2026; the question 9 Decembe
 project's page, never on the entity's (23 November 2026). `base` is never named as an epoch; "Base" names the epoch-independent version
 only where it stands beside the epochs.
 
-### 8.3 Contributors and directors
+### 8.3 Contributors and the director
 
-`contributors` lists the people on the project by owner handle. `role: "director"` designates who
-normally writes `_official.json` files. More than one director is allowed. Whoever creates a project
-is its first director: a writer that creates a project lists the creator with that role (§18.3); how
-a director appoints further directors is the project's own business, edited in this file. Handles are names, not
-identities: a file can be created under any handle, and a commit's actor and a filename's author are
-different information a maintainer can compare. Readers **SHOULD** warn, and continue, when: a file is
-modified by someone other than its author; an `_official.json` is written by a non-director; a commit
-or sync introduces a file under a handle other than the current user's. The repository maintainer
-decides.
+`contributors` lists the people credited on a project version by owner handle, with an optional
+`name`; it gives no authority. The root `filmopen-project.json` names one `director`, using the whole
+author handle, including a workspace. Its `members` map gives usernames their roles and local ids,
+and its `id` identifies the film. These belong to the master file, independently of which `pj`
+version is selected. Whoever creates a project writes their author handle as its director.
+
+Only the named director changes `director`, compared under the whole handle. For a film not on the
+cloud, an application writes that change through the manifest writer; development mode may warn
+instead of refusing a non-director's change. Official is written only as the named director, in that
+director's own picks file (§13.2), in every mode. Handles are names, not authentication; repository
+and service access decide who can publish a file.
 
 ### 8.4 Tracks
 
@@ -1946,7 +2019,14 @@ A **set token** (6 December 2026) names a clay drawing of a location's set (§10
 a location's stem, a set being a location's alone. `<layout>` and `<camera>` are record ids — a segment, an allocated
 id or a UUID —, named, never copied, and `<output>` is one of `clay` (the layout drawn in shaded clay), `ids` (one
 flat colour per object), `depth` or `render` (the picked picture of the location's Camera view of that layout and
-camera). `ids` and `depth` are not drawn yet. The output word ends the token as a tag's last character does: a
+camera). Since 11 December 2026 `ids` and `depth` are drawn through the same camera and frame as `clay`: `ids` draws
+every surface unlit in the colour the set stores for it, with no light, shade or smoothing, so each pixel holds a
+stored colour and, top-level entries never sharing one (§10.5), names its object. Since 12 December 2026 the object
+map's PNG keeps an uncovered pixel transparent (alpha 0) and a covered pixel opaque in its object's stored colour;
+Since 12 December 2026 `depth` draws each surface's distance from the camera's plane on the capture's known
+range: grey decreases linearly from white at the eye to black at the farthest set corner or figure reach from the
+eye, with a centimetre to spare (`clayFarthestM`). The 8-bit scale is fixed for that capture, never stretched between
+the visible surfaces' nearest and farthest depths; black also means nothing is there. The output word ends the token as a tag's last character does: a
 sentence's punctuation after it ends it, and a token that runs on past it is none. The token names records without
 saying they exist: an application that sends a set picture to a model resolves the token first, and refuses one
 naming a layout or camera that is gone. A set token becomes a picture only as the render is prepared to be sent
@@ -2018,7 +2098,7 @@ prompts by its position, `@design-<n>` (the tag since 14 November 2026, the posi
 `designs`, no longer `layouts`, on 5 December 2026: a location's `layouts` are its 3D arrangements, §10.5, and no
 reader takes a media group of that name). **`elements`** are pictures of a detail of a character, a location or a prop — a tattoo or a scar, a
 window, a dial — kept with it; the group has no prompt of its own, and `@element-<n>` names its nth entry (a
-character's since 3 December 2026, a location's and a prop's and the token since 5 December 2026). A script block's are §10.3's. A group's name is a word in lowercase `snake_case` (§1.4); **`preview`
+character's since 3 December 2026, a location's and a prop's and the token since 5 December 2026). **Each element is approved on its own** (11 December 2026, the owner's word): a Pick of an element writes its `kept_at` and removes its `unreviewed` and changes no other entry — none is reviewed, moved or unpicked, so every picked element is approved and *Pick all* picks them all; an element is never outdated by what it was made from, its holder or its source picture changed included, since a person keeps it for itself and archives it when it is no longer wanted; and archiving an element removes its `tag`, so that the name is free for another picture and whatever names the tag (a 3D set's object, a prompt) takes the new one. A media action given a tag another reference holds, or one an earlier take of its batch was given, adds `-2`, then `-3` and on, to its end, within the tag's 32 characters (a second *Analyze* of one picture never gives two pictures one tag). A script block's are §10.3's. A group's name is a word in lowercase `snake_case` (§1.4); **`preview`
 and `media` are reserved** and never name a group. Every group is an array, and each epoch file has its own
 groups. A group holds what its name says: sounds in `voice_samples`, videos in `motion_clips`, pictures and
 other files in every other place the list names, and any kind in a group it does not name. A file may hold a
@@ -2061,10 +2141,15 @@ the key. A block's line in use is its take in use among its voice lines (*Pick*,
 line gates the shot render's voice-line offer (21 November 2026): where it is `play` or `mute`, no line is
 offered. Otherwise the block's eligible `feed_clip` lines are offered within the model's bounds, the line in use,
 where offered, as the default; a person's choice or continued take's own line stands where offered.
-At playback and export, the voice line in use is heard from its own file, for `play` and `feed_clip`,
-whether or not a clip was rendered from it. A covering clip's own audio is muted for the whole of each
-block whose line is heard, including its lead and tail; where no line is heard in a block, the clip keeps
-its sound. `mute` is not heard and supplies no block for muting a clip. These decisions are derived when used, never stored;
+At playback and export (12 December 2026), the owner's rule is: “any time we have a clip rendered that
+was passed in the audio, we should mute the rendered speech.” An audible local clip with a recorded
+`inputs_by_name.audio` therefore plays its own sound and mutes the separate `feed_clip` line in its own
+block and each covered block without its own clip. Presence counts in any shape: a line, composed shot
+sound, a list or a voice reference, including where another line was picked after the render. An explicit
+`play` keeps the separate line. A missing or measured-silent clip never mutes a line. Otherwise the line
+is heard from its own file, muting covering clip sound for its whole block, including lead and tail.
+Where no line is heard, the clip keeps its sound. `mute` is not heard and supplies no block for muting a
+clip. These decisions are derived when used, never stored;
 **`stage`**, the stage
 of the render's request (§12.2), absent on an upload — a render asked at a stage below its holder's `render_stage` is outdated by the stage, a holder's stage moved down outdating nothing, and choosing a stage is no change of content (§7); **`spans`**, on a block's entry, the blocks or extent
 it covers, an object — `{ "blocks": ["bl_8", "bl_9"] }` or `{ "until": "end_of_scene" }` — whose shapes and the groups' rules are §10.3's; **`unreviewed`**, present only as `true`, on a render not yet picked or discarded; discarding it writes `deleted` and removes this key; every render arrives so, appended after its place's entries and archiving nothing, so that the take in use stays the one it was wherever one was in use (*Pick*, above) — a take a media action made (its request's `action`, §12.2) with the action's `tag` where the action names one; a version carries the same key (§7) — usable like a kept entry until deleted or archived; and
@@ -2129,6 +2214,13 @@ writer **MAY** set `preview` to the first picture it adds when the file has none
 frames are chosen. A reference used in several files reuses the bytes and nothing else.
 
 ### 9.1 Character `ch`
+
+A character may carry the optional boolean `non_speaking` (12 December 2026; 1.45).
+`true` means the character has no speaking role; absent or `false` leaves it speaking-capable.
+A non-speaking character needs no voice, is omitted from speaker choices, and keeps any existing voice samples.
+For a scope with scenes, a character needs a voice only when it is not non-speaking and has a block with a
+character tag and non-empty dialogue in those scenes. Lines count by tag across epochs. With no scenes in
+scope, the flag alone decides.
 
 A version at another epoch is an overlay made empty (§8.2): it copies nothing and stores no age; every field, voice and pictures included, comes from the base until the overlay overrides it, and the age there is computed (14 November 2026).
 
@@ -2566,6 +2658,8 @@ one speaker at most.**
 | `direction` | the note for the actor — the screenplay parenthetical. Fountain's `(O.S.)`, `(V.O.)` and `(dual)` are written at its head (§10.4) |
 | `action` | what happens |
 | `duration_sec` | the seconds the writer asks the block to last, a number greater than zero; absent means *auto* |
+| `overlap_ms` | the requested overlap in milliseconds, a finite number greater than zero; absent or zero means none, an unreadable value reads as absent, and the stored value is kept. The first block has no prior block to overlap. Rendering caps the applied overlap at the prior block's length and starts this block at the latest preceding end less that overlap, within this scene; sound is mixed. It applies inside a shot too. It is not the block's text and changes no content time or take validity. |
+| `overlap_cut` | `j_cut` (the default) keeps the prior picture during the overlap; `l_cut` starts this block's picture with its sound. An unknown value reads as `j_cut`, is kept and reported; unreadable overlap is reported too. Picture cuts follow script order and never precede an earlier cut; a block with an empty picture window shows no picture. Returning to the default removes the key with an explicit null patch. A neighbouring block's line does not mute a clip's sound; a line replacing speech in a block the clip covers does. |
 | `beats` | its beats in their order: instructions that guide the block's video, each `{id?, position?, description?, duration_sec?}` — `position` `before_dialogue`, `during_dialogue` or `after_dialogue`, meaningful only where the block has dialogue — a new beat there starts `during_dialogue`, one elsewhere has none — and kept as written otherwise, another word included; `description` what happens, @-mentions as in `action`; `duration_sec` its seconds, greater than zero, as the block's own. Free order; a *before* after a *during*, or seconds adding up to more than the block's `duration_sec`, is a writer's warning, never refused. A beat may carry an optional string `id`, unique within its block (29 November 2026). It is assigned when an anchor first names the beat, preserved through edits and reorder, and never reused. Deleting the beat leaves its anchor unresolved; an ordinal is not a beat's identity. Assignment and non-reuse belong to the writer that authors beat anchors. It is part of the block's text, so it travels with the block (copy-left, exchange); an empty list is not written. A block's voice line starts after the sum of its `before_dialogue` beats' `duration_sec` — a *before* or *after* beat without one lasts 1 s —, its `during_dialogue` beats — and one of no position or another word — lie inside the line, and its `after_dialogue` beats follow from the line's end; where the line decides the block's output duration, the before and after sums are added to it — 3 s before, 5 s of speech and 2 s after make 10 s (13 and 16 November 2026). |
 | `subtitles` | its subtitles in their order: the lines shown over the picture while the block plays, each `{position?, text?, duration_sec?}` — `position` as a beat's, a label only, a new subtitle starting `during_dialogue` where the block has dialogue and with none elsewhere; `text` the words shown, exactly as written, a newline a line break; `duration_sec` its seconds, greater than zero. Timed as the beats are: in order from the block's start, each for its `duration_sec`, those without one sharing what is left, cut at the block's end, any past it not shown. Free order; addressed by place, no id; part of the block's text, so it travels with the block (copy-left, exchange); an empty list is not written |
 | `output_duration_sec` | the seconds the scene's output gives the block, a number greater than zero, set by a person or an assistant; **absent means the application's rule decides** — its own shot in use, whose length is definitive; else its before beats, its voice line in use and its after beats; else its before beats, its words at 150 a minute and its after beats —, and nothing writes a derived value here; picking a voice line on the block removes it, in the same write, so that the rule decides again (16 November 2026; at the Pick since 8 December 2026). A value that is not a number greater than zero reads as absent and is kept as it is. Not the block's text: not cleared when the dialogue changes |
@@ -2602,7 +2696,7 @@ Exactly one of `blocks` and `until`. Anything else — both, neither, an empty l
 allow — reads as absent, the owning block alone, and is kept in the file as it is.
 
 **A shot that spans blocks plays across them**: a shot whose `blocks` name a later block of the script plays from
-its own block's start to the end of the last block it covers, never past the scene's end, and does not set its own
+its own block's start to the latest end of the blocks it covers, never past the scene's end, and does not set its own
 block's output duration. A covered block's own shot is drawn over it for as long as that shot lasts, the spanning
 shot showing again after it, and both sounds play where they overlap; where two spanning shots cover one block, the
 one whose block is nearer shows. A spanning shot shorter than its blocks holds its last frame.
@@ -2773,7 +2867,7 @@ is stored as asked. Every colour the rule writes is lowercase.
 ```
 
 **A camera** holds `position_m`, `rotation_deg` and `lens` `{ focal_mm, aperture, focus_m }`; a location's camera
-may also carry a display `name`; private copies have none. For a location camera, `off: true` omits it from the available views and camera markers. An epoch uses this flag to hide an inherited camera while preserving it on the base location. Unrotated, a camera looks along −Z, with +Y up and +X to its right. Its gate is 36 mm along the
+may also carry a display `name`; private copies have none. Its optional plain-text string `notes` describes what the camera is for (12 December 2026, the owner's word). Private camera copies preserve these notes. For a location camera, `off: true` omits it from the available views and camera markers. An epoch uses this flag to hide an inherited camera while preserving it on the base location. Unrotated, a camera looks along −Z, with +Y up and +X to its right. Its gate is 36 mm along the
 frame's longer side, so its focal length in pixels is f = `focal_mm` / 36 × the longer side. A point `X` to the
 camera's right, `Y` above it and `D` ahead of it is at pixel (width / 2 + f · X / D, height / 2 − f · Y / D), from
 the top left with x to the right and y down. The example's *Wide* sees the sofa seat's top, `[0, 0.48, -1.6]`, at
@@ -2784,9 +2878,9 @@ live object has at least one public, not-`off` camera: a write that carries cont
 {"name": "default"}` (an `off` public `default` is switched on again instead; a private record holding the id gets
 nothing). A location camera without `position_m` is the front view fitted to the live objects of the layout it shows
 (an empty one to the editor's default room), at the film's frame, with an 85 mm lens; any `rotation_deg` or `lens` it
-stores is ignored until it is moved. An editor's first edit of any of its values stores that pose whole — `position_m`,
+stores is ignored until it is moved. An editor's first geometry or lens edit stores that pose whole — `position_m`,
 `rotation_deg` and `lens.focal_mm` — and the camera is then an ordinary one. Deleting a set's last readable public
-camera is refused: the 3D trash deletes the whole set.
+camera is refused: the 3D trash deletes the whole set. Editing its notes alone does not store a pose.
 
 **A figure** holds `body` — one of `infant`, `child`, `light`, `medium` and `heavy`, `medium` where absent —,
 `shape` — `capsule` or `mannequin`, the project's `figure_style` (below) where absent —, `color` and `stripe_color`,
@@ -3126,6 +3220,9 @@ a character page show every sheet anyone has rendered for it.
 
 ### 12.2 Render batch `rd`
 
+A batch referenced as `rd_8af4_maria` lives at `data/maria/rd_8af4.json`. Its author stays in the
+header and in logical references. The batch's output names still refer to flat files in `media/`.
+
 ```json
 {
   "filmopen": 1, "type": "rd", "id": "8af4", "author": "maria",
@@ -3209,6 +3306,11 @@ numbers them**, as §14.4 gives them to a plugin. It is written only where at le
 | `destination` | optional: the server the render was sent to, as the application named it — **`id`**, its own name for the place; **`kind`**, `server` (a server a server-provider plug-in made) or `lent` (another computer's offer); and, where known, **`label`**, the words the place was offered under, **`provider`**, the server-provider plug-in's tag, and **`server`**, that provider's own reference to its server, or a lent offer's terms. A take continued returns to it where it is still offered. Absent for a render on the person's own computer or at a server address the person set, and on records written before 1.41 |
 | `action` | optional: the media action that asked for the render (6 December 2026) — **`plugin`**, the plug-in's tag; **`id`**, the action's id within it; and, where the action names one, **`tag`**, the media tag (§9.0, in the grammar of a media reference's tag) its picture is given where it lands. Written by the application from the request, never from the answer of the plug-in that rendered it (a list's `tag` is the action's own, asked for in its request); it says what made the take and grants nothing. A take whose request holds it depends on neither its place's prompt nor its block's own, and lands appended and unreviewed with the stamp's `tag`, archiving nothing, as every render lands (§9.0). Absent for a render no action asked for, and on records written before it |
 
+A pending queue item's request may carry `any: true` in its server `destination` when the person named no
+destination. The manager may bind it to an equivalent running server before sending; binding removes `any`,
+including when the first server is used. Absence means that destination was named. A completed render record
+names the server actually used and never carries this pending marker.
+
 An input descriptor in `inputs_by_name` also records `prompt_token` where the sent prompt names that picture: the exact substituted text, such as `"image 1"` (9 December 2026). The number follows the order sent. A picture appended without a prompt token has no `prompt_token`; a reader never invents one for it or for an older record. A continued or final render retains explicit labels only for sent pictures still named in its prompt. This provenance field is not an input sent to the plug-in.
 
 ### 12.3 Import batches — describing a film that exists
@@ -3280,7 +3382,10 @@ provider job before submitting another paid request, and keeps completed items w
 
 A **comp** (`cp`), an **assistant session** (`as`) and a render batch's **queue** (`rd`, `kind: "queue"`) share one
 shape: a record of numbered items an author gathers while it is pending, which stays as its own history once it is
-committed. Each lives in `data/` (§4.1) under its own grammar (§5.4), its `id` allocated as a render batch's is.
+committed. Each lives in its author's folder (§4.1), with its `id` allocated as a render batch's is.
+The logical references `cp_68f9a1c2_maria`, `as_68f9a1c2_maria` and `rd_68f9a1c2_maria` name
+`data/maria/cp_68f9a1c2.json`, `data/maria/as_68f9a1c2.json` and `data/maria/rd_68f9a1c2.json`
+respectively. Their item references and JSON headers retain their complete logical names.
 
 ```json
 {
@@ -3295,24 +3400,26 @@ committed. Each lives in `data/` (§4.1) under its own grammar (§5.4), its `id`
 
 | Type | `kind` | `status` | An item | Members of its own |
 |---|---|---|---|---|
-| `cp` comp | `comp` | `pending` → `posting` → `posted`; a failed post goes back to `pending` and keeps `error: {code, at, detail}` | `{n, reference, batch?, item?, source, deliverable, added}` — the media reference (§6.3), the record and item that made it where one exists, the version it was made for, its purpose, when it was added | `title`, `description`, `visibility` (`public` · `private`), `posted: {at, url, revision}` once posted |
+| `cp` comp | `comp` | `pending` → `posting` → `posted`; a failed post goes back to `pending` and keeps `error: {code, at, detail}` | `{n, reference, batch?, item?, source, deliverable, added, comment?}` — the media reference (§6.3), the record and item that made it where one exists, the version it was made for, its purpose, when it was added, and the person's comment, posted with it; absent, a comment made from the scene, the block, the way and the stage stands in for it | `title`, `description`, `visibility` (`public` · `private`), `posted: {at, url, revision}` once posted |
 | `as` assistant session | `session` | `open` → `closed`, and `open` again when the chat is continued — never once it carries `discarded`: Discard ends the chat (2 December 2026) | `{n, stem, kind, before?, command, operation, label?, summary?, at}` — the version written; `fork`, `create` or `patch`; the whole version before an in-place write; what wrote it, and the command's own summary of what it did; when. A period the session declares is written into a project version like any other change, and is no item of its own (2 December 2026). A record holds no decision: whether a version it lists is unreviewed, or was discarded, is that version's own `unreviewed` and `discarded` (§7) | `started`, `ended`, `summary` (the session's, at its close), `discarded` (RFC 3339 UTC, §1.4: when the person's *Discard all* of this chat set aside what it still had unreviewed and ended it; a record carrying it is over and is not continued, and nothing else ends a chat — 2 December 2026), `run` (the app run that last wrote the record), `assistant_session`, `assistant`, `action` (the catalog action's id the chat opened with; `render` for a Render popup's director chat, which no catalogue holds), `title` (that chat's own title, *Render — <level>*, which its row under *Chats* reads before the action; absent on any other record; 18 November 2026), `entity` (the exchange id, such as `ch_julius_now`, of the entity a field's or form section's action opened at, or a page's action that reads the page's entity, such as *Describe the character* (14 November 2026); absent for any other action), `picks: [{entity, from, to, at, operation?, item?}]` — each pick the session wrote, a pick being no item: the entity, the version picked before and after (`null` for none, on either side), when, under which operation, and the item a later write of that entity under the same operation made; `messages: [...]` — the conversation as the model was told it, in order: `{role: user, content, at}` for the person's words, `{role: assistant, tool_calls: [{id, name, arguments, argumentsError?}], content?}` for the tool calls an answer asked for, `{role: tool, tool_call_id, content}` for each tool's answer, whole, `{role: assistant, content, at}` for the assistant's words, and `{role: step, content, at}` for a line a `run` action's code said in its chat, which no model is told (18 November 2026); no system text, no context and no words shown only on screen; absent on a record from before it or of a chat not opened in a chat window; `state` — the last state a `run` action's function answered, any JSON value, as it answered it, `null` included and `null` until it answers one; absent on a record of any other chat (17 November 2026) |
 | `rd` queue | `queue` | `pending` → `submitting` → `submitted`; a pass that leaves an item with neither a job nor an error ends `pending` again | `{n, target, request, added, funding?, submitting?, job?, error?, take?, record?}` — where the take will go and the render request exactly as it will be made, the route's funding word, then the submission's trail: `take`, the reference of the take the job made (§6.3), and `record`, the stem of the `rd` record that holds it | `scope`, `autopilot`, `actions`, as below |
 
 A queue may name its **`scope`**, the stem of the script, folder, scene or entity version over which one press was made (4 December 2026).
 It is then that press's own record, never the author's pending basket, even while its status is `pending`.
-Its optional **`autopilot`** holds `{scenes, stages, prototype, estimate_usd, state, why?, skipped?}`: exact scene version
+An item's optional `error.moderation` is boolean `true` where the provider refused its content under its content rules; absent means an ordinary failure (14 December 2026).
+Its optional **`autopilot`** holds `{scenes, stages, prototype, estimate_usd, state, retries?, why?, skipped?}`: exact scene version
 stems in script order, selected stage words, a boolean, the press's estimate in dollars, and `running`, `stopped`
-or `done`. The estimate is no maximum. A stop's `why` is `{code, at, detail}`, naming its reason and stage.
+or `done`. The optional `retries` is the person's whole-number retry count from zero, with no maximum, default one when absent; Resume retains it (14 December 2026). The estimate is no maximum. A stop's `why` is `{code, at, detail}`, naming its reason and stage.
 The optional `skipped` list holds the same shape for each place passed over, in decision order, on `done`
 and `stopped` runs alike. In both shapes `detail` is a string; structured place decisions use JSON
 object text containing the place name, stable key and decision values. A new pass replaces the previous skipped list (28 November 2026).
 The optional **`actions`** list holds work that is no render: `{n, do, at, place?, made?, chat?, funding?, usd?,
 started, ended?, error?: {code, detail}, findings?}`. `do` names the operation, `at` its target, `made` the resulting stem
-or export filename (never a device's absolute path), `chat` its session stem, `funding` the route's word, and
+or export filename, or the deployed server's name (never a device's absolute path), `chat` its session stem, `funding` the route's word, and
 `usd` its known cost, absent while unknown. A published export's optional `findings` lists what the movie has
 that it should not, each `{scene, block, index, code, why}` as the movie's check names it, and a run never stops for them (28 November 2026). Actions are written
-before they start and completed afterwards.
+before they start and completed afterwards, except a server action records its checked deployment as soon as it returns.
+A `do: server` action names its deployment in `made`, the starting template of its server group in `at` (13 December 2026), and `funding: server`. Its `started` is the deployment request time; `usd` is null while live and is running time times its actual hourly rate when confirmed ended, with `ended` the session's end time. An unconfirmed refused or thrown Stop leaves it live with null USD and its error. Rental actions never enter credit totals or the estimate stop (13 December 2026).
 A queue without these members reads as before; an absent or wrongly shaped optional member reads as absent (23 November 2026).
 
 - **`n`** numbers items and actions from one `next_item`; it is never renumbered and never reused. **`next_item`** is the next `n`,
@@ -3332,7 +3439,28 @@ A queue without these members reads as before; an absent or wrongly shaped optio
 
 ---
 
-## 13. Versions, official, compare and commentary
+### 12.8 Usage
+
+Usage is a user's information about calls, kept in `data/<author>/us_<yyyy-mm>-<device8>.json`.
+Its logical reference remains `us_<yyyy-mm>-<device8>_<author>`.
+There is one file per user, computer and UTC month. The month comes from each record's `at`;
+`device8` is the first eight characters of the computer's device id, and `author` is the full
+viewer handle, including a workspace. Only that user on that computer writes the file.
+
+```json
+{"filmopen": 1, "type": "us", "id": "2026-12-1a2b3c4d", "author": "aaron",
+ "records": [{"v": 2, "id": "12345678-1234-4234-8234-123456789abc", "at": "2026-12-11T12:00:00.000Z",
+   "status": "started", "device": "1a2b3c4d-0000-4000-8000-000000000000", "app": "development",
+   "platform": "example", "route": "local", "entry": "example", "kind": "text",
+   "model_id": "example", "key": "local-model"}]}
+```
+
+Records are added, never changed, and no id appears twice in a file. A call's later records
+join its first record by `ref`. Readers retain unknown document and record keys when adding
+a record. A changed file is refused rather than overwritten, and a file that cannot decode
+is reported as an error rather than replaced. Usage is informational; no charge depends on it.
+
+## 13. Versions, official, compare and picks
 
 ### 13.1 Versions
 
@@ -3345,35 +3473,45 @@ own version creates `v(n+1)` as a copy; fork on someone else's creates *your* `v
 while `version_label` (or the 1.5 `label`) is left out, since a label names the version it was written on; a fork of a
 discarded version is not discarded. A
 forked project file additionally lists its new author among `contributors`, with no role (§8.3). An
-application that forks also records the new version as the author's pick (`pick` and `picked_at`,
-§13.4) — a fork is made to be used — writing the entity first and the commentary second, so a failed
+application that forks also records the new version as the author's pick (`version` and `picked_at`,
+§13.4) — a fork is made to be used — writing the entity first and the picks file second, so a failed
 second write still leaves a usable fork. A version an application makes for a person in an assistant's chat is written
 with `unreviewed` (§7) and is not picked. Prior states of a file are Git's business.
 
 ### 13.2 Official
 
+The director named by the root manifest chooses official at an entity and epoch with a locked entry
+in `data/<director>/picks.json` (15 December 2026):
+
 ```json
-{ "filmopen": 1, "type": "ch", "tag": "main-hero", "epoch": "30yo",
-  "official": "ch_main-hero_30yo_maria_v1",
-  "set_by": "john123", "set_at": "2026-09-06T14:20:00Z", "note": "Maria's. Using hers." }
+{
+  "filmopen": 1, "author": "john123",
+  "picks": {
+    "ch_main-hero_30yo": {
+      "version": "ch_main-hero_30yo_maria_v1",
+      "picked_at": "2026-09-06T14:20:00Z",
+      "locked_at": "2026-09-06T14:20:00Z"
+    }
+  },
+  "visited": {}
+}
 ```
 
-Written by a director. Applies to every versioned type. Everything downstream reads through official
-unless the viewer has a pick of their own (§6.1). Editing a version that official names changes
-what the whole project sees; readers **SHOULD** say so and offer to fork instead, and then allow it.
-A project with no chosen version for an entity simply has no pointer file: to withdraw a choice, a
-director deletes the pointer; an application that offers official as a toggle removes the file when
-the toggle is cleared and writes it, with `set_by` and `set_at`, when it is set. `set_at` is required of
-an application writing a pointer and is RFC 3339 UTC (§1.4); a pointer written by hand may omit it,
-and a reader then simply does not know when the choice was made. A director who makes a version
-official normally means to use it, and no pick is needed to say so (§6.1): an application **removes**
-any pick of the director's own at that epoch, so the star alone marks what they use. Where removing
-would not land on official — a derived handle whose owner has a pick of their own there — it writes
-the tracking value `<versions key>_official` instead. Other authors' picks are theirs and do not move.
+Only the director's entry with `locked_at` defines official; another author's lock does not.
+A missing, wrong-target or discarded version defines none. There is no `_official.json` document.
+The tracking value `<versions key>_official` remains a pick value (§13.4), not a filename.
+Resolution keeps its order (§6.1). Editing official changes what the project sees; readers
+**SHOULD** say so and offer a fork, and then allow it.
 
-An author whose `picked_at` is earlier than the pointer's `set_at` picked before the project chose. A
-reader **MAY** show that pick as needing attention and offer to abandon it (§13.4) or to keep it,
-re-dating it; it **MUST NOT** change what resolves (§7: no timestamp decides).
+Until an application offers the padlock separately, the director's star writes the chosen version
+and `locked_at` in their own entry. Clearing the star removes `locked_at` and retains the pick and
+its other fields. Following official never removes an entry that defines official. Other authors'
+picks stay as written. The star belongs only to the whole named director handle, in every mode.
+
+A different personal version is stale when the director's readable `locked_at` is strictly later
+than its readable `picked_at`, compared as instants to the second; equal seconds are not later.
+An absent or unreadable time gives no stale judgement. A reader **MAY** offer to abandon that pick
+or keep and re-date it, but **MUST NOT** change resolution because of a timestamp.
 
 ### 13.3 Compare and copy-left
 
@@ -3429,68 +3567,48 @@ in one file, cannot be addressed by any of the four cases and offers no copy at 
 `blocks` holds the ids a cue writes (§10.3) has no script to compare: `blocks` is then an ordinary
 value on both sides and no block moves either way.
 
-### 13.4 Commentary `cm`
+### 13.4 Picks
 
-One file per author per entity, covering all its epochs, versions and takes: the author's picks and
-when they last looked.
+One file per author, `data/<author>/picks.json`, holds that person's picks and last media visits
+across the film (14 December 2026). It replaces the `cm_` files; those files and their grammar are
+not read. The author is the folder's handle, also written in `author`.
 
 ```json
 {
-  "filmopen": 1, "type": "cm", "target": "ch_main-hero", "author": "maria",
-  "pick": { "30yo": "ch_main-hero_30yo_susan_v1" },
-  "picked_at": { "30yo": "2026-09-06T12:41:00Z" },
-  "visited": { "30yo": "2026-09-06T12:45:00Z" }
+  "filmopen": 1, "author": "maria",
+  "picks": {
+    "ch_main-hero_30yo": { "version": "ch_main-hero_30yo_susan_v1", "picked_at": "2026-09-06T12:41:00Z" }
+  },
+  "visited": { "ch_main-hero_30yo": "2026-09-06T12:45:00Z" }
 }
 ```
 
-The file holds no comments. An `entries` list an older file carries is not read; a writer that rewrites
-the file keeps it as it keeps any key it does not know.
+Each key is `<type>_<tag>[_<epoch>]`, the entity and its epoch where its type has one.
+There is one entry per key. Its `version` is the full version reference in use for the author,
+ahead of official (§6.1 step 2). A version of another entity or epoch is reported and ignored.
+The tracking value `<key>_official` means the official version, whichever it is; it is a value,
+not a new file. Official is still read from the official pointer (§13.2).
 
-`pick` is the author's **pick**: the version of the entity in use for them, ahead of official (§6.1
-step 2). It is a full stem, or — because one commentary file covers every epoch of an entity and a
-pick is made per epoch — an object of stems keyed by epoch:
+`picked_at` records when that pick was made in RFC 3339 UTC (§1.4). A writer stamps a new pick
+and removes the whole entry when abandoning it. A pick without a readable timestamp remains a
+pick, but cannot be judged stale. The former `prefer`, plain `pick` and `picked_at` fields,
+and their epoch maps are not read.
 
-```json
-"pick": { "30yo": "ch_main-hero_30yo_susan_v1", "50yo": "ch_main-hero_50yo_official" }
-```
+`visited` maps the same complete keys to RFC 3339 UTC timestamps. It records when the author
+last had that entity's media on screen (§9.0). A take is new where its batch's `created` is
+later; an entry without a batch, or a key without a visit, is not new. An application writes
+the visit when it shows media with something new, or with no visit yet. This is bookkeeping;
+ignoring it loses nothing of the film. Plain timestamps and maps keyed by epoch alone are not read.
 
-A single stem applies at the epoch it names and nowhere else, so older files read unchanged; a writer
-folds it into the object the first time it writes a pick for an entity with epochs. An entity without
-epochs (a project file, a folder, a scene, a shot, a cue, a model) uses the plain stem. In the object, each
-key is the epoch of the stem under it; an entry filed under another epoch is reported and ignored. The value
-`<versions key>_official` — the stem of the pointer file — means "the official version, whichever it
-is", so a pick can follow the star rather than pin a version; an application need not write it, since
-an author with no pick is already on official.
+Removing a pick returns the author to official (§6.1). A workspace whose owner has a pick uses
+the tracking value instead (§13.2). Returning to official is the only reason to remove a pick;
+otherwise an application moves it. The lit check is not a toggle. Official in use with no
+personal pick wears the star alone; own-highest and sole-author fallbacks keep the check.
+A missing or discarded target is reported and ignored; resolution falls through without changing
+its order. Discard keeps the pick as written and never selects from `forked_from`.
 
-`prefer` is the 1.5 spelling of `pick`. A reader accepts it and treats it as `pick`; where a file
-carries both, `pick` wins; a writer that rewrites the file writes `pick` and drops `prefer`.
-
-`picked_at` says when the pick was made, in the same shape as `pick` — a timestamp, or an object under
-the same epoch keys — in RFC 3339 UTC (§1.4). A writer stamps it whenever it writes a pick and removes
-it with the pick it belongs to. A pick without a time is valid: a reader then cannot tell whether it
-predates an official choice.
-
-`visited` says when the author last had the entity's media on screen (§9.0), in `picked_at`'s shapes — a
-timestamp for an entity without epochs, an object keyed by epoch otherwise — in RFC 3339 UTC (§1.4). An
-application counts a take as *new* for this author where its batch's `created` is after it — an entry that names
-no batch is never new, and where there is no `visited` yet nothing is — and writes `visited` into the author's
-own file when it shows the entity's media with something new in it, or with no `visited` yet. It is bookkeeping: a reader that ignores
-it loses nothing of the film.
-
-**Abandoning.** Removing an author's pick at an epoch returns that author to official (§6.1) — or, for
-a derived handle whose owner has a pick at that epoch, an application writes the tracking value
-instead, which comes to the same thing (§13.2). That is the only reason to remove a pick: an application moves a pick rather than clearing it, and offers
-removal as *abandon my pick and follow official*. For every entity and epoch that has versions,
-exactly one version is in use whenever anything decides (a pick, official, the author's own version, a
-sole author). An application shows an author's own pick with a check beside the official star; a
-version in use because it is official, with nothing picked, needs no check — the star already says so —
-while a version in use because it is the author's own latest, or the sole author's, keeps the check,
-since no star says it.
-Changing a pick rewrites only the author's own commentary file; a viewer without one gets an empty one
-with `pick` and `picked_at` set. A `pick` that names no file, or a discarded version (§7), is reported
-and ignored (§18.2): resolution falls through as if the author had none, and the author's next pick
-replaces it. Discard leaves such a pick as it is, and no version is selected from `forked_from` (2 December 2026). Review happens in pull requests or
-conversation; commentary is not required.
+Every change rewrites the person's one file, keeping unrelated entries and unknown fields.
+Picks are read from the film alone, never inherited from the shared library.
 
 ---
 
@@ -3792,10 +3910,17 @@ plugin, point every `_official.json` at the run. The original is untouched in th
 ### 14.5 The shared library
 
 Models, platforms, plugins and optionally styles live in a public repository the format maintainer
-controls, using exactly the conventions above: versions, authors, `_official.json`, commentary. *Share*
-on a forked entry is a pull request; the maintainer merges and, once tested, moves `_official.json`. For a
-plugin that pointer records the version the maintainer tested, which a person installs; it does not choose
-what runs in a film (§14.4). No central service is needed to use a locally installed entry.
+controls, using the same versions and author-folder layout. Its own root `filmopen-project.json`
+names its director, and that director's `picks.json` holds its locked official choices. *Share* on a
+forked entry is a pull request; after testing, the maintainer locks the chosen version. A plugin's
+locked document records what was tested; it does not choose what runs in a film (§14.4).
+
+The film and library retain separate directors and picks. For a library object, the film director's
+locked choice takes precedence; where none decides, the library director's locked choice supplies
+official. A person's working picks come from the film, never from the library. No central service
+is needed to use a locally installed entry. Logical references keep their complete author names.
+Executable plug-in packages under `plugins/<tag>/` keep their manifest and code filenames: those
+packages are separate from document storage, and a `pg_` document in `data/` runs no code.
 
 The library is installed **beside** projects, not inside them: one copy per machine (or per user), in a
 folder the application manages and can update on its own schedule — a `git pull`, a download — without
@@ -4454,11 +4579,19 @@ The OpenTimelineIO file holds one `Timeline.1` whose `Stack.1` holds:
   second lane of a kind wherever two of its entries overlap; `Gap.1` for silence;
 - a `Marker.2` per block, named by its id, over the block's frames.
 
+**Where a block overlaps the one before** (`overlap_ms`, §10.3), the tracks follow the overlapped placement
+playback uses: *Picture* is the picture partition — each block's picture from its cut to the next block's cut,
+the cut at the earlier block's end on a J-cut and at the later block's own start on an L-cut —, so a J-cut's later
+shot starts at the frames of its file its overlap has already played; the speech, and a shot's own sound outside
+its picture, are on as many lanes as play at once — *Speech*, *Speech 2* …, a lane holding only shots' sound
+named *Shot sound 2* … as above. A scene with no applied overlap is exported as above.
+
 Each clip is a `Clip.1` whose `media_reference` is an `ExternalReference.1` with a `file://` `target_url`, and
 whose `source_range` starts at the frames of the file before the piece — 0 but where a spanning shot resumes
-after a covered block's own shot —, in `RationalTime.1` at the project's rate (`num`/`den` as its ratio). Its
-`available_range` is the media's measured length to the nearest frame where it is known. **A shot shorter than
-its block**, by a frame or more, is exported at its real length followed by a `Gap.1` for the rest, on the
+after a covered block's own shot, or where an overlap's picture cut falls after a block's start —, in
+`RationalTime.1` at the project's rate (`num`/`den` as its ratio). Its `available_range` is the media's
+measured length to the nearest frame where it is known. **A shot shorter than its block**, by a frame or more,
+is exported at its real length followed by a `Gap.1` for the rest, on the
 picture and on its own sound — never a source range past the media — and reported `held_last_frame` (playback
 holds its last frame). A reference that is a URL is reported without its userinfo, its query and its fragment. **A still** is a clip of its image from 0 for its
 length on the timeline, with no `available_range`.
@@ -4723,7 +4856,7 @@ The format is meant to be edited without any FilmOpen application. For a person 
     for structured application data.
 11. **Your fork is used by you without further ado** — because forking records it as your pick
     (§13.1, §6.1). Without a pick you are on official. To use someone else's version in your work, set
-    `pick` in your `cm_` file for the entity; to go back to official, remove it (§13.4). An application
+    `version` in the entity’s entry of your `picks.json`; to go back to official, remove it (§13.4). An application
     does this for you when you fork, pick or abandon.
 12. **Choose a tag that says nothing a person may change.** A filename is permanent (rule 1), so a tag
     holds no name, no kind and no position: a scene that is renamed, or moved to another folder, keeps
@@ -4756,7 +4889,8 @@ A conforming reader:
 - **MUST** parse every filename by the grammars in §5.4 and dispatch on type;
 - **MUST** read `filmopen-project.json` when present (§4.4) and read documents and media from the
   folders of §4.2; **MUST NOT** refuse a folder that lacks the manifest;
-- **MUST** resolve references by §6;
+- **MUST** resolve references by §6 and derive official from the manifest director’s locked picks (§13.2);
+- **MUST NOT** read `_official.json` or contributors’ roles as authority;
 - **MUST** discover takes by scanning and by batches, and **MUST NOT** require entities to list them;
 - **MUST** preserve unknown fields, the `x` object and the `metadata` object when rewriting a file it authors;
 - **MUST** read a file on disk losslessly: a key outside its type's records (Appendix A), or a value of another
@@ -4765,10 +4899,9 @@ A conforming reader:
 - **MUST NOT** assume it is the only writer, and **MUST NOT** move, rename or delete files it does not
   understand;
 - **SHOULD** warn, and continue, on: a header that disagrees with its filename; a file whose author is
-  not the current user being modified; an `_official.json` written by a non-director; a version named by
-  `_official.json` being edited; a reference that resolves
+  not the current user being modified; a version chosen as official being edited; a reference that resolves
   ambiguously; an explicit epoch that does not exist; a
-  `pick` (or its 1.5 spelling `prefer`) that names no file or a discarded version (§7); an `_official.json` that names a
+  pick entry that names no file or a discarded version (§7); a director’s locked pick that names a
   discarded version.
 
 Authorship warnings are not validity tests. A file edited by someone other than its named author is
@@ -4780,7 +4913,7 @@ A conforming writer:
 
 - **MUST** write lowercase filenames matching §5;
 - **MUST** write `filmopen-project.json` when creating a project folder (§4.4), and **SHOULD** write the
-  creator's first project version with the creator as director and no epoch (§8.2, §8.3);
+  creator as `director` in the manifest and the creator's first project version with no epoch (§8.2, §8.3);
 - **MUST** write the required header for the file's category;
 - **MUST** check the new content a model submits — a whole document or a change to one — against the type's
   records, recursively: each object holds only the keys its record defines (§7–§14, Appendix A), each value of
@@ -4867,6 +5000,7 @@ A character, outfit, location or prop file may also carry `refined_at`, RFC 3339
 | Key | Type | Values / notes |
 |---|---|---|
 | `kind` | enum | `principal` `supporting` `extra` `group` `narrator` `creature` `animal` |
+| `non_speaking` | boolean | Optional; `true` means no speaking role and no voice is needed; absent or `false` means speaking-capable (§9.1; 12 December 2026) |
 | `aliases` | string[] | script cue names, nicknames, transcript labels |
 | `summary` | string | one or two sentences |
 | `birth_date` | string | `YYYY`, `YYYY-MM` or `YYYY-MM-DD`; no age is stored from it: the age at an epoch is computed from its year where it is read (§8.2, §9.1) |
@@ -4952,7 +5086,7 @@ A character, outfit, location or prop file may also carry `refined_at`, RFC 3339
 | `use_at_epochs` | epoch id[] | legacy: read, never written, decides nothing (§8.2) |
 | `stage_notes` | string | instructions for building the location's 3D room (§9.3) |
 | `layouts` | object | layout ID → `{ name?, set?, off?, private_to? }`. Within `set`, each object ID identifies a box, cylinder, cone, sphere or group (§10.5). |
-| `cameras` | object | camera id → `{ name?, position_m?, rotation_deg?, lens?, off?, private_to? }`, `lens` `{ focal_mm?, aperture?, focus_m? }`; `private_to` `{ scene, block }` (§10.5) |
+| `cameras` | object | camera id → `{ name?, notes?, position_m?, rotation_deg?, lens?, off?, private_to? }`, `notes` an optional plain-text string, `lens` `{ focal_mm?, aperture?, focus_m? }`; `private_to` `{ scene, block }` (§10.5) |
 | `camera_views` | object | Camera view id `view_<n>` → `{ layout, camera_id }`, both required (§10.5) |
 | `prompts.reference` `prompts.sheet` `prompts.view_<n>` `creator_notes` `picks.sheet` `media` `preview` | | |
 | `render_stage` | enum | `prototype` `final`; the stage this version's renders are asked at, `prototype` where absent or of another shape; a stored `draft` is read as `prototype` and logged as legacy, never newly written (§9.0; 7 December 2026) |
@@ -5136,6 +5270,8 @@ A folder cascades nothing but its `visual_style` and its `epoch`: it carries no 
 | `beats` | array of objects | each `{ id?, position?, description?, duration_sec? }`; `id` a stable string unique within the block; `position` `before_dialogue` · `during_dialogue` · `after_dialogue` (§10.3) |
 | `subtitles` | array of objects | each `{ position?, text?, duration_sec? }`; `position` as a beat's (§10.3) |
 | `output_duration_sec` | number | greater than zero; absent, the application's rule decides |
+| `overlap_ms` | number | finite and greater than zero; applied up to the prior block's length within the scene (§10.3) |
+| `overlap_cut` | string | `j_cut` (default) · `l_cut`; unknown values kept and read as `j_cut` (§10.3) |
 | `lang` | BCP 47 | the language the dialogue is spoken in; absent, the project's (§10.3) |
 | `prompts` | object | `first_frame`, `last_frame`, `clip`: each a prompt `{ positive?, negative?, notes?, created?, plugin?, writer?, for_model?, type?, answers?, own? }` — a frame's `type` the picture's type the person chose, the shot's its shot type, `answers` the place's questions' answers, `own` the person's choice of *I'll write my own* (5 December 2026) —, the shot prompt also `spans?` `{ blocks }`, `speech?` (`lines` · `reference` · `consolidated`, 11 December 2026), `planner?` and `over?` (§9) |
 | `updated` | RFC 3339 | when the block's text last changed (§10.3) |
@@ -5230,7 +5366,7 @@ the-cartographer/
     ch_main-hero_base_john123_v1.json
     ch_main-hero_base_maria_v1.json
     ch_main-hero_base_official.json
-    cm_ch_main-hero_maria.json
+    maria/picks.json
     lo_archive_base_john123_v1.json
     lo_archive_mid-war_john123_v1.json
     pr_chart_base_john123_v1.json

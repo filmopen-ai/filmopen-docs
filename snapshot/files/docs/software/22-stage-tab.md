@@ -77,7 +77,7 @@ location's effective content: the usable entries (neither deleted nor archived) 
 epoch's overlay that names none offers the base's and one whose array is its own offers its own. Each is a 120 × 96 px
 thumbnail — the media's thumbnail, else the picture, else an icon with its name, which also stands in for a picture that
 cannot be drawn, its failure logged — with a checkbox on its corner
-(`stage.panel.picture.<n>`) and the word *Location sheet*, *Reference* or *Element*, all checked at first and kept while the
+(`stage.panel.picture.<n>`) and the word *Location sheet*, *Reference* or *Element* — an element's followed by its tag, *Element @lectern* —, all checked at first and kept while the
 panel stands; checkboxes are kept in the panel. **Notes for the AI assistant** (`stage.panel.notes`) is a multiline
 field below the pictures, filled from the effective location's `stage_notes`. Leaving the field or the tab saves
 edited text to the displayed version. Clearing the field writes an empty string, including where an epoch
@@ -142,6 +142,12 @@ A capture uses light grey and the opaque clay materials.
 
 
 ### 22.2 Objects and cameras, selected, moved and saved
+
+A saved camera's card shows its purpose in multiline *Camera notes* (`camera.notes`), read from the raw camera record.
+Notes are editable on the Location tab only, committed on leaving the field or card through the buffered patch of
+`cameras.<id>.notes` alone. Empty text is stored as an empty string. A notes-only edit keeps a positionless camera
+positionless. Scene shows the same field read-only with `AppColors.locked`; geometry copies preserve its notes.
+`stage.camera.notes` logs the camera, old and new text, decision, outcome and elapsed milliseconds beside the patch logs.
 
 **The viewport tools** float over the rendered canvas. The upper bar joins the Layout chooser with Capture, the Undo icon and the trash. The camera and object cards follow below at the same width and spacing. The object card holds the
 Object chooser reading *Select object* when nothing is selected and adds the selected object's fields when there is a selection. The stack
@@ -344,6 +350,14 @@ Enter or focus loss saves a nonblank name and Escape cancels. The fixed Blueprin
 have no rename action.
 The see-through switch and a number sign share the row of a perspective camera. The number sign opens number fields.
 **The see-through switch** (`stage.view.transparent`, *Show objects see-through* / *Show objects solid*) draws every object of the camera view at half opacity, as a Blueprint draws them — a capsule's and a face disc's primitives included, a posed mannequin as the Blueprint draws it — so that a camera moved behind a wall still sees the set; pressed again, the objects are solid. It is a view setting of the open tab, never written; captures and renders are never see-through, and in a Blueprint the switch stands disabled in the view card's header, its tooltip *A Blueprint already draws objects see-through*. The pane builders take the opacity as `objectOpacity`, through the Location's and the Prop's adapter as through the Scene's pane.
+**The picture switch** (`stage.view.rendered`, *Show the rendered picture behind the figures* / *Show the clay set*) stands beside the see-through switch on a Location's and a scene's camera view, and draws, in place of the clay set, the location's rendered picture of that layout through that camera — its Camera view's take in use (§9.0): the pick, else the first usable take — with the view's other layers over it: on a scene, its characters and props, as capsules or mannequins, never hidden by what stands in front of them, so a figure behind a lectern is drawn over it. The picture is placed as the set picture it was rendered from was drawn, at the film's frame: centred, its longer side the pane's longer side (`backdropRect`), so the clay's own projection falls on it. The objects are drawn solid and sharp over it — the see-through switch and depth of field give way while it shows — and the sky is left out. It is a view setting of the open tab, never written. Where the Camera view of the layout and camera on screen holds no usable take, or none names them, the switch stands disabled with *No rendered picture of this camera: render its Camera view on the location's Edit tab*; in a Blueprint, *A Blueprint has no rendered picture: look through a camera*; a Prop has none. A picture that cannot be read draws nothing behind the figures, the set left out still, and the log says why once per picture in the open canvas; pressed again, the switch brings the clay back. While the picture shows, the undrawn set cannot be selected, and its cage and handles are released; figures and props remain selectable. The hosts offer the picture through `StageCanvasSlots.backdrop`, read by `StageBackdropReader`, which logs each new answer once.
+A Camera view take uses the existing media freshness status (§6.9). A render becomes outdated when the location's
+content time (including camera or set edits) is later than its request's `asked_at` or a later `checked_at`, compared
+to the second. All location content edits count; freshness does not compare individual camera fields. Inherited takes
+compare the selected base's time. Recorded sources, prompts, stage and inputs retain the ordinary media rules;
+a non-render record stays current, and a missing render record or render time is unknown. The location's Camera
+card wears the ordinary red outdated outline, and the picture switch's tooltip says *Outdated*. An outdated picture
+remains available to draw; its freshness and reason are logged with the backdrop read.
 The four-way Move icon on that face returns to the pads (`stage.camera.controls.mode`). The numeric face shows
 X, Y, Z (m), Turn, Tilt, Roll (°),
 Focal length (mm), Aperture and Focus (m). The fields use their exact paths under `cameras.<id>`. A box commits
@@ -526,12 +540,23 @@ it (`StageEdit.withColours`).
 
 **The first camera.** A set that holds a live object has a public camera: the writer adds `default`, with no position, where a
 write leaves none. **A camera with no `position_m`** is the front view fitted to the set it shows, at the film's frame
-(`projectFrame`), 85 mm (`readCamera(record, fitted:)`, `StageRead.fittedCamera`); it stays right as the set grows. The first
-write of any of its values — a drag, a typed box, the lens — stores that pose whole first (`storeFittedCamera`), then the
-edit; *Add Camera* looking through it copies that pose with the fitted lens, the source left
+(`projectFrame`), 85 mm (`readCamera(record, fitted:)`, `StageRead.fittedCamera`); it stays right as the set grows.
+Its first geometry or lens edit — a drag, a typed coordinate or the lens — stores that pose whole first
+(`storeFittedCamera`), then the edit; *Add Camera* looking through it copies that pose with the fitted lens, the source left
 as it was. **The last camera**: the camera menu's delete of the set's last readable public camera is refused with *We need at
 least one default camera created. Click the trash can to delete the whole 3D set if you don't want it.* — nothing
 deleted, no dialog.
+
+Picture writers receive the `id`, `name` and `notes` of camera objects from the existing source and context only where
+the camera is public, not `off` and has non-empty purpose notes. This descriptive projection leaves camera geometry
+out of the writer's input and omits `cameras` entirely where no camera qualifies. A location without notes changes
+no prompt. A frame's Basic writer includes the kept camera words beside the block it serializes. Where these words
+are handed, Smart's instructions explain in one sentence that `cameras` describes what each kept camera is for, by
+its notes.
+
+The stock *Create my 3D set* action writes one sentence in the `notes` of each camera it makes, explaining
+what that camera is for. *Create my 3D set*, *Change my 3D set* and the scene blocking action judge a camera
+by its notes where present, otherwise by its name.
 
 ### 22.3 Capture
 
@@ -623,8 +648,11 @@ draws a layout of a location version through a camera into the `set_views` of th
 asked with the pane equal to the frame (no crop) and no depth of field, through `run`; it writes the destination's
 `set_views` entry alone — where the location is its own destination, that entry and nothing else of it. Every call
 draws again; nothing is reused, retried or cleaned up. `render` answers the Camera view's picture in use and draws
-nothing (`not-rendered` without one, `no-camera-view` with no view of the pair); `ids` and `depth` are refused
-`not-built`; a drawing asked for a film that is not the one open — another film, or one the person closed
+nothing (`not-rendered` without one, `no-camera-view` with no view of the pair); `ids` draws the same frame as a
+flat pass and `depth` as a depth pass (§21, through `passes`), kept and logged as a clay drawing is, the frame's read
+naming its `pass`. The `ids` PNG keeps uncovered pixels transparent (alpha 0) and covered pixels opaque in their
+stored object colour; ordinary clay still lays its clear sky over `#e6e6e6`. The existing `stage.capture.png` line
+names the background, encoding and reason for that choice. A drawing asked for a film that is not the one open — another film, or one the person closed
 (`isCurrent`) — is refused `identityChanged` before anything is resolved or drawn. Without the stage the default answers *not available*.
 
 ### 22.4 What it logs
@@ -636,6 +664,13 @@ Everything is logged whole, and nothing is masked:
   `cameraFrom`, `layoutSelection`, `unavailable` and the decision (`pair`, or `no-frame` with why), and the answer —
   the blocks the anchor walks read stand once as `anchorBlocks`, and a camera's or a staging's walk that read the same
   says `as anchorBlocks` in their place; within a read batch (§6.2) a scene's read is made once;
+  the walk staging and camera both took is a top-level `walk` — `id`, `before`, `adds`, `steps` and `why` —, the
+  trail's two `anchors.steps` and staging's `layers` saying `as walk` and both `skipped` lists keeping only their
+  entries that are no step: a walk's steps before its block are the same for every block asked after it, so each
+  block's are written once per batch and log destination, in `adds` on the first completed walk past it, and a
+  line's walk is the `adds` of every line of its `id` up to it, taken to `before`, then its own block's `steps`
+  (`why` says how `layers` and `skipped` come back); outside a batch, and after a roll or an added sink, a line's
+  `adds` holds every step before its block;
   `stage.set.draw.start` — both stems, `group: set_views`, the layout, the camera, the output, the size and where it
   came from, `explicit` and `from` (`public` or `explicit_record`); `stage.set.draw.done` — the reference, the job, the
   PNG's bytes and SHA-256, `reused: false` and why, ms; `stage.set.draw.refused` — the code, the reason, the trail, ms;
@@ -764,6 +799,7 @@ Everything is logged whole, and nothing is masked:
 - `stage.view.transparent` at each press of the see-through switch: the scope, the view, from, to, whether it applies
   (a camera view) and the decision; then `stage.view.transparent.done` from the frame that drew it, with the state
   reached, the objects' opacity and ms — or `.failed` with why, where the tab went before that frame.
+- `stage.view.rendered` at each press of the picture switch: the scope, the view, from, to and the picture offered (the Camera view, its take's reference, layout, camera and frame) or why none; `stage.view.backdrop` once per picture drawn, with where it is placed and the pane's size, and `stage.view.backdrop.failed` with the error where it cannot be read; `stage.backdrop.read` at each new answer of the reader: the scope, the source, layout and camera, the location's Camera views, the view and take found, how the take was chosen, whether its file was reached, the frame and the decision.
 - `stage.key.undo` at each Ctrl+Z (⌘Z) inside the tab: the scope, the view, the version, the focused widget's type, the
   key, `canUndo`, the outcome (`undone`, `nothing`, `readOnly`, `none` where the tab has no *Undo*, or `text box`), the decision and ms; then the host's own
   `stage.undo.*` lines, as for the button.

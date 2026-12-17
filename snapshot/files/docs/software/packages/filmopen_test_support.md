@@ -4,11 +4,11 @@
 
 The fixtures every package's tests share: `loadFixture` and `fixtureSource` build a tiny in-memory project from a list of stems and the fields that matter, `readOnlySource` wraps one as a project nobody may write, `sampleAssetsRoot` finds the repository's `assets/sample` folder from wherever the runner started, and `foldersFixtureFiles` is a script on folders with everything a reader has to report: mixed children four deep, a pinned entry, a second listing, a cycle, a bare tag, an entry of another type, one that names nothing, another author's folder, a folder's cue, and a folder and a scene that no list names. `decodeWithoutBlockTimes` reads a project document without the `updated` the writer stamps on each block of its script, for a test that compares a script's blocks whole. Beside them, `CountingSource` wraps a source and counts what an act asks of it — the reads, writes, deletes and listings — with the chain of `filmopen_*` packages each call came through.
 
-**pure Dart.** 4 files, 359 lines under `lib/`; 0 tests in 0 files. Barrel: `lib/filmopen_test_support.dart`.
+**pure Dart.** 4 files, 473 lines under `lib/`; 0 tests in 0 files. Barrel: `lib/filmopen_test_support.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `BatchStem`, `CommentaryStem`, `FileNameParser`, `FilmProject`, `MediaLocation`, `MemoryProjectSource`, `OfficialStem`, `ProjectSource`, `VersionStem`, `documentPath`, `projectManifestFileName`
+- **filmopen_format** — uses `BatchStem`, `FileNameParser`, `FilmProject`, `MediaLocation`, `MemoryProjectSource`, `OfficialStem`, `PicksStem`, `ProjectSource`, `UnknownName`, `VersionStem`, `documentPath`, `projectManifestFileName`
 - **filmopen_store** — uses `ProjectLoader`
 
 ## Used by

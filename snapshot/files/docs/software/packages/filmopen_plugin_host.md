@@ -4,7 +4,7 @@
 
 Acyclic nested adapter calls have no frame-depth ceiling. Model completions have no per-frame slot limit; they wait FIFO for a place in the native runtime table64 before price admission or provider dispatch. Stop or their caller ending cancels that wait. Other calls beyond the available native places answer `engine`, logged as `plugins.failed`. Ownership, cycle checks, cancellation and usage admission still apply. Call logs carry parent, depth, function, identity and elapsed time; completion logs retain the running count and full values.
 
-**Flutter.** 71 files, 35,993 lines under `lib/`; 2645 tests in 184 files. Barrel: `lib/filmopen_plugin_host.dart`.
+**Flutter.** 71 files, 36,515 lines under `lib/`; 2696 tests in 188 files. Barrel: `lib/filmopen_plugin_host.dart`.
 
 ## Depends on
 
@@ -17,9 +17,9 @@ Acyclic nested adapter calls have no frame-depth ceiling. Model completions have
 - **filmopen_jobs** — uses `JobAction`, `JobPhase`, `JobUnavailable`, `JobView`, `ProducedItem`, `describeJobError`
 - **filmopen_platform** — uses `AudioFormat`, `AudioRecording`, `AudioSource`, `CredentialHealth`, `CredentialStore`, `CredentialStoreUnavailable`, `JsonAssetSource`, `VoicePlayback`, `WebRtcAudioDirection`, `WebRtcAudioEvent`, `WebRtcAudioEventKind`, `WebRtcAudioException`, `WebRtcAudioPeer`, `WebRtcAudioProblem`, `WindowsVoicePlayback`, `appendDeveloperLine`, `createDeviceWebRtcAudioPeer`, `developerLogPath`, `pluginDataDirectory`, `readEnvironment`
 - **filmopen_plugins** — uses `ActionSpec`, `CallId`, `EntityHook`, `KeyId`, `KeySlot`, `OfferSpec`, `PlatformHook`, `PluginApi`, `PluginArchive`, `PluginFolder`, `PluginIssue`, `PluginManifest`, `PluginModelRow`, `PluginPackage`, `PluginProblem`, `PluginStrings`, `RequirementOutcome`, `SettingScope`, `SettingSpec`, `SettingType`, `SharedOnlyRefused`, `SharedOnlyStub`, `SharingOperation`, `SourcePluginPackage`, `VariantFit`, `checkPackage`, `installStockPlugins`, `isPluginText`, `namesEveryObjectHas`, `plugInsMayCall` and 3 more
-- **filmopen_render** — uses `BackendRenderManager`, `MemoryRenderJournal`, `RenderBackend`, `RenderCall`, `RenderCancelState`, `RenderCandidate`, `RenderCapacity`, `RenderDestination`, `RenderDestinationKind`, `RenderFactsBackend`, `RenderFailed`, `RenderIssue`, `RenderJob`, `RenderJournal`, `RenderManager`, `RenderNotReady`, `RenderOptions`, `RenderOrigin`, `RenderOutcome`, `RenderOutput`, `RenderPending`, `RenderPhase`, `RenderProvidersBackend`, `RenderQuote`, `RenderRequest`, `RenderResource`, `RenderRoute`, `RenderServicePhase`, `RenderSettlementBackend`, `RenderSetupBackend` and 20 more
-- **filmopen_state** — uses `AccountAuthentication`, `AccountSnapshots`, `AssistantAction`, `AssistantAnswers`, `AssistantApply`, `AssistantApplyKind`, `AssistantCatalog`, `AssistantCatalogRefused`, `AssistantChoice`, `AssistantLevel`, `AssistantMessageRow`, `AssistantModelChoice`, `AssistantModelSelection`, `AssistantNeeds`, `AssistantOffer`, `AssistantOpening`, `AssistantOpeningPicture`, `AssistantPick`, `AssistantPicture`, `AssistantPreferences`, `AssistantPreview`, `AssistantQuote`, `AssistantReply`, `AssistantRequest`, `AssistantResume`, `AssistantRunsWith`, `AssistantService`, `AssistantSession`, `AssistantSessionBackend`, `AssistantSourceBinding` and 187 more
-- **filmopen_store** — uses `AppLog`, `Guards`, `LogCited`, `LogLevel`, `PluginOutputException`, `PluginRun`, `ProjectWriter`, `ReadBatch`, `UsageLog`, `UsageLogUnavailable`, `renderUsageTerminalId`, `rfc3339Now`
+- **filmopen_render** — uses `BackendRenderManager`, `MemoryRenderJournal`, `RenderBackend`, `RenderCall`, `RenderCancelState`, `RenderCandidate`, `RenderCapacity`, `RenderDestination`, `RenderDestinationKind`, `RenderFactsBackend`, `RenderFailed`, `RenderIssue`, `RenderJob`, `RenderJournal`, `RenderManager`, `RenderNotReady`, `RenderOptions`, `RenderOrigin`, `RenderOutcome`, `RenderOutput`, `RenderPending`, `RenderPhase`, `RenderProvidersBackend`, `RenderQuote`, `RenderRequest`, `RenderResource`, `RenderRoute`, `RenderServiceDoneBackend`, `RenderServicePhase`, `RenderSettlementBackend` and 22 more
+- **filmopen_state** — uses `AccountAuthentication`, `AccountSnapshots`, `AssistantAction`, `AssistantAnswers`, `AssistantApply`, `AssistantApplyKind`, `AssistantCatalog`, `AssistantCatalogRefused`, `AssistantChoice`, `AssistantLevel`, `AssistantMessageRow`, `AssistantModelChoice`, `AssistantModelSelection`, `AssistantNeeds`, `AssistantOffer`, `AssistantOpening`, `AssistantOpeningPicture`, `AssistantPick`, `AssistantPicture`, `AssistantPreferences`, `AssistantPreview`, `AssistantQuote`, `AssistantReply`, `AssistantRequest`, `AssistantResume`, `AssistantRunsWith`, `AssistantService`, `AssistantSession`, `AssistantSessionBackend`, `AssistantSourceBinding` and 191 more
+- **filmopen_store** — uses `AppLog`, `Guards`, `LogCited`, `LogLevel`, `PluginOutputException`, `PluginRun`, `ProjectWriter`, `ReadBatch`, `UsageLog`, `UsageLogUnavailable`, `logStep`, `renderUsageTerminalId`, `rfc3339Now`, `stepLevel`
 - **filmopen_machine** — uses `MachineReader`
 - **filmopen_account (dev)** — uses nothing by name the digest could see
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
@@ -50,6 +50,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `KeyRecordSource`** — The records Provider keys keeps of each key, as the plug-in host reads them.
   - `static String? Function(String name)? reader` — The record Provider keys keeps under a preference's [name] (`providerKeys.<owner>/<slot>`), or null for none; unset, the preferences answer.
 
+### `lib/src/render_events_log.dart`
+
+- **function** `void logRenderEvent(String event, Map<String, Object?> data)` — Writes one of the render manager's events to the log at [renderEventLevel] (§6.15, §6.2).
+- **function** `LogLevel renderEventLevel(String event, Map<String, Object?> data)` — The level of a render manager's event: a refusal, a failure or an entry dropped unread is a warning; the request as sent and the final answer as received — succeeded or failed, its code and words whole — are verbose (…
+
 ### `lib/src/stock_assistant_name.dart`
 
 - **function** `Future<String?> stockAssistantName(JsonAssetSource stock)` — The stock assistant's name as its plug-in gives it, read from the bundled plug-ins: its manifest's `name`, a key in its English strings or the name itself; null where the bundle holds no `fo-assistant` manifest.
@@ -64,9 +69,9 @@ Files under `lib/` the barrel does not reach; nothing outside the package may im
 - `lib/src/assistant_policy.dart`: `AssistantCallPolicy`
 - `lib/src/assistant_voice_host.dart`: `installAssistantVoiceService`, `_voiceProviders`, `hasVoiceRoute`, `_HostNativeConversation`, `_HostVoiceService`, `_OpenStage`, `_FinishingVoiceSession`, `VoiceFunding`, `readVoiceFunding`, `credentialCode`, `voiceBindingFor`
 - `lib/src/busy_wait.dart`: `BusyWait`
-- `lib/src/capability_args.dart`: `capabilityInterfaces`, `promptTargets`, `promptWriterFields`, `CapabilityRefused`, `capabilityArgs`, `_block`, `_shot`, `_frames`, `_timing`, `_promptNotes`, `_withNotes`, `_promptContext`, +3
+- `lib/src/capability_args.dart`: `capabilityInterfaces`, `promptTargets`, `promptWriterFields`, `CapabilityRefused`, `capabilityArgs`, `_block`, `_shot`, `_frames`, `_timing`, `_promptNotes`, `_withNotes`, `_promptContext`, +4
 - `lib/src/container_capture.dart`: `ContainerShapeRefused`, `ContainerCapture`
-- `lib/src/create_runtime_io.dart`: `createPluginRuntime`, `installAssistantService`, `refreshAssistantReadiness`, `serverReportLevel`, `_troubleEvents`, `startServers`, `pluginsSettled`, `_failure`, `startRenders`, `pokeLendingSupplier`, `_createAgentRenderFolder`, `_journal`, +1
+- `lib/src/create_runtime_io.dart`: `createPluginRuntime`, `installAssistantService`, `refreshAssistantReadiness`, `serverReportLevel`, `_says`, `_paidFor`, `_troubleName`, `_troubleEvents`, `startServers`, `pluginsSettled`, `_failure`, `startRenders`, +4
 - `lib/src/ctx_doors.dart`: `_thinkingNote`, `_busyRetryFunctions`, `KeyCandidate`, `PluginCaller`, `CtxDoors`, `_keyRecord`, `keyRecordOf`, `keyIsStored`, `readStoredKey`, `keyLastFour`, `_granting`, `_Placing`, +3
 - `lib/src/dev_folder.dart`: `DevFolderReader`, `DiskDevFolderReader`, `DevFolderProblem`, `DevFolderUnread`, `DevelopmentFolder`
 - `lib/src/dev_run.dart`: `DevRun`, `DevLog`, `DevLogFile`, `DevBenchRun`, `DevBenchCall`, `DevBenchCapability`, `DevSubmission`, `DevBenchSubmit`, `DevBench`
@@ -90,7 +95,7 @@ Files under `lib/` the barrel does not reach; nothing outside the package may im
 - `lib/src/package_installer.dart`: `_FileStamp`, `_Verification`, `PackageReading`, `_Home`, `PackageInstallRefused`, `PackageInstaller`, `packageGpuVariable`, `_safe`, `PackageFetch`, `PackageSpawn`, `spawnPackageDownload`, `runPackageDownloadHere`, +6
 - `lib/src/picture_fetch.dart`: `_PictureRefused`, `_PictureDigest`, `fetchAssistantPicture`, `_pictureKind`
 - `lib/src/place_setup.dart`: `PlaceSetupFrom`, `PlaceSetup`, `PlaceSetupRule`, `stacksEngineOf`, `PlaceSetups`
-- `lib/src/plugin_call_runner.dart`: `CallDoors`, `CallMode`, `Turns`, `_PromptGate`, `CallFrame`, `_RuntimeTurn`, `PluginCallRunner`, `_slotLevel`
+- `lib/src/plugin_call_runner.dart`: `CallDoors`, `CallMode`, `Turns`, `_CountGate`, `_RouteWaiter`, `CallFrame`, `_RuntimeTurn`, `PluginCallRunner`, `_slotLevel`
 - `lib/src/plugin_choice.dart`: `PluginChoice`, `choosePlugin`, `stockPromptWriter`, `OfferedWriter`, `PromptWriterOrder`, `promptWriterOrder`, `promptWritersOf`, `writerNamesModel`, `_promptWritersOf`, `_Candidate`, `_rank`, `_because`
 - `lib/src/plugin_data_files.dart`: `PluginDataFiles`
 - `lib/src/plugin_lifecycle.dart`: `LifecycleOperation`, `LifecycleCheck`, `_Stem`, `PluginLifecycles`
@@ -105,13 +110,12 @@ Files under `lib/` the barrel does not reach; nothing outside the package may im
 - `lib/src/provider_end.dart`: `providerEndConfirmed`
 - `lib/src/realtime_io.dart`: `connectRealtime`, `_NoRedirects`, `_SocketWire`
 - `lib/src/realtime_pricing.dart`: `RealtimePricing`
-- `lib/src/realtime_protocol.dart`: `RealtimeProtocol`, `RealtimeWire`, `VoicePreparation`
+- `lib/src/realtime_protocol.dart`: `openAiTranscription`, `RealtimeProtocol`, `RealtimeWire`, `VoicePreparation`
 - `lib/src/realtime_session.dart`: `_PlayedItem`, `NativeVoiceSession`
 - `lib/src/realtime_transcript.dart`: `RealtimeTranscript`
 - `lib/src/realtime_webrtc.dart`: `realtimeLoggedEvents`, `VoiceTrace`, `connectOpenAiWebRtc`, `connectOpenAiWebRtcOnCredit`, `_connect`, `_body`, `_refusalCode`, `_WebRtcWire`
 - `lib/src/recommend_rows.dart`: `_recommendMediaByTag`, `_imageMedia`, `_recommendMediaOf`, `_recommendMediaKeys`, `_recommendRows`, `_renderRow`, `_recommendBasis`
 - `lib/src/render_backend.dart`: `RenderJobCall`, `renderJobCalls`, `RenderJobCaller`, `PluginRenderBackend`, `quoteForPlugin`, `quoteFromPlugin`, `_Unkept`, `_StagedItem`, `_SetupRead`
-- `lib/src/render_events_log.dart`: `logRenderEvent`
 - `lib/src/render_inputs.dart`: `RenderInputsRefused`, `RenderInputs`
 - `lib/src/render_journal_file.dart`: `FileRenderJournal`
 - `lib/src/render_request.dart`: `PreparedRender`, `_copyOf`, `_withoutGrants`, `_references`, `RenderPreparation`, `prepareRender`, `_seedOf`, `_inputsOf`

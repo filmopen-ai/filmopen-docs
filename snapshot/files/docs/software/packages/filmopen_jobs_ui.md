@@ -4,12 +4,12 @@
 
 How a job looks: one row for a `JobView` — its name, its sentence, its progress and its actions — and the rail's *Activity* page, which shows this device's usage (a section the application hands in as a builder, since this package does not import the keys'), then what is being added to the open film, from the insertion service, together with application-supplied unplaced attention, and under them, while any is or a sign-in waits, *Syncing*: every sync job of the open film, from the sync service, in every phase, each row in full with its sentence and its actions — *Retry*, *Stop*, *Sign in* with its wait and *Cancel*, *Dismiss finished* — logged `activity.sync.rows` with each row's actions as they change. The additions and the sync rows are drawn through one row logic of the package's own (`job_lists.dart`, not exported), and taken as one list; a waiting or parked upload's sentence names the owner from the film's Cloud identity where the owner's storage is full. The project page's *Share* dialog draws no job. A feature package: it draws `JobView`s and sends `JobAction`s, knows nothing of the journal.
 
-**Flutter.** 5 files, 764 lines under `lib/`; 68 tests in 4 files. Barrel: `lib/filmopen_jobs_ui.dart`.
+**Flutter.** 5 files, 769 lines under `lib/`; 68 tests in 4 files. Barrel: `lib/filmopen_jobs_ui.dart`.
 
 ## Depends on
 
 - **filmopen_jobs** — uses `JobAction`, `JobPhase`, `JobView`, `describeJobError`
-- **filmopen_state** — uses `BatchSelection`, `NavIndex`, `browserProvider`, `insertionServiceProvider`, `kFilmOpenDomain`, `navIndexProvider`, `projectClosedProvider`, `projectProvider`, `syncJobsProvider`, `syncServiceProvider`, `syncStatusProvider`
+- **filmopen_state** — uses `BatchSelection`, `Function`, `NavIndex`, `browserProvider`, `insertionServiceProvider`, `kFilmOpenDomain`, `navIndexProvider`, `projectClosedProvider`, `projectProvider`, `syncJobsProvider`, `syncServiceProvider`, `syncStatusProvider`
 - **filmopen_store** — uses `AppLog`, `LogLevel`
 - **filmopen_insertion** — uses `Function`, `InsertionService`, `producerFailureOf`, `producerJobKind`
 - **filmopen_ui** — uses `Breakpoints`, `ChromeClearance`, `EmptyState`

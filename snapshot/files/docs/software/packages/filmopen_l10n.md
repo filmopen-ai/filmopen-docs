@@ -4,11 +4,11 @@
 
 Every user-facing string of FilmOpen, **one ARB file per language** (`lib/l10n/app_en.arb`, English, the one language until the language pass), the generated `AppLocalizations`, and `labels.dart`, which turns the format's codes (warning kinds, account problems, field names) into sentences and gives widgets `context.l10n`.
 
-**Flutter.** 4 files, 54,212 lines under `lib/`; 123 tests in 29 files. Barrel: `lib/filmopen_l10n.dart`.
+**Flutter.** 5 files, 55,847 lines under `lib/`; 130 tests in 31 files. Barrel: `lib/filmopen_l10n.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `AccountAuthProblem`, `ChildEntry`, `ChildProblem`, `Deliverable`, `EntityType`, `ExactDecimal`, `FileNameParser`, `MoneyBasis`, `Pick`, `PickReason`, `ProblemKind`, `ProjectKind`, `ProjectWarning`, `ResolutionProblem`, `SetOutput`, `UsageStatus`, `VersionStem`, `WarningKind`, `computeSessionEntry`, `conversationCaptionsEntry`, `conversationEntry`, `spokenLanguagePrimary`, `spokenLanguageTable`, `unmarkedFailure`
+- **filmopen_format** — uses `AccountAuthProblem`, `Author`, `ChildEntry`, `ChildProblem`, `Deliverable`, `EntityType`, `ExactDecimal`, `FileNameParser`, `MoneyBasis`, `Pick`, `PickReason`, `ProblemKind`, `ProjectKind`, `ProjectWarning`, `ResolutionProblem`, `SetOutput`, `UsageStatus`, `VersionStem`, `WarningKind`, `computeSessionEntry`, `conversationCaptionsEntry`, `conversationEntry`, `spokenLanguagePrimary`, `spokenLanguageTable`, `unmarkedFailure`
 
 Third-party: flutter_localizations, intl.
 
@@ -35,7 +35,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `AppLocalizations get l10n`
 - **function** `String exactDecimalText(ExactDecimal amount)` — Writes every significant decimal without rounding or a decimal-place limit.
 - **extension `Labels`** — Language-independent text handling of the model's vocabulary.
-  - `String autopilotPlanPickText(String stem)` — Names the exact container version to inspect and Pick before planning.
+  - `String authorLabel(String handle, {required String? localId, Map<Object?, Object?> members = const {}})` — Names a member's local author by the member, this device's by its local label, and another's by its prefix.
+  - `String autopilotPlanPickText(String stem, {required String Function(String handle) author})` — Names the exact container version to inspect and Pick before planning, its author as [author] labels it (§9.2).
   - `String assistantImageRefusal(String code)` — Names the object, model and route that refused an assistant opening.
   - `String movieFindingLabel(String code, String why)` — A finding of the movie's check in words (Software Specification §19.17), by its code and why; an unknown code as it is.
   - `String typeLabel(EntityType type)`
@@ -53,14 +54,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String setOutputLabel(SetOutput output)` — The person's word for what a set token draws (§10.5), in its name: `Default · Front door · shaded clay`.
   - `String deliverableLabel(Deliverable deliverable)`
   - `String tagHeldBy(String tag, EntityType holderType, String holderName)` — Why a new object's [tag] is refused where an object of another type, [holderType] named [holderName], holds it (§5.2).
-  - `String warningText(ProjectWarning warning)` — A warning as one sentence, prefixed with its file when it has one.
+  - `String warningText(ProjectWarning warning, {String Function(String handle) author = _asIs})` — A warning as one sentence, prefixed with its file when it has one; an author named as [author] labels it (§9.2).
   - `String pickReasonText(PickReason reason)` — Why a version is the one in use (§6.1 step 2), as a few words.
   - `String? childProblemText(ChildEntry entry)` — What a reader reports about an entry of a `children` list (Project Specification §8.5), as the reason on its flagged row.
   - `String playbackFailureText(String code, String cause)` — Why playback stopped, from the engine's `playback` failure code (§19.7): a sound output that could not be opened (`audio_open_failed`, §19.16) is said in words with the device's error, any other code in the general se…
   - `String messagingRefusalText(String code)` — Why the website refused a message kept in the outbox or a read mark (§25).
   - `String restoreRefusalText(String code)` — Why a Restore from the recycle bin wrote nothing, from its fixed code (`RestoreRefused`, Project Specification §7).
   - `String sessionReviewAnswerText(String outcome, String? code)` — What an item's row says after a press on an assistant session's review page (§9.3), from [SessionReview]'s outcome and code, or the page's own `unsaved` where the item's edits could not be written first.
-  - `String problemText(ResolutionProblem problem)` — Why a reference is unresolved, as one sentence.
+  - `String problemText(ResolutionProblem problem, {String Function(String handle) author = _asIs})` — Why a reference is unresolved, as one sentence; an author named as [author] labels it (§9.2).
   - `String keyCheckText(String? code, String platform, {bool kept = true})` — Why a step of the account sign-in failed, as one sentence.
   - `String keyRejectedText(String? code, String platform, {bool kept = true})` — The sentence under a refusal: a 403 is a key the platform knows, which it refused the check.
   - `String get speechKeysPlace` — Where the speech services' keys are entered: each on its provider plug-in's page, under Settings → Plugins (§6.7); [speechKeyPlace] names the page where the caller knows the provider.
@@ -90,6 +91,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `List<String> treatmentSuggestions(String path)` — The words a treatment's primary leaf [path] suggests (Project Specification A.11), in their order; none for another path.
   - `String serverPhaseText(String phase, String provider, {int? startupCapMinutes, String? startupEndReason})` — A server session's state in the person's words, including why its startup ended (§6.15).
   - `String serverRefusalText(String code)` — Why the server sessions refused an action before anything was asked (§6.15), from `ServerSessionRefused`'s code.
+  - `String autopilotServerRefusalText(String code, String provider)` — A server line's refusal in words: the starter's own codes, then the provider's problems by code (§9.3).
   - `String serverProblemText(String code, String provider)` — A server's last problem said by its code, with timeout and cancellation distinguished.
   - `String usageBasisLabel(MoneyBasis basis)` — Where a use's counted cost comes from, in Activity's Usage (§6.7, `basis`).
   - `String usageStatusLabel(UsageStatus status)` — A call's state in Activity's Usage (§6.7, *One call's records*).
@@ -108,14 +110,19 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **extension `JobViewText`** — Jobs expose codes and phases; localization never needs their records.
   - `String jobStateText(String code, { required String phase, String name = '', bool sending = false, bool receiving = false, String? syncOutcome, bool…` — The state sentence for [code], falling back to the phase's receiving, sending or addition words.
   - `String? renderPhaseText(String code)` — Where a render is, on its job's tile (§9.3), by the render's own phase while its job works; null for any other code, which the job's own words say.
-  - `String renderEndedText(String code, {String? detail, bool retry = false})` — Explains a render's end and warns when Retry sends another render.
+  - `String renderEndedText(String code, {String? detail, bool retry = false, bool moderation = false})` — Explains a render's end and warns when Retry sends another render.
   - `String jobActionText(String code)` — The offered action's localized words, with Continue for an unknown action.
   - `String queueRefusalText(String code, {String? plugin})` — A render queue item's refusal, or a queue action's (§6.15), as a sentence: the pass's and the codec's kebab-case codes and the insertion's camelCase ones in one table, a code it does not know shown as it is.
   - `String compareStoppedText(String code)` — Why a comparison stopped part-way (§9.3), from `CompareRefused`'s code, as the lower-case clause that ends [renderCompareStopped]; any other code is the insertion's, said as a queue refusal is ([queueRefusalText]), it…
   - `String renderClipLineTooLongText(String line, num seconds, String model, num max)` — A shot's line longer than the receiving way takes (§6.15), as the render dialog and the Workflow say it: [seconds] and [max] with two decimals at most, so that a line a hair over never reads as equal to its ceiling.
-  - `String workflowRenderReasonText(String code, String? platform, {Map<String, Object?>? detail})` — Why a checked render was refused, naming the chosen server where its preparation supplies a label.
+  - `String workflowRenderReasonText(String code, String? platform, {Map<String, Object?>? detail, String Function(String handle) author = _asIs})` — Why a checked render was refused, naming the chosen server where its preparation supplies a label.
   - `String transcriptTimingProblemText(String code, {String path = ''})` — A transcript timing refusal or failure as a sentence, with a recording path or scene name where relevant.
   - `String importProblemText(String code, {Object? detail})` — An import's refusal or stage outcome (§6.18) as a sentence: a code this version does not know is one generic sentence, never the code itself.
   - `String importNoteText(String kind, {String? field, Object? detail})` — An import's note (§6.18) as a sentence; [field] is the field it is about, already in words.
 - **function** `String mediaTokenOwnName(AppLocalizations l10n, String word, int n)` — What a prompt's chooser and a writer call an entity's own media token or a block's sound, `@<word>-<n>` (§9.8).
 - **function** `String spokenLanguageLabel(AppLocalizations l10n, String code)` — A line's spoken language for a person (Project Specification §10.3): the table's name of its language (`spokenLanguageTable`), with the code beside it where the code says more (`Portuguese (pt-BR)`); a code the table…
+
+### `lib/src/translation_languages.dart`
+
+- **variable** `const translationLanguages` — Google's NMT target codes and English names, preserving published spellings (§25).
+- **function** `String? defaultTranslationTarget(String language, String? script, String? region)` — Chooses the device's target in order: Chinese script, exact region, bare code, then none (§25).

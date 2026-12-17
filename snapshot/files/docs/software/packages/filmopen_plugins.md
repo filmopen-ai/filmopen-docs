@@ -4,7 +4,7 @@
 
 What a FilmOpen plug-in is, as pure Dart: the manifest and its schemas (`plugin_manifest.dart`, `setting_spec.dart`), key ids and their store names (`key_id.dart`), **the interface definition read** (`plugin_api.dart`: `PluginApi`, from `plugins/filmopen-plugin-api.json`) held to by the checker the format package keeps and this barrel re-exports (`JsonShape`, `filmopen_format`'s `json_shape.dart`), the locale files and their namespaces (`plugin_strings.dart`), the package a plug-in is read through (`plugin_package.dart`: `PluginPackage`, `SourcePluginPackage`, `PluginFolder`) the zip it travels in (`plugin_archive.dart`), and its *Shared only* stub (`shared_only_stub.dart`: `SharedOnlyStub`, made from the full manifest by the plug-ins' contract, and `sharedOnlyScript`). Problems are codes (`plugin_issue.dart`), never sentences.
 
-**pure Dart.** 13 files, 3,870 lines under `lib/`; 291 tests in 27 files. Barrel: `lib/filmopen_plugins.dart`.
+**pure Dart.** 13 files, 3,880 lines under `lib/`; 302 tests in 27 files. Barrel: `lib/filmopen_plugins.dart`.
 
 ## Depends on
 

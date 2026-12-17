@@ -4,12 +4,12 @@
 
 Reusable field-assistant controls, with session contracts supplied by `filmopen_state`.
 
-**Flutter.** 10 files, 6,147 lines under `lib/`; 322 tests in 9 files. Barrel: `lib/filmopen_assistant_ui.dart`.
+**Flutter.** 10 files, 6,164 lines under `lib/`; 323 tests in 9 files. Barrel: `lib/filmopen_assistant_ui.dart`.
 
 ## Depends on
 
 - **filmopen_keys** — uses `KeyringEmptyLine`, `LinkOpener`, `openExternalLink`, `providerCatalogueProvider`
-- **filmopen_state** — uses `AssistantAction`, `AssistantApply`, `AssistantApplyKind`, `AssistantChoice`, `AssistantFieldAt`, `AssistantLevel`, `AssistantMessageRow`, `AssistantModelChoice`, `AssistantModelSelection`, `AssistantOffer`, `AssistantOpening`, `AssistantOpeningPicture`, `AssistantPick`, `AssistantPicture`, `AssistantPreferences`, `AssistantPreview`, `AssistantQuote`, `AssistantRequest`, `AssistantResume`, `AssistantRun`, `AssistantRunsWith`, `AssistantService`, `AssistantSession`, `AssistantSessionLedgers`, `AssistantShortcut`, `AssistantTarget`, `AssistantTranscriptState`, `AssistantUnavailable`, `AssistantVoiceMessage`, `AssistantVoicePhase` and 56 more
+- **filmopen_state** — uses `AssistantAction`, `AssistantApply`, `AssistantApplyKind`, `AssistantChoice`, `AssistantFieldAt`, `AssistantLevel`, `AssistantMessageRow`, `AssistantModelChoice`, `AssistantModelSelection`, `AssistantOffer`, `AssistantOpening`, `AssistantOpeningPicture`, `AssistantPick`, `AssistantPicture`, `AssistantPreferences`, `AssistantPreview`, `AssistantQuote`, `AssistantRequest`, `AssistantResume`, `AssistantRun`, `AssistantRunsWith`, `AssistantService`, `AssistantSession`, `AssistantSessionLedgers`, `AssistantShortcut`, `AssistantTarget`, `AssistantTranscriptState`, `AssistantUnavailable`, `AssistantVoiceMessage`, `AssistantVoicePhase` and 58 more
 - **filmopen_ui** — uses `AppColors`, `Breakpoints`, `EditableTextSelection`, `EditableTextTarget`, `SidebarSplitView`, `SlideOut`, `TextEditGeneration`, `TextEditOutcome`, `linkStyle`, `showMessage`, `showMessageOn`
 - **filmopen_l10n** — uses `Labels`, `fieldLabel`
 - **filmopen_dictation** — uses `DictateButton`, `DictationTarget`, `dictationEngines`, `dictationSelectedEngineProvider`

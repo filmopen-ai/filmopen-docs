@@ -4,7 +4,7 @@
 
 A scene's timeline, derived from its file and its project and never stored whole (Software Specification §19.12–§19.14).
 
-**pure Dart.** 8 files, 3,280 lines under `lib/`; 129 tests in 13 files. Barrel: `lib/filmopen_timeline.dart`.
+**pure Dart.** 8 files, 3,582 lines under `lib/`; 158 tests in 13 files. Barrel: `lib/filmopen_timeline.dart`.
 
 ## Depends on
 
@@ -160,9 +160,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final bool probed` — Whether [measured] came from the engine's probe.
   - `final int? fpsNum, fpsDen` — The source's own frame rate, where its probe gave one; null otherwise.
 - **class `TimelineBlock`** — One block on the timeline: its frames, its output duration and why, its picture and its speech.
-  - `const TimelineBlock({ required this.id, required this.index, required this.startFrame, required this.endFrame, required this.seconds, required this…` — A block of the scene's script on the timeline.
+  - `const TimelineBlock({ required this.id, required this.index, required this.startSeconds, required this.startFrame, required this.endFrame, required…` — A block of the scene's script on the timeline.
   - `final String? id` — Its `bl_<n>`, null for a block the file gives none.
   - `final int index` — Its place in the script.
+  - `final num startSeconds` — Its scene-relative start in seconds, exact on an unfiltered scene.
   - `final int startFrame, endFrame` — Its first frame, and the first frame after it: every boundary quantised once (§11.3).
   - `final num seconds` — Its output duration before quantisation, and why.
   - `final DurationReason reason` — Why it lasts [seconds].
@@ -175,6 +176,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final int into` — The frames of its own sources skipped before its first frame: none on a scene's timeline, its silent head on one a script filter cut ([SceneTimeline.cut]).
   - `final String? speechWhy` — Why its voice line is muted or placed, as `timeline.speech.carried` logged it; null where it has none.
   - `final bool speechMuted` — Whether the line in use is muted; its measured clock and spoken cut window remain unchanged.
+  - `final Map<String, Object?>? overlap` — The requested and applied overlap, its cut, raw values and reason; null where neither key is stored (§10.3).
   - `int get halfFrame` — The frame its first still gives way to its last, where both are shown.
 - **class `TimelineSound`** — A music or sound-effect entry, or a spanning shot, on the timeline: its kind, its lane among that kind, its frames.
   - `const TimelineSound({ required this.kind, required this.block, required this.source, required this.startFrame, required this.endFrame, required thi…` — A sound of [kind] from [block] on [lane].
@@ -189,12 +191,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final int index` — Its place in the block's `subtitles`.
   - `final String text` — The words, as the person typed them.
   - `final int startFrame, endFrame` — Its first frame, and the first frame after it, inside its block's.
-- **class `TimelineShot`** — A planned shot on the timeline (Project Specification §10.3): a live placeholder's blocks, from its head's start to the end of its last block, and whether a rendered shot of exactly those blocks is in use at its head.
+- **class `TimelineShot`** — A planned shot spans its head's start through the latest covered end (Project Specification §10.3).
   - `const TimelineShot({ required this.n, required this.blocks, required this.startFrame, required this.endFrame, required this.seconds, required this.…` — The [n]th shot of the scene, covering [blocks].
   - `final int n` — Its place among the scene's shots, from 1: computed, never stored.
   - `final List<String> blocks` — The blocks it covers, in script order, its head first.
-  - `final int startFrame, endFrame` — Its head's first frame, and the first frame after its last block.
-  - `final num seconds` — The seconds its blocks last together.
+  - `final int startFrame, endFrame` — Its head's first frame, and the latest end frame of its covered blocks.
+  - `final num seconds` — The seconds of its frame span.
   - `final bool rendered` — Whether the rendered shot in use at its head covers exactly [blocks].
   - `final Map<String, dynamic>? over` — The last plan's mark its head's shot prompt holds (`over`, Project Specification §9.0), whole; null for none.
   - `Map<String, Object?> toJson()` — The shot as the log writes it.
@@ -214,7 +216,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<TimelineBlock> blocks` — The blocks in script order.
   - `final List<TimelineSound> sounds` — The music and sound effects, in the order their blocks hold them.
   - `final List<TimelineDiagnostic> diagnostics` — What the build noticed.
-  - `final List<TimelineSound> clipSpans` — The shots that span blocks (Project Specification §10.3), from their block's start to the end of the last block they cover, each on a lane of its own where two overlap; a silent one keeps its lane and plays no sound.
+  - `final List<TimelineSound> clipSpans` — The spanning shots through their covered blocks' latest end, with a lane per simultaneous span (§10.3).
   - `final List<TimelineShot> shots` — The scene's planned shots, its live placeholders in script order (Project Specification §10.3): what the Shots lane draws.
   - `final List<TimelineRedBlock> redBlocks` — The blocks that hold the last plan's red mark and stand in no shot, in script order (§19.15).
   - `final List<TimelineSubtitle> subtitles` — The subtitles burnt over the picture, in script order.
@@ -226,10 +228,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `SceneTimeline get footage` — This timeline as footage, keeping its revision and any filter's ranges (§19.13).
   - `TimelineBlock? blockAt(int index)` — The block at [index] of the script; null where this timeline does not show it ([cut]).
   - `SceneTimeline withRevision(int revision)` — This timeline at [revision], nothing else changed: a scene's own shown again after a cut (§19.2).
-  - `int get endFrame` — The first frame after the last block.
-  - `int lanesOf(TrackKind kind)` — The number of lanes of [kind]: one for speech where any block speaks, one per overlap for music and effects.
+  - `int get endFrame` — The latest end of any block, retaining an earlier block's tail (§10.3).
+  - `int lanesOf(TrackKind kind)` — Voice-line lanes without overlap, compiled speech lanes with it, or allocated music and effects lanes (§19.2).
+  - `List<({TimelineBlock block, int from, int to})> pictureWindows()` — Each block's picture window, with J/L cuts raised to the preceding cut (§19.13).
   - `TimelineShot? shotOf(int n, List<String> ids)` — The [n]th shot, covering [ids] from its head on (§10.3); null where a block of [ids] is not on this timeline — the script changed since it was built.
-  - `TimelineSound? coverOf(TimelineBlock block)` — The spanning shot whose picture [block] shows where its own shot does not: the nearest one that started before it and has not ended; null where none covers it.
+  - `TimelineSound? coverOf(TimelineBlock block)` — The nearest earlier script block's spanning shot still covering [block]'s start, including equal starts (§10.3).
   - `int ownClipEnd(TimelineBlock block)` — The first frame after [block]'s own shot stops showing: its start without a shot, its end where the shot spans or nothing measured it, else where the shot ends; past it, a covering shot shows (§10.3).
   - `({int from, int into, bool held})? resumeOf(TimelineBlock block)` — Where the shot covering [block] shows in it: from the frame [ownClipEnd] gives, resumed [into] frames into its source — the frames since its own block's start, no later than [lastStartOf] its source, [held] where that…
   - `int? lastStartOf(TimelineSource source)` — The latest project frame a piece of [source] may start at and still hold a decoded frame: a frame of the slower of the source's rate and the project's before its measured end, 100 ms where its rate is unknown — the so…
@@ -239,6 +242,6 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `EngineTimeline toEngineTimeline()` — Compiles the scene to one engine timeline with its picture, voice lines and sound lanes.
   - `SceneTimeline cut({required bool dialogueOnly, required bool skipSilentBeats, required int revision, AppLog? log})` — This timeline as a script filter shows it (Software Specification §19.15), at [revision].
   - `({int from, int to})? lineWindow(TimelineBlock b)` — A voice line's audible window, or null for a muted or missing line (§19.17).
-  - `List<({String source, int block, int from, int to})> clipSoundMutes()` — Every clip's sound windows muted for whole blocks whose voice lines are audible (§19.17).
+  - `List<({String source, int block, int from, int to})> clipSoundMutes()` — Every clip's sound windows muted only for its covered blocks with audible replacement lines (§19.17).
   - `List<EngineItem> clipSoundPieces(TimelineSource clip, int from, int to)` — A clip's audible pieces outside whole blocks with audible lines, at their original source offsets (§19.17).
   - `({int from, int to, String decision}) speechPlacement(TimelineBlock block)` — The audible interval of this block's voice line and its placement decision.

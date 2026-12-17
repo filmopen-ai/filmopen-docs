@@ -4,7 +4,7 @@
 
 Media tiles and their provenance, the file dialog by kind, the viewer and the platform player.
 
-**Flutter.** 22 files, 3,360 lines under `lib/`; 138 tests in 15 files. Barrel: `lib/filmopen_media_ui.dart`.
+**Flutter.** 23 files, 3,674 lines under `lib/`; 150 tests in 16 files. Barrel: `lib/filmopen_media_ui.dart`.
 
 ## Depends on
 
@@ -13,11 +13,11 @@ Media tiles and their provenance, the file dialog by kind, the viewer and the pl
 - **filmopen_media** — uses `LocalMediaStore`, `MediaChange`, `MediaChangeKind`, `MediaFact`, `MediaFetch`, `MediaFetchProblem`, `MediaFetchState`, `MediaFetchStatus`, `MediaProvenance`, `MediaStatus`, `MediaStore`, `Playable`, `PlayableBytes`, `PlayableFile`, `PlayableStream`, `PlayableUrl`, `ProjectMedia`
 - **filmopen_store** — uses `AppLog`
 - **filmopen_platform** — uses `canRevealFiles`, `folderDialogsAvailable`, `revealInFileManager`
-- **filmopen_state** — uses `BatchSelection`, `EntitySelection`, `browserProvider`, `canOpenEntity`, `catalogueProvider`, `localTimeText`, `projectProvider`, `selectionToJson`, `settingsProvider`
-- **filmopen_ui** — uses `AppColors`, `DashedBorderPainter`, `EmptyState`, `ObjectLink`, `imageProviderFor`, `showMessageOn`
+- **filmopen_state** — uses `AccountProjects`, `AccountProjectsRefused`, `BatchSelection`, `EntitySelection`, `Function`, `MediaClient`, `MediaRefused`, `browserProvider`, `canOpenEntity`, `catalogueProvider`, `localTimeText`, `projectProvider`, `selectionToJson`, `settingsProvider`
+- **filmopen_ui** — uses `AppColors`, `DashedBorderPainter`, `EmptyState`, `ObjectLink`, `imageProviderFor`, `showMessage`, `showMessageOn`
 - **filmopen_l10n** — uses nothing by name the digest could see
 
-Third-party: web, file_selector, flutter_riverpod.
+Third-party: web, crypto, file_selector, flutter_riverpod.
 
 ## Used by
 
@@ -48,6 +48,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/media_properties.dart` — only mediaPropertiesItem
 
 - **function** `PopupMenuItem<T> mediaPropertiesItem<T>(BuildContext context, ProjectMedia media, { required String identifier, bool inViewer = false, })` — The shared Properties command for a tile or the viewer's current take.
+
+### `lib/src/media_report.dart` — only mediaReportItem, mediaReportWhyNot, showMediaReport
+
+- **function** `String? mediaReportWhyNot(FilmProject? project, ProjectMedia media, {required bool signedIn, required String? record})` — Why [media] of [project] is not offered for a report, or null where it is: a film on FilmOpen Cloud, signed in, recorded under the account as [record], the media at `media/<folder>/<file>`, which the cloud holds.
+- **function** `PopupMenuItem<T>? mediaReportItem<T>(BuildContext context, ProjectMedia media, {required String identifier})` — The *Report* command of a media ⋯ menu, or null where [mediaReportWhyNot] gives a reason; the decision logged.
+- **function** `Future<void> showMediaReport(BuildContext context, ProjectMedia media, {required FilmProject project, required String record, String identifier = '…` — Opens the *Report* dialog for [media] of [project], the film recorded under the account as [record]; a report the website took is confirmed through `showMessage`.
 
 ### `lib/src/media_state.dart`
 
@@ -81,7 +87,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final VoidCallback? onTap`
   - `final double edge`
   - `final String? disabledReason` — Why the tile cannot be opened, for its tooltip (§6).
-  - `final String? provenance` — The provenance strip's words ([provenanceText]); null draws no strip.
+  - `final String? provenance` — The provenance strip's words ([provenanceText]); null draws no strip unless the take has a [tag].
+  - `final String? tag` — The take's media tag (§9.0), drawn as `@tag` at the head of the strip — alone where there is no [provenance] —, and read in the tooltip and the label; null where it has none.
   - `final bool isNew` — Whether the media arrived since the person last looked (§13.4 `visited`).
   - `final bool archived` — Whether the entry is archived: drawn dimmed, with the archive mark in place of *New*.
   - `final String? note` — The version's note on the entry, for the tooltip.
@@ -114,13 +121,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `Widget? Function(BuildContext context, ProjectMedia media, Playable playable, {required bool autoplay})? debugMediaPlayer` — The player the viewer opens for a video or a sound.
 - **function** `TimelineEngine Function()? mediaEngineFactory` — The engine a video or a sound plays through: the app's `main` sets it to the factory the dock's scenes play through on native platforms (§19.16); the web uses HTML media elements independently of this factory.
 - **class `ViewerTake`** — One take of the gallery the viewer steps through (§9.3): what a single opening is given, and the project its thumbnail in the strip is drawn from.
-  - `const ViewerTake({ required this.media, required this.project, this.archived = false, this.note, this.state, this.provenance, this.leading, this.me…`
+  - `const ViewerTake({ required this.media, required this.project, this.archived = false, this.note, this.state, this.provenance, this.tag, this.leadin…`
   - `final ProjectMedia media` — The take's file, which the large view shows and its thumbnail draws.
   - `final FilmProject project` — The film the take is of, which its thumbnail in the strip is drawn from.
   - `final bool archived` — Whether the take is archived: its thumbnail is dimmed, as its tile is.
   - `final String? note` — The version's note on the take, under the large view.
   - `final MediaState? state` — The same value the take's tile wears; none draws no box.
   - `final String? provenance` — The provenance strip's words, under the large view.
+  - `final String? tag` — The take's media tag (§9.0), shown as `@tag` under the large view and on its thumbnail; null where it has none.
   - `final Widget? leading` — The tile's own controls for this take, drawn only while it is on show and on the picture's own corners once its size is decoded, else the large view's, as on its tile (§9.3): [leading] (its Pick) top left, [menu] top…
   - `final Widget? menu` — The tile's menu for this take, on the picture's top right corner, given at most the width left of it to the Pick.
   - `final Widget? trailing` — The tile's archive and trash for this take, on a picture's bottom right corner, else beside *Close*.

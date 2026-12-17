@@ -14,6 +14,26 @@ The native camera consumes a pure-Dart basis of mirrored eye, forward and up. Fo
 
 Capture draws an isolated scene on demand into an exact physical-sized manual target. Inputs are frozen and captures and final close are serialized against reuse of their scene and target. Deferred materials and tables are preloaded before rendering. The submitted target image is drawn into a picture, `Picture.toImage` is awaited, and that raster copy is read as raw RGBA. Pictures and images are released after reading; close disposes handles and drops its private scene and target references after admitted captures, allowing their retained GPU allocations to be collected. Invalid sizes and closed owners are refused, and a failed render, copy or wrong-sized read returns an honest failure. Uniform content is valid. A camera's depth of field is set on the scene inside the serial block, just before each render, so two queued captures each draw their own lens; without one, or for a frame without a size, the scene's depth of field is off and adds no pass, so a frame drawn off is byte for byte the frame drawn off before it in the same process. It is Flutter Scene's own: the f-stop and focus distance as carried, the focal length `focal_mm / 1000` m and the sensor height `0.036 × height / max(width, height)` m, the 36 mm gate on the longer side, so the blur follows the projection. A view sets the same from its camera as it builds, never rebuilding its scene for it. Without a supplied background the blur preserves alpha. With `depthOfFieldBackdropGray`, a view or capture draws an opaque neutral sky behind the objects before depth of field, so an out-of-focus edge can soften into the sky. The requested grey is in sRGB, with white limited to channel 250 before conversion to scene radiance to keep highlight transitions soft. The backdrop is used only while depth of field is drawn; otherwise the renderer clears to transparent. The explicitly named wrong-read control reads the submitted texture directly solely to demonstrate the ordering defect in native release proofs.
 
+**Passes** (`ClayOutput`). A renderer draws one output for every capture it makes: `clay`, the look above; `flat`,
+every object and figure surface unlit in its authored colour, which a linear tone curve at exposure 1 and the
+display's encoding give back exactly, with no light, environment, occlusion, depth of field or smoothing, so each
+pixel holds a colour the set stores and no edge is blended; or `depth`, the same unlit surfaces black under a white
+linear fog from the eye. The fog's far end is set per capture inside the serial block: the farthest corner of any
+object, or a figure's position and two metres above it, from the eye, with a centimetre to spare (`clayFarthestM`).
+After read-back a depth frame is decoded (`clayDepthPicture`): the fog's grey, its alpha divided out and its sRGB
+encoding undone, is the distance from the eye; through a perspective camera that distance becomes the distance from
+the camera's plane by the pixel's offset from the middle at the focal length in pixels, through a parallel one it is
+already that. Each covered pixel is written opaque on the capture's eye-to-fog-end scale: grey decreases linearly
+from white at the eye to black at that far end, quantised down to an 8-bit level. The observed nearest and farthest
+surface depths are diagnostics and never set the scale, so rounded fog noise on a flat wall is not stretched across
+the grey range. An uncovered pixel is black. Flutter Scene's fog
+measures a straight line from the eye through a perspective camera and the distance along the axis through a
+parallel one, which is why the decoding branches. A pass logs its look whole in `clay.scene.start` (`output`, unlit,
+no lights, no occlusion, no smoothing, linear tone mapping, exposure 1), and a depth capture `clay.depth.range` (the
+camera, the range and why) and `clay.depth.decoded` (the range, the focal length in pixels, the nearest and the
+farthest metres, the covered and the total pixels, both normalisation endpoints, the encoding and why the capture
+range sets the scale).
+
 The perspective stage preview can opt into `ClayView.showOutdoorSky`. The renderer draws a blue gradient by world
 direction before lens blur. It uses the same lighting as the view without the sky. `clay.lens` identifies the active
 sky as outdoor, neutral or clear. The sky is a viewport choice.

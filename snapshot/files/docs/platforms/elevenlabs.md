@@ -47,11 +47,32 @@ Prices were checked on 9 November 2026. See ElevenLabs' pages for today's.
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses ElevenLabs' API at api.elevenlabs.io, on FilmOpen's ElevenLabs account, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How each kind of call is charged**
+
+- Speech and dialogue are charged the characters of your text at ElevenLabs' published price for the model: $0.08 a thousand characters on Eleven v3, Eleven v4 and Multilingual v2, and $0.04 on Flash, Turbo, v4 Turbo and v3 Conversational. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. *Exact: ElevenLabs' published price.*
+- Designing a voice is charged $0.08 a thousand characters of the audition text you send with the request, FilmOpen's estimate: ElevenLabs publishes no price for it. A design whose text ElevenLabs generates itself, or that sends none, is charged nothing, and FilmOpen is alerted. Saving a designed voice is free, and so are adding, editing and deleting a voice when ElevenLabs reports no cost for it. *Estimate: FilmOpen's issue #734.*
+- Sound effects and music are charged the length you ask for, at ElevenLabs' published price: $0.12 a minute of sound effects and $0.15 a minute of music. The audio ElevenLabs returns can be a little longer or shorter: three seconds of music asked for on 13 December 2026 came back about 2% longer, and three seconds were charged. Music asked for as a stream or with its composition details, and a sound effect or piece of music asked for without a length, are charged by ElevenLabs' credits, as below. *Exact: ElevenLabs' published price, for the length you ask for.*
+- Speech to text is charged the length of the recording that ElevenLabs reports in its answer, at ElevenLabs' base price of $0.20 an hour. FilmOpen charges the base price alone: ElevenLabs' add-ons — key terms, transcript editing, speaker roles and multichannel transcription — are not charged. If the answer reports no length, as when you ask ElevenLabs to send the transcript to a webhook, the call is charged nothing, and FilmOpen is alerted. *Exact: ElevenLabs' published price, its base price only.*
+- Every other call — changing a voice, isolating a voice, and the sound effects and music just named — is charged $0.0003 for each credit ElevenLabs reports it took. That is FilmOpen's estimate, not ElevenLabs' price. A call that reports no credits used is charged nothing; if ElevenLabs' answer reports no credits at all, FilmOpen is alerted too. *Estimate: FilmOpen's issue #732.*
+
+**ElevenLabs' pages**
+
+- **Prices:** [ElevenLabs' pricing page](https://elevenlabs.io/pricing/api)
+- **Limits:** [ElevenLabs' limits page](https://elevenlabs.io/docs/models#concurrency-and-priority)
+- **Dashboard, for an account of your own:** [ElevenLabs' dashboard](https://elevenlabs.io/app/developers/analytics/usage)
+
+**Limits on FilmOpen's key**
+
+- **Requests at once, by kind of call**, on FilmOpen's key as observed on 13 December 2026: 5 for speech to speech, 2 for voice isolation and 20 for speech to text. FilmOpen does not queue or retry a request refused for its limits: ElevenLabs' refusal reaches you as ElevenLabs sent it. When ElevenLabs refuses one of your calls on FilmOpen's key, or FilmOpen's own keeping or remaking of a voice it holds for you, for too many requests at once or a minute, or over its daily limit, FilmOpen is alerted, once a day at most; a refusal because ElevenLabs itself is busy is not.
+- **Requests at once for speech, sound effects and music:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: ElevenLabs' refusal reaches you as ElevenLabs sent it. When ElevenLabs refuses one of your calls on FilmOpen's key, or FilmOpen's own keeping or remaking of a voice it holds for you, for too many requests at once or a minute, or over its daily limit, FilmOpen is alerted, once a day at most; a refusal because ElevenLabs itself is busy is not.
+
 You can use FilmOpen credit instead of your own ElevenLabs key: FilmOpen can design a voice, keep it and speak with it through ElevenLabs on your balance.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on ElevenLabs' actual rate and charges 8% plus the payment processor's fees when you top up.
-
 With no ElevenLabs key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and ElevenLabs bills you directly. **A voice saved on credit is on FilmOpen's ElevenLabs account, not yours.**
+
+FilmOpen can hold a second ElevenLabs key. When it has one and ElevenLabs refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key: a call, FilmOpen's own requests that keep or remake a voice it holds for you, or that delete your voices when your account is deleted. Any other refusal is not sent again. A call is charged once, whichever key served it.
 
 ## Create your own key
 

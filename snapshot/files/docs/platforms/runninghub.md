@@ -59,9 +59,23 @@ At any other size these have no estimate yet: the dialog says *Cost unknown unti
 
 ## FilmOpen credit
 
-You can use FilmOpen credit instead of your own RunningHub key: FilmOpen can run these models on your balance. FilmOpen's credit rate for the 84 GB card is not set yet.
+On FilmOpen credit, FilmOpen uses RunningHub's API at www.runninghub.ai, on FilmOpen's shared RunningHub account, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on what RunningHub reports a task cost and charges 8% plus the payment processor's fees when you top up. While a task runs, FilmOpen holds enough of your balance for ten minutes of RunningHub's machine, and lets go of the rest when the task ends.
+**How each kind of call is charged**
+
+- Each task is charged the cost RunningHub reports when it is done. While it runs, FilmOpen holds ten minutes of RunningHub's machine from your balance: $0.0156 a minute on the standard machine, $0.0198 on the larger one and $0.0396 on the 84 GB card, FilmOpen's measure of RunningHub's own charges, not a price. When the task ends, FilmOpen lets go of the rest. A task that finishes without a cost, fails without one, or that you stop before it finishes, is charged nothing. A cost RunningHub reports apart for third-party nodes is not charged. *Exact: RunningHub's own figure.*
+
+**RunningHub's pages**
+
+- **Prices:** No readable public pricing page was found on 13 December 2026; FilmOpen charges the cost RunningHub reports for each task.
+- **Limits:** [RunningHub's limits page](https://www.runninghub.ai/runninghub-api-doc-en/doc-8287467)
+- **Dashboard, for an account of your own:** [RunningHub's dashboard](https://www.runninghub.ai/call-api/bill-task)
+
+**Limits on FilmOpen's key**
+
+- **Tasks at once:** not yet verified: RunningHub publishes no number, and refuses a task over its limit with its code 421, concurrency limit reached. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: RunningHub's refusal of a task FilmOpen passes on for you reaches you as RunningHub sent it. If RunningHub refuses FilmOpen's own check or cancel of a task when you end it, the refusal is logged, and ending answers with FilmOpen's own result for the task. When RunningHub refuses one of your tasks on FilmOpen's key for too many tasks at once or too many requests, FilmOpen is alerted, once a day at most. A refusal because RunningHub itself is busy does not raise this alert, nor does a refusal of FilmOpen's own check or cancel of a task when you end it.
+
+You can use FilmOpen credit instead of your own RunningHub key: FilmOpen can run these models on your balance.
 
 With no RunningHub key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and RunningHub bills you directly.
 

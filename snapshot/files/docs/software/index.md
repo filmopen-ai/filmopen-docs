@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Version** | 14.2 |
-| **Date** | 11 December 2026 |
+| **Version** | 14.6 |
+| **Date** | 15 December 2026 |
 | **Status** | Describes the application as of the date above. Updated in the same change as the code it describes. |
 | **Companion documents** | The *FilmOpen Project Specification* defines the file format this software reads and writes; the *FilmOpen MCP Specification* describes the agent layer as an agent uses it. |
 | **Repository** | `filmopen-app` (`filmopen-ai/filmopen-app` on GitHub). This specification is the folder `docs/software/` there; the pages under `packages/` are generated from the code. |
@@ -44,7 +44,7 @@ The specification is in parts. Section numbers are kept across them, since the c
 
 ## 1. Purpose
 
-A FilmOpen project is a folder of plain JSON files describing a film completely: characters, outfits, locations, props, styles, documents; the script as folders and scenes, nested as in a file system, a scene holding the blocks; shots and cues; models, platforms and plugins; render batches; commentary; and official pointers. Every entity file is versioned per author (`ch_main-hero_30yo_john123_v2.json`), forking copies a file into a new author's name, and a small `_official.json` pointer names the version the project has chosen. The intent is that a film is developed the way software is developed: many people, many versions, comparison, and a deliberate choice of what is official.
+A FilmOpen project is a folder of plain JSON files describing a film completely: characters, outfits, locations, props, styles, documents; the script as folders and scenes, nested as in a file system, a scene holding the blocks; shots and cues; models, platforms and plugins; render batches; commentary; and official pointers. Every entity version has a complete logical name (`ch_main-hero_30yo_john123_v2`); its document lives in `data/<author>/` with the author omitted from the filename, forking copies it into the new author's folder, and a small `_official.json` pointer names the version the project has chosen. The intent is that a film is developed the way software is developed: many people, many versions, comparison, and a deliberate choice of what is official.
 
 FilmOpen the application is the reader and editor for such folders. It is a **reader**: open a folder, see the whole project as a tree, inspect any object, see every version of it side by side, see the media rendered for it and what people said about it, and be warned about everything the format's rules say a reader should warn about. It is an **application that lives on a machine**: it reads a project's documents from `data/` and its media from `media/` (§4 of the format), where the shared library of models, platforms and plugins is, where its own preferences and log are, which projects the user has opened, and it can create a project folder. It is a **writer**: a new project comes with its creator's first project file, the project file is edited in a form that saves as you type, any version can be forked, a director sets official with a star, anyone picks the version they work from with a check, and a version can be labelled.
 

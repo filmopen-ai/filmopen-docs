@@ -4,7 +4,7 @@
 
 An Android-only `TimelineEngine` using Media3 `CompositionPlayer` on Flutter's `SurfaceProducer`. It plays videos, sounds and scene compositions: trimmed videos, stills and black, with an extracted last-frame hold beyond a video's source, and audio lanes at their absolute placements and gains. Subtitles are burnt over the picture; markers belong to the dock. Export is unavailable.
 
-**Flutter.** 4 files, 530 lines under `lib/`; 32 tests in 3 files. Barrel: `lib/filmopen_engine_android.dart`.
+**Flutter.** 4 files, 530 lines under `lib/`; 33 tests in 3 files. Barrel: `lib/filmopen_engine_android.dart`.
 
 ## Depends on
 

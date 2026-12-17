@@ -4,11 +4,11 @@
 
 `copyProjectTo` accepts a `manifest` text transform for `filmopen-project.json` alone; every other file keeps its bytes. Copy failures log the path, stage, cause and elapsed time before the existing folder cleanup.
 
-**pure Dart.** 29 files, 6,216 lines under `lib/`; 778 tests in 67 files. Barrel: `lib/filmopen_store.dart`.
+**pure Dart.** 31 files, 6,743 lines under `lib/`; 819 tests in 75 files. Barrel: `lib/filmopen_store.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `AllocationInventory`, `Author`, `BatchStem`, `ChildEntry`, `Commentary`, `CommentaryStem`, `ContentCheckMode`, `DuplicateKeyException`, `EffectiveDecision`, `Entity`, `EntityGroup`, `EntityOrigin`, `EntityType`, `EntityVersions`, `EpochDeclaration`, `FileMedia`, `FileNameParser`, `FilmProject`, `MediaKind`, `MediaLocation`, `NotJsonObjectException`, `OfficialPointer`, `OfficialStem`, `Pick`, `ProjectArea`, `ProjectManifest`, `ProjectSource`, `ProjectWarning`, `PromptPath`, `PromptState` and 95 more
+- **filmopen_format** — uses `AllocationInventory`, `Author`, `BatchStem`, `ChildEntry`, `Commentary`, `ContentCheckMode`, `DuplicateKeyException`, `EffectiveDecision`, `Entity`, `EntityGroup`, `EntityOrigin`, `EntityType`, `EntityVersions`, `EpochDeclaration`, `FileMedia`, `FileNameParser`, `FilmProject`, `MediaKind`, `MediaLocation`, `NotJsonObjectException`, `OfficialStem`, `Pick`, `PicksStem`, `ProjectArea`, `ProjectManifest`, `ProjectSource`, `ProjectWarning`, `PromptPath`, `PromptState`, `RenderBatch` and 96 more
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
 Third-party: crypto.
@@ -86,6 +86,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Future<T> timed<T>(String event, Future<T> Function() body, {LogLevel level = LogLevel.debug, Map<String, Object?> data = const {}})` — Runs [body], logging how long it took.
   - `Future<void> close()`
 
+### `lib/src/film_usage_log.dart`
+
+- **typedef** `typedef UsageFilm` — The open film's source, full viewer handle and key, or a reason it has no durable source.
+- **class `FilmUsageLog`** — Usage in the film, with each call following its start; a call with no writable film keeps no usage (§6.7).
+  - `FilmUsageLog(this.identity, {required this.current})` — Takes this machine's device id from [identity], asking [current] only when a chain has no destination yet or usage is read.
+  - `final UsageLog identity` — The log that answers this machine's device id; its own records are never written or read here.
+  - `final UsageFilm? Function() current` — Answers the current destination; a chain retains the first answer until exit.
+  - `Future<List<String>?> usageAuthors()` — The authors of the open film's usage files, sorted, or null where no film with a durable source is open (§6.7).
+  - `Future<UsageReading> readUsageOf(String author)` — Reads [author]'s records across their files and computers in the open film, as [read] reads the viewer's (§6.7).
+
 ### `lib/src/guards.dart`
 
 - **enum `GuardRule`** — A refusal the development switch governs.
@@ -110,6 +120,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **function** `LogSink? openFileLogSink(String path)` — No files on this platform: the console sink is the only one.
 - **function** `bool logFileWrites(LogSink sink)` — No log file here, so none writes.
+
+### `lib/src/log_step.dart`
+
+- **function** `LogLevel stepLevel(String event, Map<String, Object?> data)` — The level of a render step's line: info where [event] names a refusal or a failure, or [data] says one at its top — a non-empty `error`, `refusal`, `problem`…, an `outcome`, `decision`, `code`… naming one, `admitted:…
+- **function** `void logStep(String event, Map<String, Object?> data)` — Logs a render step [event] with [data] whole at [stepLevel]: trace on success, info on a refusal or a failure.
 
 ### `lib/src/project_bootstrap.dart`
 
@@ -201,7 +216,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<String> documents` — The stems of the documents whose live entries name it.
 - **class `NoViewerException`** — Writing without a viewer handle: there is no author to write as.
   - `const NoViewerException()`
-- **class `NotDirectorException`** — Only a director of the project writes official pointers (§8.3, §13.2).
+- **class `NotDirectorException`** — Only the named director changes directorship or writes their official lock (§8.3, §13.2).
   - `const NotDirectorException(this.viewer)`
   - `final Author? viewer`
 - **class `IdentityChangedException`** — A save tried to change what names the file (§7): `filmopen`, `type`, `tag`, `epoch`, `author` or `v`.
@@ -280,16 +295,21 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static const renderRequestRequired` — The members a render record's `request` must hold (§12.2); the others are written where known.
   - `static const renderRequestOptional` — The members a render record's `request` may hold beside [renderRequestRequired].
   - `Future<bool> setDiscarded(Entity entity, {required bool discarded, required Author? viewer})` — Sets [entity] aside with `discarded`, or brings it back by removing the key (Project Specification §7, §6.1).
-  - `Future<bool> setReviewed(Entity entity, {required Author? viewer})` — Reviews the viewer's own [entity]: removes its `unreviewed` (Project Specification §7), the one write of a Pick or a star besides the pick or the pointer.
+  - `Future<bool> setReviewed(Entity entity, {required Author? viewer})` — Reviews the viewer's own [entity]: removes its `unreviewed` (Project Specification §7), the one write of a Pick or a star besides the pick or its official lock.
   - `Future<SetRecord> writeSet(SetRecord record, {required Author? viewer})` — Writes a pending set's record — a comp, an assistant session or a render queue (Project Specification §12.7).
   - `Future<RenderBatch> writeImportBatch({ required BatchStem stem, required List<Map<String, dynamic>> items, required Author? viewer, Map<String, dyn…` — Writes the record of one import action, or of one render (§12.2, §12.3).
   - `({String choice, bool landed})? inUseRecorded(Entity entity, {required Author? viewer})` — The recorded choice, in flight or landed and unpublished, that makes [entity] the version in use, or null.
-  - `Future<void> setOfficial(Entity entity, {required Author? viewer})` — Writes the official pointer for [entity]'s versions key (§13.2) naming it, with `set_by` and `set_at`.
-  - `Future<void> clearOfficial(Entity entity, {required Author? viewer})` — Removes the official pointer for [entity]'s versions key, so the project has no chosen version there.
+  - `Future<void> setOfficial(Entity entity, {required Author? viewer})` — Locks the director's own pick on this version, making it official (§13.2).
+  - `Future<void> clearOfficial(Entity entity, {required Author? viewer})` — Removes only the director's lock, retaining their pick and every other entry (§13.2).
   - `Future<void> setPick(EntityVersions versions, {required Author? viewer, Entity? entity, bool trackOfficial = false})` — Records the viewer's pick at [versions]' epoch (§13.4).
   - `Future<bool> visit(Entity entity, {required Author? viewer, DateTime? now})` — Records when the viewer last had [entity]'s media on screen (§13.4 `visited`): [now], or this second.
   - `Future<bool> deleteTake(String reference, {required Author? viewer})` — Deletes the file of the take [reference] names, and its thumbnail (§9.0).
 - **function** `bool epochsPartitioned(List<EpochDeclaration> declared, List<String> order, List<String> remove)` — Whether [order] and [remove] together name each of the [declared] epochs exactly once (§8.2), which an arrangement requires so that nothing is removed without being named.
+- **function** `Map<String, Object?> logDelta(Map<String, Object?> before, Map<String, Object?> after)` — What changed from [before] to [after], for a log line that cites [before] instead of repeating it (§6.2).
+- **function** `Map<String, Object?> applyLogDelta(Map<String, Object?> before, Map<String, Object?> delta)` — [before] with a [logDelta] applied: the version a line citing [before] describes (§6.2).
+- **function** `Map<String, Object?> logDocument(String event, String subject, Map<String, Object?>? before, Map<String, Object?> document)` — [document] for a line of [event] about [subject]: `whole` the first time the log's current destination holds it from [event], or where [before] is not the document it last logged, else `changes`, a [logDelta] from tha…
+- **class `LogChanges`** — One line's state said whole once per log destination and after as what changed since its last line (§6.2).
+  - `Map<String, Object?> of(Map<String, Object?> data, Map<String, Object?> state)` — [data] with [state]'s members as this line says them.
 
 ### `lib/src/read_batch.dart`
 
@@ -304,7 +324,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `const UsageLogUnavailable(this.code)`
   - `final String code`
 - **class `UsageReading`** — What a reading of the log found (§6.7, *Reading*).
-  - `const UsageReading({this.records = const [], this.skippedChains = const {}, this.complete = true})`
+  - `const UsageReading({this.records = const [], this.skippedChains = const {}, this.complete = true, this.failedFiles = const []})` — Keeps the readable records and each file's failure without hiding partial totals.
   - `final List<UsageRecord> records` — Every record read, in file and line order.
   - `final Set<String> skippedChains` — The chains holding a record of a version this reader does not know, left out whole.
   - `final bool complete` — False when a month file could not be read, so that a total can say it may be short.
@@ -315,11 +335,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static UsageLog current` — The log in use.
   - `static void install(UsageLog log)` — Makes [log] the one in use.
   - `bool get isAvailable` — Whether records can be written at all.
-  - `Future<String> deviceId()` — The id in the usage folder's `device.json`, which is made on first use.
+  - `Future<String> deviceId()` — This machine's device id: in the usage folder's `device.json`, made on first use.
   - `Future<void> append(UsageRecord record)` — Appends [record], or throws [UsageLogUnavailable].
   - `Future<UsageReading> read()` — Every record in the log.
   - `Stream<void> get changes` — An event after each record this app appends.
-  - `Future<void> appendUntilWritten(UsageRecord record, {Duration firstWait = const Duration(milliseconds: 250)})`
+  - `Future<void> appendUntilWritten(UsageRecord record, {Duration firstWait = const Duration(milliseconds: 250)})` — Appends a later record until written, refusing corrupt files without retrying (§6.7).
 - **class `UnavailableUsageLog`** — No usage log: nothing is written, so no paid call starts.
   - `const UnavailableUsageLog()`
 - **class `MemoryUsageLog`** — A usage log in memory, for the tests and the agent build, which must not write the user's usage folder.
@@ -331,7 +351,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/usage_log_stub.dart`
 
-- **function** `UsageLog openUsageLog(String folder, { Duration lockTimeout = const Duration(seconds: 10), Duration retryEvery = const Duration(milliseconds: 50),…` — No files on this platform: the web keeps no usage (Software Specification §6.7).
+- **function** `UsageLog openUsageLog(String folder, { Duration lockTimeout = const Duration(seconds: 10), Duration retryEvery = const Duration(milliseconds: 50),…` — No files on this platform: the web keeps no usage and no device id (Software Specification §6.7).
 
 ### `lib/src/write_cancelled.dart`
 
@@ -341,8 +361,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
-- `lib/src/directory_source_io.dart`: `canOpenDirectories`, `directoryProjectSource`, `directoryExists`, `osErrorCodeOf`, `ProjectPathException`, `DirectoryProjectSource`, `_Write`, `_Reading`
-- `lib/src/directory_source_stub.dart`: `canOpenDirectories`, `directoryProjectSource`, `directoryExists`, `osErrorCodeOf`
+- `lib/src/directory_source_io.dart`: `canOpenDirectories`, `directoryProjectSource`, `directoryExists`, `osErrorCodeOf`, `writeTextWithCitation`, `ProjectPathException`, `DirectoryProjectSource`, `_Write`, `_Reading`
+- `lib/src/directory_source_stub.dart`: `canOpenDirectories`, `directoryProjectSource`, `directoryExists`, `osErrorCodeOf`, `writeTextWithCitation`
 - `lib/src/library_install_io.dart`: `installLibraryIfEmpty`
 - `lib/src/log_file_io.dart`: `FileLogSink`, `openFileLogSink`, `logFileWrites`
 - `lib/src/project_bootstrap_io.dart`: `bootstrapProjectFolder`, `bootstrapProjectFolderFailingAt`

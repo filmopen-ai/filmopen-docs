@@ -82,6 +82,8 @@ pelvis draws it shortened by that fraction of its height, read from the bases' o
 
 ### 24.3 Placing and posing
 
+An assistant's `update-entity` write of an anchor's cast position sets its feet onto the nearest supporting surface below it, using the same contact geometry and character proxy as the manual Move drag. Only y changes; x and z remain as submitted. With no supporting surface, y remains as submitted and the log says why. Each placement logs `stage.staging.floor` with the block, cast member, anchor, old and new y, supporting surface and reason.
+
 **Thing** (`stage.thing`) lists the scene's cast followed by its props. Each name opens its editing card. A checkbox
 beside each name (`stage.thing.on:<group>.<tag>`) shows whether that thing is placed at the active block, including
 placements inherited from an earlier block. Toggling it closes the menu and selects the thing for editing. Read-only
@@ -213,7 +215,9 @@ version it may not, *Save pose…* is reached through its button and dialog.
 
 **The block's camera, where no anchor names one**, is the location's first readable public camera in file order (Project
 Specification §10.5); a camera with no stored position is the front view fitted to the block's layout at the film's frame,
-and its first edit, on its private copy too, stores that pose whole. The block's trail carries the decision
+and its first geometry or lens edit, on its private copy too, stores that pose whole. Camera notes are read-only here,
+with `AppColors.locked`, and edited on the Location tab only. A private geometry copy keeps the camera's notes.
+The block's trail carries the decision
 (`first_camera`: the public ids read, the one chosen, whether it applied, why, the fitted camera and the frame).
 An edit of the set in the scene composes a private layout, a set of its own: its colours are made distinct before
 the location is written (Project Specification §10.5), so that the saved record is what the scene wrote.
@@ -410,3 +414,41 @@ number:
 - `stage.stills.cleared`: the reason (`set_failed`, `tab_left`), the publication held before, the door's decision
   (`cleared`, `not_owner`, `already_empty`, or `state_gone`), and `shown: footage` after a failure.
 - `stage.stills.line`: the line whole, shown or taken away, and why.
+
+### 24.8 The frame a model asks for, and the scene's canvas actions
+
+`registerStageCommands` also registers `builtin/scene-frame`, read-only and exposed to the assistant and Remote
+control: one block of a scene drawn as this tab shows it, so that a model staging a scene can look through a camera
+and check where its characters and props landed. It writes no file, draft or Designs entry. Its required `id` is a
+scene id (`sc_<tag>`), read at its working version as export reads it (`workingRead`); another type is `bad-args`, a
+closed film `no-project`, no viewer `no-viewer`, a missing scene `not-found` and an undecided working version
+`no-version`. `block` is a block id or its place from 0 (0 where absent), `at` is `first` or `last` (`first` where
+absent), the block's first or last anchor point, read through the same composition the pane draws (§24.2–§24.4);
+`camera` is a camera id of the block's location to look through instead of the block's own, nothing written;
+`background` is `rendered` (where absent) or `clay`. A scene with no block is `no-blocks`, a block it does not hold
+`no-block`, a camera it cannot read `no-camera`, and a mannequin that cannot be loaded `no-mannequin`; each bundled
+mannequin is loaded once, on the first frame that needs one.
+
+The frame is drawn at 768 × 432 through `clayRender` and `pngOf`, sharp. With `rendered`, the location's picture of
+that layout through that camera — the Camera view's take in use, as the picture switch reads it (§22.2) — is drawn
+behind the characters and props in place of the set, placed by `backdropRect`, the clay composited over it; where the
+camera has none, the set is drawn in clay and `background_why` says so. The answer names the scene, its stem, the
+block, its place and the point; the location, the layout, the camera, its name and where it came from (`camera_from`),
+its lens, position and rotation; the background used and the picture's reference; `cameras`, each camera of the
+location by id, name and optional purpose `notes`, and whether its Camera view in this layout holds a usable picture whose file the film can
+reach, as the backdrop reader requires, with `outdated` and `outdated_why` derived from existing media status beside `rendered`
+(§22.2), including *outdated* and the changed dependency; `things`, every character
+and prop of the scene with its staged values, its height for a character, whether it is drawn and why not, and where
+it stands in the picture — a character's feet and posed head, a prop's place — in pixels from the top left, with whether
+each falls in the frame and its depth. A capsule's head is the top of its drawn, pose-shortened height; a mannequin's is its evaluated head joint, transformed by the figure's placement and scale; and `frame` (`width`, `height`, `mime`, `bytes`, `sha256`), or `frame: none`
+with `frame_why` where the renderer or encoder failed. The content is the answer as JSON text followed, when drawn,
+by one PNG image item. The `stage.scene_frame.*` events — `.start`, `.read` (the working chain and the composition's
+trail), `.render` (the drawn background and picture), `.render.failed` (a warning with the arguments, failed step,
+type, reason and stack),
+`.ok` (the answer whole and the result's bytes), `.refused` (the code, problems and trail) and `.failed` (the step,
+type and stack) — log everything the frame read and decided; PNG media is logged by type, length and SHA-256.
+
+**The scene's canvas actions.** Where the scene has a block to stage, the tab tells the assistant after its frame
+that the page draws its 3D canvas (`AssistantWhere.canvasDrawn`, §9.3), so that the actions a catalogue places on the
+scene section's `canvas` are offered there; a scene with no block, and the tab going, tell it the canvas is gone.
+`stage.canvas.told` logs each change: the stem, whether it draws and why.

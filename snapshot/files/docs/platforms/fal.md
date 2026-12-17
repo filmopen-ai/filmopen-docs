@@ -73,11 +73,28 @@ Prices are from FilmOpen's catalogue on 9 November 2026. See [fal's models](http
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses fal's model APIs at fal.run and queue.fal.run, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How each kind of call is charged**
+
+- Before a call, FilmOpen reads the model's price from fal's own price list and keeps it for a day; if the list cannot be read then, FilmOpen uses the last price it read. When the call finishes, FilmOpen charges the billable units fal reports on its answer at that price. On every model tested on 13 December 2026 — pictures, speech and a two-part price — this equalled what fal itself billed, to the millionth of a dollar. If FilmOpen has never read the model's price, the call is charged nothing, and FilmOpen is alerted. If a call does not finish before FilmOpen's deadline, the charge is the whole hold. *Exact: fal's published price.*
+
+**fal's pages**
+
+- **Prices:** [fal's pricing page](https://fal.ai/pricing)
+- **Limits:** [fal's limits page](https://fal.ai/docs/documentation/model-apis/concurrency-limits)
+- **Dashboard, for an account of your own:** [fal's dashboard](https://fal.ai/dashboard/usage-billing)
+
+**Limits on FilmOpen's key**
+
+- **Requests at once:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: fal's refusal of a call FilmOpen passes on for you reaches you as fal sent it. If fal refuses FilmOpen's own cancel of a queued request when you end it, the refusal is logged, and ending answers with FilmOpen's own result for the call. When fal refuses one of your calls on FilmOpen's key for too many calls, FilmOpen is alerted, once a day at most; FilmOpen's own read of fal's price list, and its cancel of a queued request when you end it, do not raise this alert. Requests waiting in fal's queue do not count toward fal's limit.
+- **fal's rate header**, on FilmOpen's key as observed on 13 December 2026: every answer carried x-ratelimit-limit: 2000; fal does not say over what period. FilmOpen does not count requests against it.
+
 You can use FilmOpen credit instead of your own fal key: FilmOpen can make images and video, speak with Eleven v3 and describe a recording's voice through fal on your balance.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on fal's actual rate and charges 8% plus the payment processor's fees when you top up.
-
 With no fal key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and fal bills you directly. Voices on fal, the MiniMax and Qwen ones, take your own fal key for now.
+
+FilmOpen can hold a second fal key. When it has one and fal refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key: a call, a request sent to fal's queue, the cancel of a queued request when you end it, or FilmOpen's own read of a model's price. Any other refusal is not sent again. A call is charged once, whichever key served it.
 
 ## Create your own key
 

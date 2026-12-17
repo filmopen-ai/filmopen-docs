@@ -4,14 +4,14 @@
 
 `ensureLinkSchemeRegistered` registers public links from desktop `main()` after logging opens: Windows shares the pinned sign-in registry steps; Linux writes a hidden desktop entry and runs `gio mime`. Every command, file and outcome is logged; failure leaves startup running. `ensureAuthProtocolRegistered` still returns false on Linux.
 
-**Flutter.** 25 files, 4,841 lines under `lib/`; 233 tests in 20 files. Barrel: `lib/filmopen_account.dart`.
+**Flutter.** 25 files, 4,927 lines under `lib/`; 251 tests in 21 files. Barrel: `lib/filmopen_account.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `AccountAuthProblem`, `Author`, `ExactDecimal`, `ShortName`, `newUsageId`
+- **filmopen_format** — uses `AccountAuthProblem`, `ExactDecimal`, `ShortName`, `newUsageId`
 - **filmopen_platform** — uses `CredentialStore`, `CredentialStoreUnavailable`
 - **filmopen_store** — uses `AppLog`, `LogLevel`
-- **filmopen_state** — uses `AccountAccess`, `AccountAuthentication`, `AccountBalance`, `AccountIdentity`, `AccountLedger`, `AccountNamesStatus`, `AccountOpener`, `AccountProjects`, `AccountProjectsRefused`, `AccountSnapshot`, `AccountSnapshots`, `AudienceSettings`, `CommunityGroups`, `CommunityGroupsRefused`, `CreditFunding`, `DeviceAccount`, `DeviceRegistration`, `FundedReceipt`, `FundingBinding`, `FundingResult`, `FundingUnavailable`, `GroupDetail`, `GroupInvitation`, `GroupMember`, `GroupMembership`, `GroupName`, `GroupPage`, `KnownAccountBalance`, `LedgerRead`, `LedgerReading` and 61 more
+- **filmopen_state** — uses `AccountAccess`, `AccountAuthentication`, `AccountBalance`, `AccountIdentity`, `AccountLedger`, `AccountNamesStatus`, `AccountOpener`, `AccountProjects`, `AccountProjectsRefused`, `AccountSnapshot`, `AccountSnapshots`, `AudienceSettings`, `CommunityGroups`, `CommunityGroupsRefused`, `CreditFunding`, `DeviceAccount`, `DeviceRegistration`, `Function`, `FundedReceipt`, `FundingBinding`, `FundingResult`, `FundingUnavailable`, `GroupDetail`, `GroupInvitation`, `GroupMember`, `GroupMembership`, `GroupName`, `GroupPage`, `KnownAccountBalance`, `LedgerRead` and 67 more
 - **filmopen_ui** — uses `AppColors`, `FilmOpenLogo`, `HelpTip`, `showMessage`
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_dictation** — uses nothing by name the digest could see
@@ -194,7 +194,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/account_projects_client.dart` — without contractUuid
 
-- **class `AccountProjectsClient`** — Speaks `https://<kFilmOpenDomain>/v1/community/…` and `/v1/projects` with the session's bearer alone.
+- **class `AccountProjectsClient`** — Speaks `https://<kFilmOpenDomain>/v1/community/…`, `/v1/projects` and a film's `reports` with the session's bearer alone.
   - `AccountProjectsClient({http.Client? client, required this.accessToken})` — A client through [client] — a real one where none is given — for the session whose token [accessToken] answers.
   - `final Future<String?> Function() accessToken` — The session's access token, null when nobody is signed in.
 

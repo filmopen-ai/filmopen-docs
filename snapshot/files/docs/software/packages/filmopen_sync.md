@@ -4,11 +4,11 @@
 
 Keeping a film's `data/` and `media/` in step with a target that shares them — a folder on a service, a folder on this computer — local first: what a target has and what it lacks is one difference, and the difference runs as sending and receiving jobs of `filmopen_jobs`, media four at a time and documents sixteen at a time, through a lost connection, a closed application and a hold a sign-in or a person sets. Pure Dart; it imports the format and the jobs engine and nothing of the application, and it draws nothing: its state is `JobView`s.
 
-**pure Dart.** 27 files, 4,849 lines under `lib/`; 329 tests in 34 files. Barrel: `lib/filmopen_sync.dart`.
+**pure Dart.** 27 files, 4,868 lines under `lib/`; 337 tests in 34 files. Barrel: `lib/filmopen_sync.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `ProjectArea`, `ProjectSource`, `StaleFileException`, `Take`, `canonicalRootPath`, `documentsFolder`, `isDurableProjectKey`, `isMediaFileName`, `isMessagesFileName`, `mediaFolder`, `projectAreaOf`, `projectManifestFileName`, `projectSourceKey`
+- **filmopen_format** — uses `EntityType`, `FileNameParser`, `OfficialStem`, `ProjectArea`, `ProjectSource`, `ShortName`, `StaleFileException`, `Take`, `VersionStem`, `canonicalRootPath`, `documentsFolder`, `isDocumentFilePath`, `isDurableProjectKey`, `isMediaFilePath`, `isMessagesFileName`, `mediaFolder`, `projectAreaOf`, `projectManifestFileName`, `projectSourceKey`
 - **filmopen_jobs** — uses `JobAction`, `JobActionAck`, `JobCheckpoint`, `JobEngine`, `JobHold`, `JobPersistence`, `JobPhase`, `JobReport`, `JobRequest`, `JobResult`, `JobRun`, `JobSubmission`, `JobUnavailable`, `JobView`, `JobViews`, `refuseCredentialKeys`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
@@ -25,7 +25,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/folder_target_stub.dart`
 
 - **class `FolderSyncTarget`** — A target that is a folder on this computer.
-  - `FolderSyncTarget(this.root)` — Retains the configured root on platforms without filesystem access.
+  - `FolderSyncTarget(this.root, {void Function(String path, String reason)? onSkipped})` — Retains the configured root on platforms without filesystem access.
   - `final String root` — The configured folder, which this platform cannot access.
 
 ### `lib/src/sync_environment.dart`

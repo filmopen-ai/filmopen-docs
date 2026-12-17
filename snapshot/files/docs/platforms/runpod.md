@@ -22,7 +22,7 @@ Implemented in plugin [`fo-runpod`](#the-plugin).
 
 RunPod rents out GPU computers, called pods, by the second. FilmOpen can start one for you, install ComfyUI on it, connect to it, and let you choose it in the render dialog, so you can render without a GPU of your own.
 
-Unlike [Salad](/docs/platforms/salad/), RunPod lets a pod use a **global volume**: storage of your own that stays when the pod is gone. FilmOpen downloads a stack's models to it **once**. The next pod finds them there, checks each one, and starts without downloading them again; the server window then says *kept files, no download*. That makes RunPod the quick road for **a few previews**: start a pod, render a handful of short, cheap 480p clips, and stop it.
+Unlike [Salad](/docs/platforms/salad/), RunPod lets a pod on your own account use a **global volume**: storage of your own that stays when the pod is gone. FilmOpen downloads a stack's models to it **once**. The next pod finds them there, checks each one, and starts without downloading them again; the server window then says *kept files, no download*. That makes RunPod the quick road for **a few previews**: start a pod, render a handful of short, cheap 480p clips, and stop it.
 
 You work with two plugins: **RunPod servers** (`fo-runpod`) starts and stops the pod, and [ComfyUI](/docs/platforms/comfyui/) (`fo-cui`) renders on it.
 
@@ -30,8 +30,8 @@ You work with two plugins: **RunPod servers** (`fo-runpod`) starts and stops the
 
 RunPod charges for a pod's running time, per second. On its Secure Cloud, which FilmOpen uses, RunPod's page listed an **RTX 4090 at $0.89 an hour** and an **RTX 5090 at $1.39 an hour**, its cards showing 24 GB with 41 GB of RAM and 32 GB with 35 GB of RAM on 27 November 2026 ([pricing](https://www.runpod.io/pricing)).
 
-- **The volume is charged too**, while it holds files and whether or not a pod runs: by the storage it holds and by the requests made to it ([global volumes](https://docs.runpod.io/storage/globalvolume/overview.md)). RunPod publishes the request rates but, on 27 November 2026, no rate per GB for a global volume's storage: see your bill.
-- **A start is charged.** A first start downloads the models to the volume; later starts only check them.
+- **On your own account, the volume is charged too**, while it holds files and whether or not a pod runs: by the storage it holds and by the requests made to it ([global volumes](https://docs.runpod.io/storage/globalvolume/overview.md)). RunPod publishes the request rates but, on 27 November 2026, no rate per GB for a global volume's storage: see your bill.
+- **A start is charged.** A first start downloads the models to the volume; later starts only check them. On FilmOpen credit, every start downloads them.
 - **A running pod keeps charging** until FilmOpen stops it, or, with FilmOpen closed, until it ends itself about an hour after its last render. See *The plugin*.
 - **Your balance.** If your RunPod balance reaches $0, RunPod deletes a global volume after 15 days.
 
@@ -61,7 +61,27 @@ What we measured in November 2026, on one RunPod RTX 4090 (Secure Cloud, $0.89 a
 
 ## FilmOpen credit
 
-Not yet: FilmOpen credit for RunPod needs FilmOpen's website to start pods on FilmOpen's own RunPod account. Until then, RunPod runs on your own key.
+On FilmOpen credit, FilmOpen uses RunPod's API at api.runpod.io: FilmOpen starts the pod on its own RunPod account, in RunPod's Secure Cloud, and your FilmOpen balance pays for it. While the server runs, FilmOpen charges its running time from your balance, as below. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+FilmOpen's website accepts RunPod on credit, as this section describes, and the FilmOpen app uses it whenever you have no RunPod key of your own saved: a ComfyUI or WanGP server, with room for its models of 50, 100 or 250 GB. On credit there is no volume: the models are downloaded to the pod's own disk at every start, and go when the pod does.
+
+**How it is charged**
+
+- When you start a pod, FilmOpen reads the GPU's hourly price from RunPod's catalogue, adds $0.000139 a gigabyte of disk an hour, FilmOpen's storage rate, and starts the pod only if that is no more than the price you agreed to. FilmOpen holds an hour of it from your balance and charges every stretch of running time it observes as it goes; the time between two of its observations is charged as running if the pod was running at either. FilmOpen reads RunPod's bill for the pod at least two hours after the pod stops, and corrects the charge to that bill, rounded up once to the next cent. If the bill is empty at that check, the running-time charge stands, even if a bill appears later. *Exact: RunPod's own figure, once RunPod's bill is read; otherwise FilmOpen's running-time charge.*
+
+**RunPod's pages**
+
+- **Prices:** [RunPod's pricing page](https://www.runpod.io/pricing)
+- **Limits:** No RunPod page stating the limits on FilmOpen's account has been read for this page yet.
+- **Dashboard, for an account of your own:** [RunPod's dashboard](https://console.runpod.io/)
+
+**Limits on FilmOpen's key**
+
+- **API requests a minute, an hour and a day:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits. RunPod's refusal of a request FilmOpen passes on for you reaches you as RunPod sent it. When FilmOpen asks RunPod for something itself — the GPU's price when you start a pod, each pod's details when you list them, or its own checks and bill reads — a refusal ends that step with FilmOpen's own answer, such as *price unavailable*, not RunPod's. When RunPod refuses any of these requests on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most.
+
+FilmOpen asks RunPod to stop the pod when your next hour can't be held, or after 81 minutes idle. A pod that has stopped stays stopped.
+
+FilmOpen can hold a second RunPod key. When it has one and RunPod refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key — creating or deleting your pod and reading its bill among them.
 
 ## Create your own key
 
@@ -80,9 +100,9 @@ FilmOpen keeps your key on this device, encrypted in your operating system's cre
 
 **fo-runpod** starts, watches and stops ComfyUI pods on RunPod. Turn the plugin on in **Settings → Plugins**; [Installing plugins](/docs/guides/plugin-packages/) explains installing and allowing one.
 
-**Starting a pod.** On the **GPU** page press **Start server**, choose **RunPod** as the provider, then the stack and its options, a GPU at the hourly price shown, and the inactivity timeout (any whole number of minutes, 15 by default), and press **Deploy** once. The pod starts, links your volume, brings ComfyUI to FilmOpen's version, and checks or downloads the models. FilmOpen says the server is running once ComfyUI answers inside the pod.
+**Starting a pod.** On the **GPU** page press **Start server**, choose **RunPod** as the provider, then the stack and its options, a GPU at the hourly price shown, and the inactivity timeout (any whole number of minutes, 15 by default), and press **Deploy** once. The pod starts, links your volume (on your own account), brings ComfyUI to FilmOpen's version, and checks or downloads the models. FilmOpen says the server is running once ComfyUI answers inside the pod.
 
-**Stopping.** Press **Stop** in FilmOpen's server panel. FilmOpen deletes the pod; **your volume and its models stay**. While FilmOpen is open, it stops a pod after its inactivity timeout. RunPod keeps no stop schedule of its own, so **the pod ends itself when idle**: it checks every 30 minutes, and once no render has finished for an hour and FilmOpen has not been in touch for an hour — FilmOpen checks in every 30 minutes while it is open — it deletes itself. With FilmOpen closed, a pod you forgot therefore charges for an hour or so after its last render, up to about 90 minutes. A render longer than an hour with FilmOpen closed is ended too. Check the console when you finish.
+**Stopping.** Press **Stop** in FilmOpen's server panel. FilmOpen deletes the pod; on your own account, **your volume and its models stay**. While FilmOpen is open, it stops a pod after its inactivity timeout. RunPod keeps no stop schedule of its own, so **the pod ends itself when idle**: it checks every 30 minutes, and once no render has finished for an hour and FilmOpen has not been in touch for an hour — FilmOpen checks in every 30 minutes while it is open — it deletes itself. With FilmOpen closed, a pod you forgot therefore charges for an hour or so after its last render, up to about 90 minutes. A render longer than an hour with FilmOpen closed is ended too. Check the console when you finish.
 
 **The pod's address is public.** Anyone who knows a pod's address can reach its ComfyUI while it runs, as with RunPod's own ComfyUI template. Stop the pod when you are done.
 
@@ -92,7 +112,7 @@ FilmOpen keeps your key on this device, encrypted in your operating system's cre
 |---|---|
 | A rejected check | The key, then the volume's id: it is the global volume's id from **Storage**, not its name. |
 | No GPUs listed | RunPod has none with enough RAM free now. Wait and refresh. |
-| Server starting for a long time | A first start downloads the models to your volume: about 14 minutes for MiniMax H3; a later one about 8. RunPod's own start of a pod can take longer: we saw 4–5 minutes on most pods, 15–25 on one. FilmOpen's log shows each step of the pod's start. |
+| Server starting for a long time | A first start downloads the models to your volume: about 14 minutes for MiniMax H3; a later one about 8. On FilmOpen credit, every start downloads them. RunPod's own start of a pod can take longer: we saw 4–5 minutes on most pods, 15–25 on one. FilmOpen's log shows each step of the pod's start. |
 | Connection lost or no clip returned | Check the pod in RunPod's console. Don't start a second paid render by itself. |
 
 **Check for a running pod when you finish.** RunPod bills while it runs; a pod ends itself about an hour after its last render once FilmOpen is closed, but check the console if FilmOpen was closed by a crash or the pod could not reach RunPod.

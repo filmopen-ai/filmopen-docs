@@ -4,11 +4,11 @@
 
 Where the application meets the operating system and the bundle: the bundled sample and the seed library as a `ProjectSource` (`asset_source.dart`), the on-disk copy of bundled assets, the application's own folders (`app_paths*.dart`: logs, the shared library, preferences, and on a phone the projects folder, with the two doors `projectsInAppFolder` and `folderDialogsAvailable`), the file browser (`reveal*.dart`), the one door for links the operating system hands the app (`incoming_links.dart`, the device's through `app_links` in `device_incoming_links*.dart`), the microphone behind a seam (`audio_source.dart`, the device's own in `device_audio_source*.dart`), and the seams for provider keys: the credential store (`credential_store.dart`, the device's own in `device_credential_store*.dart`) and the key verifier (`key_verifier.dart`), each unavailable until an entrypoint installs another.
 
-**Flutter.** 46 files, 3,566 lines under `lib/`; 126 tests in 17 files. Barrel: `lib/filmopen_platform.dart`.
+**Flutter.** 46 files, 3,659 lines under `lib/`; 129 tests in 17 files. Barrel: `lib/filmopen_platform.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `AssetMedia`, `FilmProject`, `MediaLocation`, `OverlayProjectSource`, `PlatformFile`, `ProjectSource`
+- **filmopen_format** — uses `AssetMedia`, `FilmProject`, `MediaLocation`, `OverlayProjectSource`, `PlatformFile`, `ProjectSource`, `ShortName`
 - **filmopen_store** — uses `AppLog`, `LogLevel`
 
 Third-party: app_links, flutter_secure_storage, path_provider, record, flutter_webrtc, url_launcher.
@@ -43,6 +43,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `const mostDeveloperLog`
 - **function** `Future<String> usageDirectory()`
 - **function** `Future<String> pluginDataDirectory()`
+- **function** `Future<String> directMessagesDirectory(String accountId)` — An account's direct-conversation folder, `<app support>/messages/<account id>/`, made with its `data/` (§25).
 - **function** `Future<String> libraryDirectory()`
 - **function** `Future<String?> preferencesFilePath()`
 - **function** `String? logLevelFromEnvironment()`
@@ -324,7 +325,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
-- `lib/src/app_paths_io.dart`: `useTestLogDirectory`, `configureSynopsisSandboxHome`, `_sandboxFolder`, `hasAppFiles`, `projectsInAppFolder`, `folderDialogsAvailable`, `isDesktop`, `projectsDirectory`, `documentsDirectory`, `logDirectory`, `reportsDirectory`, `jobsDirectory`, +14
+- `lib/src/app_paths_io.dart`: `useTestLogDirectory`, `configureSynopsisSandboxHome`, `_sandboxFolder`, `hasAppFiles`, `projectsInAppFolder`, `folderDialogsAvailable`, `isDesktop`, `projectsDirectory`, `documentsDirectory`, `logDirectory`, `reportsDirectory`, `jobsDirectory`, +15
 - `lib/src/asset_disk_io.dart`: `bundledAssetDiskPath`
 - `lib/src/background_transfers_io.dart`: `createDeviceBackgroundTransfers`
 - `lib/src/credential_inventory.dart`: `CredentialInventory`, `MemoryCredentialInventory`, `FileCredentialInventory`

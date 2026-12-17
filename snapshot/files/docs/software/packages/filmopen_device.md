@@ -10,7 +10,7 @@ The device's identity (Software Specification §6.6b): a **P-256 key pair** the 
 
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_platform** — uses `CredentialStore`, `CredentialStoreUnavailable`
-- **filmopen_state** — uses `DeviceAccount`, `DeviceRegistration`, `buildStamp`, `kFilmOpenSiteUrl`, `runningPlatformName`
+- **filmopen_state** — uses `DeviceAccount`, `DeviceRegistration`, `Function`, `buildStamp`, `kFilmOpenSiteUrl`, `runningPlatformName`
 - **filmopen_store** — uses `AppLog`, `LogLevel`
 
 Third-party: http, pointycastle.

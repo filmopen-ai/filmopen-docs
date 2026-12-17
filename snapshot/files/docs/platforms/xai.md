@@ -31,7 +31,7 @@ xAI makes the Grok models. FilmOpen uses it for writing with Grok 4.7, pictures 
 
 xAI's speech to text understands 25 languages, English, Spanish and Portuguese among them ([speech to text](https://docs.x.ai/developers/model-capabilities/audio/speech-to-text)).
 
-**An OpenRouter key can't dictate with Grok.** OpenRouter lists xAI's speech to text, but only for a recording sent whole, not live as you speak, so FilmOpen needs a key from xAI itself.
+**An OpenRouter key can't dictate with Grok.** OpenRouter lists xAI's speech to text, but only for a recording sent whole, not live as you speak, so FilmOpen needs a key from xAI itself, or FilmOpen credit.
 
 The [technical notes](/docs/platforms/xai-notes/) cover xAI's API in more depth.
 
@@ -41,7 +41,7 @@ In **Settings → Plugins**, open **Configure** on **xAI**, then **Sign in** on 
 
 A SuperGrok or X Premium+ plan can supply text, pictures and clips through **xAI / Grok plan**. xAI controls availability and limits: some tiers receive a **403** refusal, whose words FilmOpen shows. A refusal never switches to your API key or FilmOpen credit. The price line says **through Grok plan**; it does not promise free use. Usage names the signed-in account and keeps tokens without a monetary charge. Provider-reported spending stays in the log.
 
-Choose the plan route in **Settings → Models** or the render dialog. Text Automatic uses a stored sign-in before keys or credit. **Grok Build** remains an explicit program choice for someone who has configured it; Automatic and a new render do not choose that program by default. Dictation still needs your own xAI API key.
+Choose the plan route in **Settings → Models** or the render dialog. Text Automatic uses a stored sign-in before keys or credit. **Grok Build** remains an explicit program choice for someone who has configured it; Automatic and a new render do not choose that program by default. Dictation uses your own xAI API key or FilmOpen credit.
 
 ## Pricing
 
@@ -64,11 +64,30 @@ Prices were checked on 18 September 2026; Grok 4.7's is FilmOpen's catalogue pri
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses xAI's API at api.x.ai, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How each kind of call is charged**
+
+- Writing and pictures are charged the cost xAI reports on each answer, which xAI gives in ten-billionths of a dollar; FilmOpen converts it to dollars, which is not a price of FilmOpen's. An answer with no cost is charged nothing, and FilmOpen is alerted. If you stop a streamed answer before it finishes, or it is cut off before xAI reports its cost, the charge is the whole hold. *Exact: xAI's own figure.*
+- A clip is held at xAI's published price for its seconds and resolution — a second of Grok Imagine Video 1.5 at $0.08, $0.14 and $0.25 at 480p, 720p and 1080p; of 1.5 Lite at $0.02, $0.03 and $0.14; of Grok Imagine Video at $0.05 and $0.07 at 480p and 720p — and charged the cost xAI reports when it is done. A clip that ends without a cost, as a failed one does, or that you stop before xAI reports its cost, is charged the whole hold. *Exact: xAI's own figure.*
+- Transcribing a recording is charged the cost xAI reports where it reports one, and otherwise the seconds of audio xAI reports at $0.10 an hour. *Exact: xAI's published price.*
+- Dictation through Grok Voice Transcribe 2.0 is charged the seconds of audio xAI reports for each stretch of speech, at $0.20 an hour. *Exact: xAI's published price.*
+
+**xAI's pages**
+
+- **Prices:** [xAI's pricing page](https://docs.x.ai/developers/pricing)
+- **Limits:** [xAI's limits page](https://docs.x.ai/developers/rate-limits)
+- **Dashboard, for an account of your own:** [xAI's dashboard](https://console.x.ai/team/default/billing)
+
+**Limits on FilmOpen's key**
+
+- **Requests and tokens a minute:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: xAI's refusal reaches you as xAI sent it. When xAI refuses one of your calls on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most. For a live dictation session, the alert is raised when xAI refuses its start. It is not raised for a limit xAI reports inside an open session, or for FilmOpen's own read of a video's cost when you end it; if that read leaves the cost unknown, FilmOpen is alerted of that instead.
+
 You can use FilmOpen credit instead of your own xAI key: FilmOpen can write with Grok 4.7 through xAI on your balance.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on xAI's actual rate and charges 8% plus the payment processor's fees when you top up.
+With no xAI key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and xAI bills you directly. On credit, the app also dictates with Grok Voice Transcribe 2.0 through xAI itself, and transcribes recordings and makes clips through xAI, as above.
 
-With no xAI key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and xAI bills you directly. Dictation with Grok takes your own xAI key: on credit, FilmOpen dictates through OpenAI instead.
+FilmOpen can hold a second xAI key. When it has one and xAI refuses FilmOpen's first key as not valid, FilmOpen sends the same call, the read of a video's cost when you end it, or the start of a live dictation session once more with the second key; nothing sent inside an open session is sent again. Any other refusal is not sent again: a call's reaches you as xAI sent it, and a refusal of FilmOpen's own read ends that read as this section describes.
 
 ## Create your own key
 
@@ -182,7 +201,7 @@ After pasting a key anywhere, clear your clipboard history if your system keeps 
 
 **Clips from a first frame.** Choose **Grok Imagine Video** in a block's render dialog, through **xAI / Grok plan**, your own key or FilmOpen credit. On the plan the quote is unknown; on a key or credit the API estimate follows the catalogue. Lite is the first choice for a preview; the dialog shows the price per second for the chosen model and resolution, multiplied by the duration, and refreshes it when either choice changes. Clips run for 1–15 whole seconds at 480p or 720p, with 1080p also available on both 1.5 variants. FilmOpen downloads the finished clip into the film. Grok Build's program route instead chooses its own model, offers 480p/720p and has an unknown price; if its zero data retention prevents a video, FilmOpen explains how to choose the priced API route without changing your account's retention choice or rendering automatically.
 
-**Dictation.** Grok's speech to text is part of FilmOpen's dictation, chosen under **Settings → General → Speech service**. It needs your own key.
+**Dictation.** Grok's speech to text is part of FilmOpen's dictation, chosen under **Settings → General → Speech service**. It runs on your own key or on FilmOpen credit.
 
 ## If something goes wrong
 

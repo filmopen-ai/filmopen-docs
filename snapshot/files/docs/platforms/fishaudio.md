@@ -41,18 +41,35 @@ Fish Audio bills its API from a prepaid API credit balance on your Fish account 
 | Keeping a voice (a design or a recording) | Free |
 
 - **Bytes, not characters:** speech is priced by the UTF-8 bytes of the whole text sent, its tags and directions included. A plain English letter is one byte; many other letters and symbols are two to four.
-- **Drama 3's launch price:** Fish lists Drama 3 at $10 per million bytes until 30 November 2026, and $50 from 1 December. FilmOpen's estimate, and its charge on FilmOpen credit, use $50 from the start, so on your own key it may read high until then.
+- **Drama 3's launch price:** Fish bills Drama 3 at a launch price of $10 per million bytes until 15 December 2026 at 08:00 UTC, and its list price of $50 after (Fish's pricing page, read 13 December 2026). FilmOpen's estimate, and its charge on FilmOpen credit, use $50 from the start, so on your own key the estimate may read high until then.
 - **Failed requests** cost nothing.
 
 Prices were checked on 17 November 2026. See Fish Audio's page for today's.
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses Fish Audio's API at api.fish.audio, on FilmOpen's Fish Audio account, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How each kind of call is charged**
+
+- A spoken line is charged the bytes of its text, in UTF-8, at Fish Audio's price for the model: $15.00 a million bytes on S3 Pro, $15.00 on S2.1 Pro, $15.00 on S2 Pro, $15.00 on S1, $50.00 on Drama 3, and nothing on the free tiers of S3 Pro and S2.1 Pro. An accented letter takes two bytes or more. Drama 3 is charged its list price: Fish Audio's launch price of a fifth of it, until 15 December 2026 at 08:00 UTC, is not applied. A model FilmOpen has no price for yet is charged nothing, and FilmOpen is alerted to add its price. *Exact: Fish Audio's published price.*
+- Designing a voice is charged $0.01 a design request, however many candidates it returns. Saving a voice is free. *Exact: Fish Audio's published price.*
+
+**Fish Audio's pages**
+
+- **Prices:** [Fish Audio's pricing page](https://docs.fish.audio/developer-guide/models-pricing/pricing-and-rate-limits)
+- **Limits:** [Fish Audio's limits page](https://docs.fish.audio/developer-guide/models-pricing/pricing-and-rate-limits#concurrent-request-limits)
+- **Dashboard, for an account of your own:** [Fish Audio's dashboard](https://fish.audio/app/developers/billing)
+
+**Limits on FilmOpen's key**
+
+- **Requests at once**, on FilmOpen's key as observed on 13 December 2026: 5, shared by every key on FilmOpen's Fish Audio account; free models do not count. FilmOpen does not queue or retry a request refused for its limits: a sixth request at once is refused by Fish Audio with a too-many-requests error, which reaches you as Fish Audio sent it. A refused request is not charged, and FilmOpen is alerted, once a day at most.
+
 You can use FilmOpen credit instead of your own Fish Audio key: FilmOpen can design a voice, keep it, and speak lines with it through Fish Audio on your balance.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen charges the rates above — Drama 3 at its $50 from the start — rounded up to the next cent, so a short line costs 1 cent (S2.1 Pro's free tier costs nothing), and 8% plus the payment processor's fees when you top up.
-
 With no Fish Audio key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; otherwise it says what is missing. A key of your own wins: once you save one, FilmOpen uses it and Fish Audio bills you directly. **A voice kept on credit is on FilmOpen's Fish Audio account, not yours.**
+
+FilmOpen can hold a second Fish Audio key. When it has one and Fish Audio refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key: the request that starts speech, a voice design, or the saving of a voice. Speech that has started to stream is not sent again, and no other Fish Audio request is taken on credit. Any other refusal is not sent again: it reaches you as Fish Audio sent it. A call is charged once, whichever key served it.
 
 ## Create your own key
 

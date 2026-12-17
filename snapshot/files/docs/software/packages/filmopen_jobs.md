@@ -4,7 +4,7 @@
 
 Application-owned jobs, persistence and scheduling, independent of the film and its screens.
 
-**pure Dart.** 14 files, 1,761 lines under `lib/`; 117 tests in 23 files. Barrel: `lib/filmopen_jobs.dart`.
+**pure Dart.** 14 files, 1,770 lines under `lib/`; 118 tests in 23 files. Barrel: `lib/filmopen_jobs.dart`.
 
 ## Depends on
 
@@ -114,7 +114,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/job_engine.dart`
 
 - **class `JobEngine`** — Application-owned execution.
-  - `factory JobEngine({String? directory, DateTime Function()? now, bool autoTick = true, Map<String, int> capacities = const {}, JobReport? onJournalP…` — Creates an inert engine whose exact capacities override the longest trailing-star prefix.
+  - `factory JobEngine({String? directory, DateTime Function()? now, bool autoTick = true, Map<String, int> capacities = const {}, Set<String> uncounted…` — Creates an inert engine whose exact capacities override uncounted lanes, then the longest matching prefix wins.
   - `void register(String kind, JobRunner runner, {JobRunner? cancel, bool interruptible = false})` — [cancel] reconciles a stopped, previously started job under its execution claim.
   - `Future<String> submit(JobRequest request, {Object? binding})` — Returns the accepted job id after its queued commit even if scheduling fails.
   - `Future<List<String>> submitAll(List<JobSubmission> submissions)` — Accepts every one of [submissions] together, in their order, with one publication of the views; answers their ids.
@@ -151,9 +151,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Produced(Iterable<ProducedValue> items)`
   - `final List<ProducedValue> items`
 - **class `ProducerFailed`** — A terminal failure carries no exception, URL or server response.
-  - `const ProducerFailed(this.code, {this.detail})`
-  - `final String code`
-  - `final String? detail` — The provider's own sentence on why, already screened and cut by whoever kept it; carried, never read.
+  - `const ProducerFailed(this.code, {this.detail, this.moderation = false})` — Reports a terminal producer failure with its unaltered words and explicit moderation fact.
+  - `final String code` — The producer failure code, independent of its words.
+  - `final String? detail` — The failure's words for a person — the plug-in's sentence and the provider's own words — whole; carried, never read.
+  - `final bool moderation` — Whether the provider explicitly refused the content under its content rules.
 - **class `ProducedValue`** — An output is media bytes or a text proposal; insertion decides its place.
 - **class `ProducedItem`** — Authorized bytes opened by the producer itself (overview §4).
   - `const ProducedItem()`

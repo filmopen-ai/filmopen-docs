@@ -4,19 +4,19 @@
 
 The *3D* tab of a location's and a prop's page (Software Specification §22): the selected location layout’s effective `set`, or the prop's `shape`, in clay — an epoch's overlay laid over its base, the open draft standing in for the version on screen — seen from the top, the front or through one of a location's `cameras`, and built there by hand. The same tab on a character's page is the Character tab (§23) and on a scene's the Scene tab (§24).
 
-**Flutter.** 30 files, 16,543 lines under `lib/`; 735 tests in 42 files. Barrel: `lib/filmopen_stage_ui.dart`.
+**Flutter.** 32 files, 17,330 lines under `lib/`; 765 tests in 44 files. Barrel: `lib/filmopen_stage_ui.dart`.
 
 ## Depends on
 
 - **filmopen_stage** — uses `AnchorAnswer`, `BlockCamera`, `BlockRef`, `BlockStaging`, `BlueprintView`, `CameraArrow`, `CameraGesture`, `CameraNudge`, `CameraRead`, `CameraSettle`, `FigureRead`, `FigureStyle`, `FirstFrameFigure`, `HandleAnswer`, `HandleShape`, `HandleTool`, `LiveIds`, `PoseEvaluation`, `PosePoint`, `PoseSave`, `Projection`, `SetObjects`, `SetPrimitive`, `Skeleton`, `StageBounds`, `StageCamera`, `StageEdit`, `StageFrame`, `StagePlane`, `StageRoots` and 85 more
-- **filmopen_clay** — uses `ClayBackend`, `ClayCamera`, `ClayDepthOfField`, `ClayEventSink`, `ClayFigure`, `ClayFrame`, `ClayObject`, `ClayPosed`, `ClayRenderer`, `ClayShape`, `ClayView`, `clayCapsule`, `clayRendererPin`
+- **filmopen_clay** — uses `ClayBackend`, `ClayCamera`, `ClayDepthOfField`, `ClayEventSink`, `ClayFigure`, `ClayFrame`, `ClayObject`, `ClayOutput`, `ClayPosed`, `ClayRenderer`, `ClayShape`, `ClayView`, `clayCapsule`, `clayRendererPin`, `rotateClayVector`
 - **filmopen_format** — uses `Author`, `CameraView`, `EffectiveDecision`, `EffectiveRead`, `Entity`, `EntityType`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaSlot`, `ProjectFrame`, `PromptPath`, `SceneEpoch`, `ScriptBlock`, `SetOutput`, `SetRulesAnswer`, `ShapeLibrary`, `StaleFileException`, `applySetChanges`, `baseEpoch`, `blocksOf`, `cameraViewsKey`, `cameraViewsOf`, `canonicalJson`, `castCharacterKey`, `castOf`, `copyDocument`, `distinctSetColours`, `entriesIn`, `fieldMapDefs` and 12 more
 - **filmopen_exchange** — uses `ExchangeId`
-- **filmopen_store** — uses `AppLog`, `LogCited`, `LogLevel`, `ReadBatch`
-- **filmopen_state** — uses `AssistantOffer`, `AssistantService`, `AssistantWhereController`, `ClayStills`, `ClayStillsController`, `Command`, `CommandContext`, `CommandRegistry`, `CommandResult`, `DraftRefusal`, `EditableDraft`, `EntityChangedMeanwhileException`, `EntityPatchResult`, `EntityWriteBinding`, `FieldRegistry`, `FieldSetter`, `OpenDrafts`, `PageAccess`, `PlayheadBlock`, `ProjectController`, `SaveFailedException`, `SetFrame`, `SetFramePair`, `SetPictureOutcome`, `SetPictures`, `SetViews`, `StageLayoutContext`, `activeSceneBlockProvider`, `assistantPreferencesProvider`, `assistantShortcutProvider` and 8 more
+- **filmopen_store** — uses `AppLog`, `LogCited`, `LogLevel`, `ReadBatch`, `logStep`
+- **filmopen_state** — uses `AssistantOffer`, `AssistantService`, `AssistantWhereController`, `ClayStills`, `ClayStillsController`, `Command`, `CommandContext`, `CommandRegistry`, `CommandResult`, `DraftRefusal`, `EditableDraft`, `EntityChangedMeanwhileException`, `EntityPatchResult`, `EntityWriteBinding`, `FieldRegistry`, `FieldSetter`, `Function`, `OpenDrafts`, `PageAccess`, `PlayheadBlock`, `ProjectController`, `SaveFailedException`, `SceneStagingNormalizer`, `SetFrame`, `SetFramePair`, `SetPictureOutcome`, `SetPictures`, `SetViews`, `StageLayoutContext`, `activeSceneBlockProvider` and 10 more
 - **filmopen_insertion** — uses `BlockPlace`, `FilesSource`, `Function`, `InsertionService`, `InsertionTarget`, `MediaImportException`, `SlotPlace`, `TargetPlace`
 - **filmopen_jobs** — uses `JobPhase`, `JobUnavailable`, `JobView`
-- **filmopen_media** — uses `MediaInput`, `ProjectMedia`, `taggedMedia`
+- **filmopen_media** — uses `MediaInput`, `MediaProvenance`, `MediaStatus`, `ProjectMedia`, `taggedMedia`
 - **filmopen_timeline** — uses `TimelineFormat`
 - **filmopen_prompt_ui** — uses `withPromptNotesChanged`
 - **filmopen_ui** — uses `AppColors`, `Breakpoints`, `EmptyState`, `buildTheme`, `imageProviderFor`, `showMessageOn`, `treeLabelStyle`
@@ -108,13 +108,25 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Future<void> Function(StageBinding to, String id, StageMarker marker, StageMarkerMove move)? moved` — Marker [id], [marker] as it was pressed, released after a drag, bound where its press landed: the host writes it.
   - `final StageLayer Function(String key, StageEdit Function(StageRoots roots) edit)? preview` — The layer as it would be drawn with thing [key]'s held gizmo [edit] applied: the preview.
 - **class `StageCanvasSlots`** — The widgets a host places in the canvas, each where the canvas puts it; null where the host has none.
-  - `const StageCanvasSlots({this.header, this.toolbarEnd, this.pickers, this.cards, this.propertiesCard = false})` — The slots, each optional.
+  - `const StageCanvasSlots({this.header, this.toolbarEnd, this.pickers, this.cards, this.propertiesCard = false, this.backdrop})` — The slots, each optional.
   - `static const none` — No slot filled.
   - `final Widget? header` — Rows above the canvas, scrolled in their own room.
   - `final Widget? toolbarEnd` — At the end of the deck's first bar, after *Capture* and *Undo*.
   - `final Widget? pickers` — In the inspector card, above the object pull-down.
   - `final Widget? cards` — Under the inspector, sharing its width and side: the Scene's, the selected thing's card, or null.
   - `final bool propertiesCard` — Whether the selected object's card stands as a card of its own under the inspector — the fourth card, the one that holds whatever is selected — while the Object menu stays in the inspector (the Scene, §24.3).
+  - `final StageBackdrop? Function(String camera)? backdrop` — The rendered picture of the set through a saved camera, by its id, behind the *Rendered* switch (§22.2); null where the host offers none.
+- **class `StageBackdrop`** — A Camera view's picture in use (§9.0, §10.5): the set rendered through one camera of one layout, which the *Rendered* switch draws behind the layers in place of the clay set (§22.2).
+  - `const StageBackdrop({required this.image, required this.view, required this.reference, required this.layout, required this.camera, required this.fr…` — The picture [image] of the Camera view [view] — its take [reference] —, rendered from a set picture of [frameWidth] × [frameHeight] drawn through [camera] in [layout].
+  - `final ImageProvider image` — The picture.
+  - `final String view` — The Camera view's id, `view_N`.
+  - `final String reference` — The take in use, as the location's media names it.
+  - `final String layout, camera` — The layout and the camera the Camera view names.
+  - `final MediaStatus status` — The existing media freshness verdict and its reason, including the changed dependencies.
+  - `final String statusWhy` — Why the existing media reader gave this freshness verdict.
+  - `final int frameWidth, frameHeight` — The shape of the set picture the take was rendered from: the film's frame (§9.0).
+  - `Map<String, Object?> toLog()` — The backdrop as a log line holds it.
+- **function** `Rect backdropRect(int width, int height, int frameWidth, int frameHeight)` — Where a picture rendered from a set picture of [frameWidth] × [frameHeight] stands in a pane of [width] × [height]: centred, its longer side as long as the pane's longer side, since the clay's lens spans the longer si…
 - **typedef** `typedef StageFilmFrame` — The film's frame as the format's `projectFrame` answers it, its sources included, spelled out here since the canvas reads no format package (§22.6).
 - **function** `Map<String, Object?> filmFrameLog(StageFilmFrame frame)` — The whole of [frame], for a log line.
 - **class `StageCanvasHost`** — The host of a [StageCanvasHost]-driven canvas: what it is handed, and every commit (§22.6).
@@ -187,6 +199,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<ClayPosed> figures` — The posed mannequin; empty for a capsule or where it could not be posed.
   - `final StageBounds? bounds` — What the figure fills, unrotated about its position; null where nothing is drawn.
   - `final String? error` — Why the mannequin could not be posed; null where it was drawn.
+  - `final Vector3? head` — The drawn head in stage metres: the capsule top or the posed mannequin head joint.
   - `final Map<String, Vector3> handles` — The posed mannequin's four limb ends (`poseHandles`) in stage metres, by end; empty for a capsule and for a figure that could not be posed (§24.3).
 - **function** `FigureDrawing drawFigure({required String stem, required FigureRead read, required double heightM, List<double> position = const [0, 0, 0], List<do…` — The clay values that draw the figure [read] says, for the Character tab and, after it, a scene.
 
@@ -379,14 +392,21 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final StageRender render` — What renders *Capture*'s frame; a test's stand-in where the GPU is not there.
   - `final Future<Uint8List> Function(ClayFrame frame) encode` — What turns the frame into a PNG; a test's stand-in.
   - `final StillFiles files` — Where the clay stills the dock plays are kept (§24.7); a test's stand-in.
+- **typedef** `typedef SceneFrameDraw` — What one block of a scene draws for the read-only scene frame (§24.8): the set's clay apart from the props' and the figures', the camera and where it came from, each thing of the cast and the props with its staged val…
+- **function** `SceneFrameDraw sceneFrameDraw(FilmProject project, Entity entity, Author? viewer, {required Object block, required String at, String? cameraId, req…` — One block of [entity], a scene's version as [viewer] reads it, drawn as the 3D tab draws it at [at] (§24): the block named by its id, else its place ([block]), through [cameraId] where given — a camera the block's loc…
+- **class `StageStagingNormalizer`** — Implements assistant floor placement with the stage's existing drawing and contact geometry.
+  - `const StageStagingNormalizer({this.figures})` — Uses bundled figure measurements unless a test supplies the same record explicitly.
+  - `final Map<String, Object?>? figures` — Figure measurements supplied by a test, or null for the bundled record.
+- **function** `Future<void> normalizeStageStaging(FilmProject project, Author viewer, Entity entity, Map<String, dynamic> merged, Map<String, Object?> submitted,…` — Places explicitly submitted assistant staging feet on the nearest supporting surface, keeping horizontal coordinates.
 
 ### `lib/src/set_pictures_stage.dart`
 
 - **class `StageSetPictures`** — The stage's set pictures (§22.3, §10.5): reads a location's set and draws a set picture for a render.
-  - `StageSetPictures(this._ref, {this.render = clayRender, this.encode = pngOf, this.insertion})` — The set pictures of the film [_ref]'s container holds, rendering with [render] and encoding with [encode].
+  - `StageSetPictures(this._ref, {this.render = clayRender, this.passes = clayRender, this.encode, this.insertion})` — The film's set pictures, drawing clay with [render], maps with [passes], with an optional PNG stand-in [encode].
   - `final InsertionService? insertion` — The insertion a test hands; null takes the container's.
-  - `final StageRender render` — What renders a drawing.
-  - `final Future<Uint8List> Function(ClayFrame frame) encode` — What turns a drawing into a PNG.
+  - `final StageRender render` — What renders a clay drawing.
+  - `final StagePassRender passes` — What renders an object map (`ids`, the flat pass) or a depth map (§10.5, §21).
+  - `final Future<Uint8List> Function(ClayFrame frame)? encode` — A PNG stand-in; null keeps alpha for `ids` and makes every other drawing opaque.
 
 ### `lib/src/stage_canvas.dart`
 
@@ -422,9 +442,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/stage_capture.dart`
 
 - **typedef** `typedef StageRender` — Renders [objects] and the posed [figures] through [camera] at [width] × [height]: the product's private renderer, or a test's stand-in.
-- **function** `Future<ClayFrame> clayRender(List<ClayObject> objects, List<ClayPosed> figures, ClayCamera camera, int width, int height)` — The product's render: a backend and a renderer of its own, the renderer closed whatever happens.
+- **typedef** `typedef StagePassRender` — Renders [objects] and the posed [figures] through [camera] at [width] × [height] as [output] draws them (§21): the product's private renderer, or a test's stand-in.
+- **function** `Future<ClayFrame> clayRender(List<ClayObject> objects, List<ClayPosed> figures, ClayCamera camera, int width, int height, {ClayOutput output = Clay…` — The product's render: a backend and a renderer of its own, the renderer closed whatever happens; the clay look unless [output] names a flat or depth pass (§21).
 - **variable** `const List<int> captureBackground` — The opaque ground a capture's clear sky is laid over: a neutral light grey, so the picture an edit starts from is whole, never transparent.
-- **function** `Future<Uint8List> pngOf(ClayFrame frame)` — [frame] as an opaque PNG, encoded by `dart:ui`: its premultiplied pixels laid over [captureBackground].
+- **function** `Future<Uint8List> pngOf(ClayFrame frame, {bool transparent = false})` — Encodes [frame] as a PNG, preserving alpha when [transparent], else laying it over [captureBackground].
 - **class `CaptureOutcome`** — What a capture came to: its tag, or the step it stopped at and why.
   - `const CaptureOutcome.captured(this.tag, this.job, {this.reference})` — A capture that landed through the insertion's [job]: the take [reference], tagged [tag], null where its place takes no tag.
   - `const CaptureOutcome.refused(String this.stage, String this.code, {this.job, this.parked = false, this.cause})` — A capture that stopped at [stage] for [code], with its [job], whether it is [parked] and the write's [cause].
@@ -447,16 +468,17 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **typedef** `typedef StageDrawOf` — What a capture draws from [project] as [viewer] reads it: called at the gesture for the log, and after the drafts settle for the frame.
 - **function** `StageDrawOf locationDraw(String stem, String view, {String? layout, bool depthOfField = false, StageCamera? temporary, BlueprintView? blueprint})` — Captures [layout] of the location version [stem] through [view] (§22.3).
 - **class `StageCapture`** — One capture of a location's view as a picture (§22), held by the controller, not the widget, so it ends where the person has gone.
-  - `StageCapture({required this.controller, required this.insertion, this.render = clayRender, this.encode = pngOf})` — A capture through the film's [controller] and [insertion], rendering with [render] and encoding with [encode].
+  - `StageCapture({required this.controller, required this.insertion, this.render = clayRender, this.encode, this.transparent = false})` — A capture through [controller] and [insertion], with [render] and an optional PNG stand-in [encode].
   - `final ProjectController controller` — The film's controller: the binding, the settled view and the tag's patch.
   - `final InsertionService insertion` — The insertion the picture goes in through.
   - `final StageRender render` — What renders the frame.
-  - `final Future<Uint8List> Function(ClayFrame frame) encode` — What turns the frame into a PNG.
+  - `final Future<Uint8List> Function(ClayFrame frame)? encode` — A PNG stand-in; null uses [pngOf] with [transparent].
+  - `final bool transparent` — Whether the PNG keeps uncovered pixels transparent: the object map's encoding (§10.5).
   - `Future<CaptureOutcome> run({required String projectKey, required String stem, required String view, required StageDrawOf draw, Future<void> Functio…` — Captures what [draw] answers into [place] of the version [stem] of the film [projectKey] — its Designs where [place] is null — rendered and cropped as [frame] says, [view] naming the view and [frameRead] where the siz…
 
 ### `lib/src/stage_commands.dart`
 
-- **function** `void registerStageCommands(ProviderContainer container, {StageRender render = clayRender, Future<Uint8List> Function(ClayFrame) encode = pngOf})` — Registers the read-only location frame command, with the product renderer or a test's stand-in (§22.5).
+- **function** `void registerStageCommands(ProviderContainer container, {StageRender render = clayRender, Future<Uint8List> Function(ClayFrame) encode = pngOf})` — Registers the read-only location and scene frame commands, with the product renderer or a test's stand-in (§22.5).
 
 ### `lib/src/stage_read.dart`
 
@@ -505,7 +527,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final StagePaneBuilder pane` — What draws the clay; a test's stand-in where the GPU is not there.
   - `final StageRender render` — What renders a capture's frame; a test's stand-in where the GPU is not there.
   - `final Future<Uint8List> Function(ClayFrame frame) encode` — What encodes a capture's PNG.
-- **function** `String captureRefusalText(AppLocalizations l10n, CaptureOutcome outcome)` — The tab's line for a capture that stopped: a changed identity, a parked import with its job, a write that failed — with its own error's sentence —, else the step and the refusal in words.
+- **function** `String captureRefusalText(AppLocalizations l10n, CaptureOutcome outcome, {required String Function(String handle) author})` — The tab's line for a capture that stopped: a changed identity, a parked import with its job, a write that failed — with its own error's sentence —, else the step and the refusal in words.
 - **function** `void storeFittedCamera(Map<String, dynamic> json, StageRead read, String id, String gesture)` — A camera with no stored position is its set's fitted front view (§10.5): before the first write of any of its values, that pose is stored whole in [json]'s own record of [id] — `position_m`, `rotation_deg`, `lens.foca…
 
 ### `lib/src/still_files.dart`
@@ -552,10 +574,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 Files under `lib/` the barrel does not reach; nothing outside the package may import them.
 
+- `lib/src/backdrop_read.dart`: `StageBackdropReader`
 - `lib/src/camera_card.dart`: `cameraControlsWideCard`, `cameraControlsWideLayout`, `cameraControlsFloatingPadding`, `cameraControlsFloatingWidth`, `_floatingRailWidth`, `_floatingRailHeight`, `_floatingRailGap`, `_floatingPadRailGap`, `_focusDistance`, `cameraFields`, `_boxFields`, `_poseFields`, +19
 - `lib/src/camera_pads.dart`: `cameraArrowLabel`, `CameraPadMode`, `cameraPadSize`, `cameraPadGap`, `cameraControlCaptionHeight`, `cameraFloorSquash`, `_centre`, `_gap`, `_annulus`, `_floor`, `cameraPadSectors`, `_anchor`, +5
 - `lib/src/figure_write.dart`: `figureKeys`, `figureValue`, `_hexRule`, `_same`, `figureRefusalWords`, `writeFigure`
 - `lib/src/object_card.dart`: `objectFields`, `groupFields`, `objectFieldValue`, `objectFieldText`, `StageNameEditor`, `_StageNameEditorState`, `ObjectCard`, `_ObjectCardState`, `ObjectColourButton`, `_ObjectColourButtonState`, `_parseColour`, `_hex`, +3
 - `lib/src/pose_save_dialog.dart`: `showPoseSaveDialog`, `_PoseSaveDialog`, `_PoseSaveDialogState`
 - `lib/src/room_panel.dart`: `roomPanelGroups`, `RoomPicture`, `roomPictures`, `roomElements`, `stageSetEmpty`, `roomPanelCondition`, `RoomPanelGate`, `RoomPanel`, `_RoomPanelState`
+- `lib/src/scene_frame_command.dart`: `_mannequinLoads`, `_mannequins`, `registerSceneFrameCommand`, `_frame`, `_triple`, `_readRecord`, `_load`, `_over`, `_resolve`
 - `lib/src/still_files_io.dart`: `stillFiles`, `IoStillFiles`

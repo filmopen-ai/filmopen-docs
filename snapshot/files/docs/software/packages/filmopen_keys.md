@@ -4,14 +4,14 @@
 
 The key cards (Software Specification §6.7, §9.4): `KeyCards(owner:)` draws an enabled plug-in's own key slots on its page under Settings → Plugins, where a user stores a key, checks it with the platform and removes it. Every key belongs to a plug-in; `GeneralKeysSection` is Settings → General's one sentence, on the web build, that the web keeps no keys. `HttpKeyVerifier` sends the one request that checks a key.
 
-**Flutter.** 8 files, 2,576 lines under `lib/`; 144 tests in 8 files. Barrel: `lib/filmopen_keys.dart`.
+**Flutter.** 8 files, 2,657 lines under `lib/`; 138 tests in 7 files. Barrel: `lib/filmopen_keys.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `Catalogue`, `ExactDecimal`, `FileNameParser`, `PlatformCredential`, `PlatformFile`, `UsageBasis`, `UsageBucket`, `UsageChain`, `UsagePurpose`, `UsageRecord`, `UsageStatus`, `UsageTokenTotal`, `UsageTotal`, `VersionStem`, `computeSessionEntry`, `conversationCaptionsEntry`, `conversationEntry`, `unknownUsageEntry`, `usageMonth`, `usageTokenTotals`, `usageTotals`
-- **filmopen_store** — uses `AppLog`, `UsageLog`, `UsageReading`
+- **filmopen_format** — uses `Catalogue`, `ExactDecimal`, `FileNameParser`, `PlatformCredential`, `PlatformFile`, `UsageBasis`, `UsageBucket`, `UsageChain`, `UsagePurpose`, `UsageRecord`, `UsageStatus`, `UsageTokenTotal`, `UsageTotal`, `VersionStem`, `computeSessionEntry`, `conversationCaptionsEntry`, `conversationEntry`, `projectKeyOf`, `unknownUsageEntry`, `usageMonth`, `usageTokenTotals`, `usageTotals`
+- **filmopen_store** — uses `AppLog`, `FilmUsageLog`, `UsageLog`, `UsageReading`
 - **filmopen_platform** — uses `CredentialHealth`, `CredentialStore`, `KeyCheck`, `KeyCheckOutcome`, `KeyVerifier`
-- **filmopen_state** — uses `AccountAuthentication`, `AccountLedger`, `AccountSnapshots`, `CreditFunding`, `LedgerRead`, `LedgerReading`, `LedgerRow`, `LedgerSignedOut`, `LedgerUnreadable`, `PluginCallControl`, `PluginCallFailed`, `PluginCallOutcome`, `PluginCatalogueView`, `PluginInvocation`, `PluginKeyCheck`, `PluginKeyOwner`, `PluginKeySlot`, `PluginSummary`, `Settings`, `bundledCatalogueProvider`, `kFilmOpenDocsUrl`, `kPluginHttpOperation`, `providerFundingProvider`, `recordingProvider`, `sharedPreferencesProvider`, `valueIdentifiers`
+- **filmopen_state** — uses `AuthorLabelContext`, `CreditFunding`, `Function`, `PluginCallControl`, `PluginCallFailed`, `PluginCallOutcome`, `PluginCatalogueView`, `PluginInvocation`, `PluginKeyCheck`, `PluginKeyOwner`, `PluginKeySlot`, `PluginSummary`, `Settings`, `bundledCatalogueProvider`, `kFilmOpenDocsUrl`, `kPluginHttpOperation`, `projectClosedProvider`, `projectProvider`, `providerFundingProvider`, `recordingProvider`, `settingsProvider`, `sharedPreferencesProvider`, `valueIdentifiers`
 - **filmopen_ui** — uses `AppColors`, `EmptyState`, `HelpTip`, `SectionCard`, `showMessage`, `showMessageOn`
 - **filmopen_l10n** — uses nothing by name the digest could see
 
@@ -103,24 +103,24 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/usage_providers.dart`
 
-- **variable** `final usageReadingProvider` — Everything the log holds, read again on each append of this app's own (another copy of the app writing is seen the next time the Activity page is opened, since readers take no lock).
+- **variable** `final usageReadingProvider` — The usage of the user *Show usage for:* shows (§9.7), read again on each append of this app's own (another copy of the app writing is seen the next time the Activity page is opened, since readers take no lock): an aut…
+- **typedef** `typedef UsageAuthors` — The open film's usage authors as listed (§9.7): the film's key, its viewer, and the authors, null where no film with a durable source is open or the installed log keeps no film.
+- **variable** `final usageAuthorsProvider` — The authors of the open film's usage files, listed again when another film opens, the film closes, the viewer changes, this app appends a record, or Usage is refreshed; a failed listing is this provider's error.
+- **typedef** `typedef UsageUsers` — Who Usage shows (§9.7): the listed authors (null with no film), the user shown (null where nobody has usage), and why: `chosen`, `default`, `previous gone`, `no usage` or `no film`.
+- **variable** `final usageUsersProvider` — The user Usage shows: the person's choice in this film while it is still listed, else the viewer where they have a file, else the first author, else nobody.
+- **variable** `final usageUserProvider` — The person's choice in *Show usage for:* and the film it was made in, null until they choose.
+- **class `UsageUserController`** — Keeps the user chosen in *Show usage for:* for the session.
+  - `void choose(String? film, String user)` — Shows [user]'s usage in [film].
 - **variable** `final usageChainsProvider` — The calls the log holds, newest first: what Usage lists.
 - **variable** `final usageMonthProvider` — Which month Usage shows, or null for every month.
 - **class `UsageMonthController`** — The month chosen in Usage's filter; filtering happens on the device.
   - `void show(String? month)` — Shows [month] (`2026-09`), or every month when null.
-- **variable** `final usageLedgerProvider` — The account's live ledger pages for the month Usage shows, or every month when none is chosen. when Usage is shown, when the month changes, on [UsageSection.refresh] and when the sign-in changes — never on a publish o…
-- **class `UsageLedgerController`** — Keeps only explicitly loaded ledger pages; a new month or account discards the preceding cursor and rows.
-  - `bool moreBusy` — Whether an explicit continuation owns the More gesture.
-  - `String? moreFailure` — The last continuation refusal, shown beside the loaded rows until another read.
-  - `Future<void> more()` — Loads one older page per gesture; a late answer from another month, account or refresh is discarded.
-- **typedef** `typedef SharedMoney` — The shared plug-ins' money among a reading's rows, and what it adds up to, in US cents.
-- **function** `SharedMoney sharedMoney(List<LedgerRow> rows)` — The rows of [rows] a shared plug-in moved money on, and their totals: the lending settlements and earnings — a row of kind `settlement` or `earning` that names a lending job and moved an amount — `earned` the credits,…
 
 ### `lib/src/usage_tab.dart`
 
 - **function** `String usageRouteText(AppLocalizations l10n, String? route, {String? label, String platform = ''})` — Names the recorded funding route independently of Activity's amount columns.
-- **class `UsageSection`** — Activity's Usage section lists this device's work on keys, credit, plans and local models.
+- **class `UsageSection`** — Activity's Usage section lists the work on keys, credit, plans and local models of the user *Show usage for:* shows.
   - `const UsageSection({super.key, this.webBuild = kIsWeb, this.renderOutput})`
   - `final Widget Function(UsageChain)? renderOutput` — Builds the link to a successful render’s output when its record can be resolved.
   - `final bool webBuild` — The web build keeps no usage log, as it keeps no keys (§6.7).
-  - `static void refresh(WidgetRef ref)` — Reads the device log again and restarts the account ledger at its first page.
+  - `static void refresh(WidgetRef ref)` — Lists the film's usage authors again and reads the shown user's usage again.

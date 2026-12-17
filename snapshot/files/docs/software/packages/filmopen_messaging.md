@@ -4,13 +4,13 @@
 
 Local messaging history, account-owned outbox, catch-up, desktop notices and the app's one host of them (§25); a Flutter package supporting native plugins. Depends on `filmopen_state` for message values and the providers the host follows, `flutter_riverpod` for its provider, `filmopen_store` for AppLog and `filmopen_format` for ids. `connectivity_plus` supplies the desktop network-restoration signal while sockets run; `firebase_core` and `firebase_messaging` Android's push.
 
-**Flutter.** 20 files, 1,872 lines under `lib/`; 108 tests in 7 files. Barrel: `lib/filmopen_messaging.dart`.
+**Flutter.** 23 files, 2,511 lines under `lib/`; 164 tests in 12 files. Barrel: `lib/filmopen_messaging.dart`.
 
 ## Depends on
 
-- **filmopen_state** — uses `AccountAuthentication`, `AccountSnapshot`, `BatchSelection`, `DeviceRegistration`, `EntitySelection`, `MessageLine`, `MessagingFilm`, `MessagingRefused`, `MessagingRoutes`, `MessagingSocket`, `MessagingThread`, `Selection`, `SignOutTasks`, `accountSnapshotProvider`, `browserProvider`, `folderSourceProvider`, `projectProvider`, `pushTokenFacts`, `selectionToJson`, `settingsProvider`
+- **filmopen_state** — uses `AccountAuthentication`, `AccountSnapshot`, `BatchSelection`, `DeviceRegistration`, `EntitySelection`, `Function`, `MessageLine`, `MessagingBlock`, `MessagingDirect`, `MessagingFilm`, `MessagingOpened`, `MessagingPerson`, `MessagingRefused`, `MessagingRoutes`, `MessagingSocket`, `MessagingThread`, `Selection`, `SignOutTasks`, `accountSnapshotProvider`, `browserProvider`, `folderSourceProvider`, `projectProvider`, `pushTokenFacts`, `selectionToJson`, `settingsProvider`
 - **filmopen_store** — uses `AppLog`, `LogLevel`
-- **filmopen_format** — uses `EntityCategory`, `EntityType`, `FilmProject`, `ProjectManifest`, `ShortName`, `messagesFileNameOf`, `messagesOutboxFileNameOf`, `newUsageId`, `projectManifestFileName`
+- **filmopen_format** — uses `EntityCategory`, `EntityType`, `FilmProject`, `ProjectManifest`, `ShortName`, `directMessagesFileNameOf`, `directMessagesOutboxFileNameOf`, `messagesFileNameOf`, `messagesOutboxFileNameOf`, `newUsageId`, `projectManifestFileName`
 
 Third-party: flutter_riverpod, connectivity_plus, firebase_core, firebase_messaging.
 
@@ -35,13 +35,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `const MessageLog(this._path)` — Retains the requested path without opening anything.
   - `Future<int> length()` — Refuses because raw local files are unavailable.
   - `Future<void> append(List<int> bytes, {required int at})` — Refuses because raw local files are unavailable.
+  - `Future<void> appendLine(Map<String, Object?> row)` — Refuses because raw local files are unavailable.
   - `Future<List<MessageLine>> lines()` — Refuses because raw local files are unavailable.
 
 ### `lib/src/message_outbox_stub.dart`
 
 - **class `MessageOutbox`** — The unavailable local outbox on platforms without dart:io (§25).
-  - `const MessageOutbox(this._path)` — Retains the requested path without opening anything.
+  - `const MessageOutbox(this._path, {this.direct = false})` — Retains the requested path and family without opening anything.
+  - `final bool direct` — Whether this is a direct conversation's box (§25).
   - `Future<Map<String, Object?>> add({required String type, required String tag, required String label, required String text, required String account,…` — Refuses because local files are unavailable.
+  - `Future<Map<String, Object?>> addDirect({required String text, required String account, String? id})` — Refuses because local files are unavailable.
   - `Future<List<Map<String, Object?>>> waiting(String account)` — Refuses because local files are unavailable.
   - `Future<List<Map<String, Object?>>> all()` — Refuses because local files are unavailable.
   - `Future<void> refused(String id, String code)` — Refuses because local files are unavailable.
@@ -50,35 +53,76 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/message_sync.dart`
 
-- **typedef** `typedef MessageThread` — A local thread, addressed through its film folder and entity group (§25).
+- **class `MessageThread`** — A local film thread or direct conversation, with its own folder (§25).
+  - `const MessageThread({required this.folder})` — Retains the folder shared by both local address families.
+  - `final String folder` — The film folder or account folder containing `data/`.
+- **class `FilmThread`** — A film's thread, shared across the entity group's versions and epochs (§25).
+  - `const FilmThread({required this.projectId, required super.folder, required this.type, required this.tag})` — Names a film, its local folder and entity group.
+  - `final String projectId` — The website's film id.
+  - `final String type` — The entity type prefix.
+  - `final String tag` — The entity group's tag.
+- **class `DirectThread`** — A direct conversation in the signed-in account's local folder (§25).
+  - `const DirectThread({required this.id, required super.folder})` — Names a conversation and its account folder, without a film address.
+  - `final String id` — The conversation's UUID.
 - **class `MessageSendFailed`** — A send that failed, naming its phase (§25): `queue` when the outbox could not keep the line; `post` when it was kept and failed before the website accepted it; `save` when the website accepted it (200 or 201) and what…
   - `const MessageSendFailed(this.phase, this.error, {this.id})` — Carries the phase, the kept line's id where there is one, and the error whole.
   - `final String phase` — `queue`, `post` or `save`.
   - `final String? id` — The kept line's id, for `post` and `save`.
   - `final Object error` — The failure itself.
 - **class `MessageSync`** — The raw history drain, account outbox and in-memory summary (§25).
-  - `MessageSync({MessagingRoutes? routes, required this.accountId, required this.folderFor, this.onFilmsChanged, this.onThreadChanged})` — Retains caller-owned account and folder doors without starting work.
+  - `MessageSync({MessagingRoutes? routes, required this.accountId, required this.folderFor, this.directFolder, this.onFilmsChanged, this.onDirectChange…` — Retains caller-owned account and folder doors without starting work.
   - `final MessagingRoutes routes` — The installed or stand-in website contract.
   - `final String? Function() accountId` — The current signed-in account, read at each send.
   - `final String? Function(String projectId, String identity) folderFor` — A film's existing local folder, or null when it has never been opened.
+  - `final String? Function()? directFolder` — The signed-in account's existing direct folder; absent or null skips its catch-up pass.
   - `final void Function(List<MessagingFilm>)? onFilmsChanged` — Receives the film set at every summary replacement or membership refusal.
+  - `final void Function(List<MessagingDirect>)? onDirectChanged` — Receives the direct set at every summary replacement or visibility refusal.
   - `final void Function(MessageThread)? onThreadChanged` — Hears that a thread's local history or outbox changed, so that a screen showing it reads it again (§25).
   - `Stream<String> get accepted` — Each accepted message's id, before outbox removal and history fetching, without replay or persistence.
   - `List<MessagingFilm> get summary` — The last summary, kept only in memory for unread counts and sockets.
+  - `List<MessagingDirect> get direct` — The last direct conversation list, kept only in account-scoped memory.
   - `void clearSummary()` — Clears account-scoped memory at sign-out and invalidates an outstanding summary.
-  - `MessageThread? threadFor(String projectId, String type, String tag)` — Resolves a summary or notice thread through the caller's existing folder and format grammar.
-  - `Future<void> catchUp(String reason)` — Joins the current catch-up and requests one further pass for a new trigger.
+  - `FilmThread? threadFor(String projectId, String type, String tag)` — Resolves a summary or notice thread through the caller's existing folder and format grammar.
+  - `Future<MessagingRefused?> catchUp(String reason)` — Returns the serving pass's summary refusal, or null when it answered.
   - `void left(String projectId)` — Removes a film after a membership refusal without deleting local files.
-  - `Future<void> send(MessageThread thread, String text, String label, {String? id})` — Queues only a signed-in account's line, then joins its thread's flush.
+  - `void leftDirect(String id)` — Drops a hidden conversation from memory and notifies the caller, retaining every local file.
+  - `Future<void> send(FilmThread thread, String text, String label, {String? id})` — Queues only a signed-in account's line, then joins its thread's flush.
+  - `Future<void> sendDirect(DirectThread thread, String text, {String? id})` — Queues a signed-in account's direct line without a label or a summary, then joins its flush.
   - `Future<void> resend(MessageThread thread, String id)` — Clears this line's refusal without changing its id and joins the account-filtered flush.
   - `Future<void> flush(MessageThread thread)` — Joins the one sequential flush for a local thread.
   - `Future<void> fetch(MessageThread thread)` — Joins a running drain and requests one more pass for arrivals during it.
 
+### `lib/src/message_translations_stub.dart`
+
+- **class `MessageTranslations`** — The unavailable translation sidecar on platforms without dart:io (§25).
+  - `const MessageTranslations(this._path)` — Retains the requested path without opening anything.
+  - `Future<Map<(String, String), MessageLine>> read()` — Refuses because local sidecars are unavailable.
+  - `Future<void> append(Map<String, Object?> row)` — Refuses because local sidecars are unavailable, logging the whole answer.
+
 ### `lib/src/messaging_host.dart`
 
 - **variable** `final messagingHostProvider` — The app's one messaging host, null where messaging is not built in: the web, and a page pumped without it (§25).
-- **typedef** `typedef MessagingPlace` — A thread as a page addresses it: the film's folder, its FilmOpen Cloud identity and the entity group (§25).
-- **typedef** `typedef MessagingChange` — A changed local thread, as the engine names it: the film's folder and the entity group (§25).
+- **class `MessagingPlace`** — A page's film thread or direct conversation, kept in its own folder (§25).
+  - `const MessagingPlace({required this.folder})` — Retains the local folder containing `data/`.
+  - `final String folder` — The film or signed-in account's folder.
+- **class `FilmPlace`** — A film's thread, shared by every version and epoch of its entity group (§25).
+  - `const FilmPlace({required super.folder, required this.identity, required this.type, required this.tag})` — Names the film's folder, cloud identity and entity group.
+  - `final String identity` — The film's `<username>/<tag>` cloud identity.
+  - `final String type` — The entity type prefix.
+  - `final String tag` — The entity group's tag.
+- **class `DirectPlace`** — A conversation outside a film, in the account's folder (§25).
+  - `const DirectPlace({required super.folder, required this.id})` — Names the account folder and conversation.
+  - `final String id` — The conversation's UUID.
+- **class `MessagingChange`** — A local change in either address family (§25).
+  - `const MessagingChange({required this.folder})` — Retains the changed thread's folder.
+  - `final String folder` — The film or account folder containing the changed file.
+- **class `FilmChange`** — A film thread's history or outbox changed (§25).
+  - `const FilmChange({required super.folder, required this.type, required this.tag})` — Names the changed entity group in its local film.
+  - `final String type` — The entity type prefix.
+  - `final String tag` — The entity group's tag.
+- **class `DirectChange`** — A direct conversation's history or outbox changed (§25).
+  - `const DirectChange({required super.folder, required this.id})` — Names the changed conversation in its account folder.
+  - `final String id` — The conversation's UUID.
 - **typedef** `typedef MessagingUnread` — An unread summary thread, its film, local folder and monotonically known read position (§25).
 - **class `MessagingArchiveResult`** — The website-backed archive outcome, retaining refusal or unexpected failure details (§25).
   - `const MessagingArchiveResult(this.outcome, {this.code, this.status, this.errorType, this.message})` — Carries an archived, refused or failed outcome without inventing a website answer.
@@ -97,7 +141,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `String? get account` — The signed-in account the host follows, or null.
   - `bool get summaryRead` — Whether a summary has been read for the signed-in account since it signed in.
   - `MessagingChange? get changed` — The thread whose change was notified last; null when the notification was the film set's or the account's.
-  - `void attach(ProviderContainer container, {MessagingRoutes? routes})` — Makes the engine and, on a desktop, the sockets, then follows the account and the open film.
+  - `MessagingOpened? get shownDirect` — The open answer for the selected conversation, refreshed from a summary row where present (§25).
+  - `set shownDirect(MessagingOpened? value)` — Selects or closes a direct conversation without inventing a summary entry (§25).
+  - `void attach(ProviderContainer container, {MessagingRoutes? routes, Future<String> Function(String)? directMessagesDirectory})` — Makes the engine and, on a desktop, the sockets, then follows the account and the open film.
   - `void resumed()` — Catches up after the app returned to the foreground, and on a desktop attempts the missing sockets.
   - `void requestCatchUp(String reason)` — Starts one catch-up in the background for [reason], an event after which the summary may hold another film set — a share or an unshare (`shared`, `unshared`), a send off the summary (`sendOffSummary`); a failure is lo…
   - `Future<void> catchUp(String reason)` — Rebuilds the folder map, then runs the engine's single-flight catch-up; signed out, asks nothing.
@@ -106,14 +152,21 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `int unreadThreads(String identity)` — How many of the film [identity]'s threads have bytes past their read position, from the summary; 0 when the film is not in it.
   - `List<MessagingUnread> get unread` — Every known thread past its account's read mark, newest first, including films with no local folder (§25).
   - `int get unreadTotal` — The number of unread threads across every summary film, never a count of individual lines (§25).
+  - `List<MessagingDirect> get unreadDirect` — The current account's direct rows past known read marks, empty until its summary answers (§25).
+  - `Future<MessagingOpened> openDirect(String to, String as)` — Opens the typed username directly using the caller's chosen name, normally its primary (§25).
+  - `Future<void> answer(String id, String answer)` — Accepts or rejects a request, removing my rejected row before asking the summary (§25).
+  - `Future<void> block(String id)` — Blocks through this conversation, dropping its row immediately and refreshing all conversations (§25).
+  - `Future<void> unblock(String id)` — Unblocks through the blocked conversation and refreshes the account's summary (§25).
+  - `Future<List<MessagingBlock>> blocks()` — Reads the account's blocked list without asking another summary (§25).
   - `String? folderOf(String identity)` — The folder on this device of the film whose `<username>/<tag>` is [identity], as the last catch-up found it.
   - `void Function(String identity)? afterFilmOpened` — Told after the catch-up a film's opening asked, with the film's `<username>/<tag>`: the push asks there for leave to show alerts (§25).
   - `String? pushedLine` — The id of the line an alert named, which its thread's tab marks when it shows it; null before any (§25).
   - `MessageLog logOf(MessagingPlace place)` — The history file of [place].
   - `MessageOutbox outboxOf(MessagingPlace place)` — The outbox file of [place].
-  - `Future<void> send(MessagingPlace place, String text, String label, {String? id})` — Sends through the engine when the film is in the summary; otherwise queues the line and asks one catch-up.
-  - `Future<void> resend(MessagingPlace place, String id)` — Clears a refused line's code; when the film is in the summary the engine sends it at once.
+  - `Future<void> send(MessagingPlace place, String text, String label, {String? id})` — Sends direct lines and summary film lines through the engine; other film lines queue and request catch-up.
+  - `Future<void> resend(MessagingPlace place, String id)` — Clears a refused line's code and resends direct or summary film lines through the engine; other film lines stay queued.
   - `int? readOf(String identity, String type, String tag)` — The read position of a thread: the greater of the summary's `readBytes` and the mark this device last had answered, so it only rises; null when the film is not in the summary (§25).
+  - `int? readDirectOf(String id)` — The greater current-account summary and answered mark, or null before its summary or off it (§25).
   - `Future<void> markRead(MessagingPlace place, int end)` — Marks a visible thread only beyond its known position, retaining the answer for the account that asked (§25).
   - `Future<MessagingArchiveResult> archive(String identity, String type, String tag)` — Archives a summary thread at its current byte size through the website, without requiring a local folder (§25).
   - `Future<void> discard(MessagingPlace place, String id)` — Removes a refused line from the outbox, only the signed-in account's own; any other row is refused and kept.
@@ -161,15 +214,16 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/messaging_sockets.dart`
 
-- **class `MessagingSockets`** — One idle native socket per summary film, driven only by real lifecycle events (§25).
+- **class `MessagingSockets`** — One idle native socket per summary film or direct conversation, driven only by real lifecycle events (§25).
   - `MessagingSockets(this.sync, {this.connector = connectMessagingSocket, this.connectivity})` — Retains injectable upgrades and connectivity; listens only between start and stop.
   - `final MessageSync sync` — The shared catch-up and history owner.
   - `final MessagingConnector connector` — The native or stand-in upgrade door.
   - `final Stream<List<ConnectivityResult>>? connectivity` — An injected connectivity stream, or the plugin's default when absent.
   - `Future<void> start()` — Uses the caller's existing summary and subscribes to connectivity, without a startup fetch.
   - `void filmsChanged(List<MessagingFilm> films)` — Receives every summary replacement or 404, ignoring callbacks while stopped.
-  - `Future<void> resume()` — Attempts missing sockets on resume; already open or in-flight films get no attempt.
-  - `Future<void> connectAll(String reason)` — Makes one attempt per eligible film, replacing open sockets only on connectivity restoration.
+  - `void directChanged(List<MessagingDirect> direct)` — Receives direct summary replacements and visibility refusals, ignoring callbacks while stopped (§25).
+  - `Future<void> resume()` — Attempts missing sockets on resume; already open or in-flight addresses get no attempt.
+  - `Future<void> connectAll(String reason)` — Makes one attempt per eligible address, replacing open sockets only on connectivity restoration.
   - `Future<void> stop()` — Stops connectivity and sockets, clears account summary, and makes no connect attempt.
 
 ### `lib/src/thread_open.dart`
@@ -183,8 +237,9 @@ Files under `lib/` the barrel does not reach; nothing outside the package may im
 - `lib/src/file_turn.dart`: `_turns`, `messageFileTurn`, `MessageFileTurn`
 - `lib/src/message_log_io.dart`: `MessageLog`
 - `lib/src/message_outbox_io.dart`: `_Row`, `MessageOutbox`
+- `lib/src/message_translations_io.dart`: `MessageTranslations`
 - `lib/src/messaging_socket_io.dart`: `connect`, `_Connection`
 - `lib/src/messaging_socket_stub.dart`: `connect`
 - `lib/src/outbox_listing.dart`
-- `lib/src/outbox_listing_io.dart`: `listMessageOutboxes`
-- `lib/src/outbox_listing_stub.dart`: `listMessageOutboxes`
+- `lib/src/outbox_listing_io.dart`: `_suffix`, `listMessageOutboxes`, `listDirectOutboxes`, `_list`
+- `lib/src/outbox_listing_stub.dart`: `listMessageOutboxes`, `listDirectOutboxes`, `_refused`

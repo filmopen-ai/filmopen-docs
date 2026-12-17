@@ -4,7 +4,7 @@
 
 The 3D stage as pure Dart (Project Specification §10.5; Software Specification §5.16): what a block of a scene shows, read from the format's JSON — a location layout’s `set` and the location’s shared `cameras`, a prop's `shape`, a character's `figure`, a block's ordered `staging` anchors — and nothing drawn.
 
-**pure Dart.** 27 files, 5,021 lines under `lib/`; 310 tests in 29 files. Barrel: `lib/filmopen_stage.dart`.
+**pure Dart.** 27 files, 5,039 lines under `lib/`; 312 tests in 29 files. Barrel: `lib/filmopen_stage.dart`.
 
 ## Depends on
 
@@ -516,6 +516,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **class `StageSurfaceSnaps`** — The surface contacts a selected primitive or group can reach by translating along one room-space axis.
   - `factory StageSurfaceSnaps(StageRoots roots, String selectedPath, Vector3 axis)` — Reads the live selection and targets for both directions along [axis].
+  - `({double metres, String? path, Map<String, Object?> trail}) supportBelow()` — Finds the nearest contact below the selection using the same surfaces as a manual drag, without a reach cap.
   - `({double metres, String? path, Map<String, Object?> trail}) snap(double metres, {required double reach})` — Holds at a contact until the requested displacement exceeds it by [reach] metres.
 
 ### `lib/src/views.dart`

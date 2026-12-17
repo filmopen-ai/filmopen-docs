@@ -4,13 +4,13 @@
 
 Settings → Plugins (Software Specification §9.4): the list of plug-ins, filterable by the primary group in `x.settingsGroup`, with the dependency tree retained for unassigned cards, with *Install from file…* and *Marketplace* beside it, the consent screen, and a plug-in's page — its switch, its settings on this computer, its actions and their answers, *Check* and what it implements, its own key cards (drawn by the builder the app hands in, since this package imports no keys package), the keys it asks to use and what a call may spend, and its README — all drawn by the app's own widgets from what `filmopen_state`'s seam answers — three of its roles: `PluginCatalogueView` for what is installed, `PluginSettingsControl` for what the person changes, and `PluginInvocation` for an action and *Check*. Only the app imports it.
 
-**Flutter.** 12 files, 4,804 lines under `lib/`; 249 tests in 12 files. Barrel: `lib/filmopen_plugins_ui.dart`.
+**Flutter.** 12 files, 4,804 lines under `lib/`; 250 tests in 12 files. Barrel: `lib/filmopen_plugins_ui.dart`.
 
 ## Depends on
 
 - **filmopen_format** — uses `EntityType`, `PluginSettingsGroup`, `numberText`
 - **filmopen_forms** — uses `PluginChoiceField`, `PluginProgramBox`, `PluginServerBox`, `PluginSwitchField`, `PluginTextBox`, `pluginChoiceToken`, `pluginNumberRefusal`, `pluginServerValue`, `pluginSwitchValue`
-- **filmopen_state** — uses `AccountAuthentication`, `AccountSnapshots`, `AutomationHost`, `CreditFunding`, `EngineControl`, `EngineStacks`, `FieldRegistry`, `FieldSetter`, `FundingResult`, `FundingUnavailable`, `PackageFileUnreadable`, `PluginAction`, `PluginCallControl`, `PluginCallDone`, `PluginCatalogueView`, `PluginCheckFailed`, `PluginChecked`, `PluginField`, `PluginFieldType`, `PluginGrant`, `PluginInvocation`, `PluginLifecyclePhase`, `PluginLifecycleProblem`, `PluginLifecycleProblemKind`, `PluginListing`, `PluginMarket`, `PluginMarketRefused`, `PluginOrigin`, `PluginPackageOutcome`, `PluginProblemInfo` and 26 more
+- **filmopen_state** — uses `AccountAuthentication`, `AccountSnapshots`, `AutomationHost`, `CreditFunding`, `EngineControl`, `EngineStacks`, `FieldRegistry`, `FieldSetter`, `Function`, `FundingResult`, `FundingUnavailable`, `PackageFileUnreadable`, `PluginAction`, `PluginCallControl`, `PluginCallDone`, `PluginCatalogueView`, `PluginCheckFailed`, `PluginChecked`, `PluginField`, `PluginFieldType`, `PluginGrant`, `PluginInvocation`, `PluginLifecyclePhase`, `PluginLifecycleProblem`, `PluginLifecycleProblemKind`, `PluginListing`, `PluginMarket`, `PluginMarketRefused`, `PluginOrigin`, `PluginPackageOutcome` and 27 more
 - **filmopen_ui** — uses `AppColors`, `ChromeClearance`, `EmptyState`, `HelpBeside`, `HelpTip`, `SectionCard`, `showMessage`
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_store** — uses `AppLog`, `LogCited`, `LogLevel`

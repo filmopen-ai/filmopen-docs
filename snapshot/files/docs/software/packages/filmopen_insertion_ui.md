@@ -4,16 +4,16 @@
 
 The media place: one element for every place a film keeps media (Software Specification §9.3).
 
-**Flutter.** 14 files, 4,189 lines under `lib/`; 233 tests in 8 files. Barrel: `lib/filmopen_insertion_ui.dart`.
+**Flutter.** 14 files, 4,378 lines under `lib/`; 243 tests in 8 files. Barrel: `lib/filmopen_insertion_ui.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `Author`, `Entity`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaInsertionResult`, `MediaKind`, `MediaSpans`, `MediaStage`, `Pick`, `ReferenceCodec`, `SpansShape`, `SpeechAudio`, `TakeName`, `TakePicked`, `acceptsFile`, `arrivedAfter`, `blockIdsOf`, `blockLineOf`, `blockMediaGroups`, `blockTextKeys`, `blocksById`, `blocksOf`, `copyDocument`, `coverageFrom`, `documentsNamingTake`, `entriesIn`, `entryNaming`, `isPickedTake` and 17 more
-- **filmopen_state** — uses `AutomationHost`, `BatchSelection`, `MediaEntryAction`, `MediaEntryActionAvailability`, `MediaEntryActionAvailable`, `MediaEntryActionContext`, `MediaEntryActionReason`, `MediaEntryActionRefused`, `MediaEntryActionUnavailable`, `MediaEntryActions`, `MediaEntryProviderUnavailable`, `OpenDrafts`, `PageAccess`, `RenderOpening`, `SaveFailedException`, `browserProvider`, `catalogueProvider`, `insertionServiceProvider`, `jobViewsProvider`, `mediaStoreProvider`, `projectClosedProvider`, `projectProvider`, `settingsProvider`
+- **filmopen_format** — uses `Author`, `Entity`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaInsertionResult`, `MediaKind`, `MediaPickRule`, `MediaSpans`, `MediaStage`, `Pick`, `ReferenceCodec`, `SpansShape`, `SpeechAudio`, `TakeName`, `TakePicked`, `acceptsFile`, `arrivedAfter`, `blockIdsOf`, `blockLineOf`, `blockMediaGroups`, `blockTextKeys`, `blocksById`, `blocksOf`, `copyDocument`, `coverageFrom`, `documentsNamingTake`, `entriesIn`, `entryNaming` and 22 more
+- **filmopen_state** — uses `AuthorLabelContext`, `AutomationHost`, `BatchSelection`, `Function`, `MediaEntryAction`, `MediaEntryActionAvailability`, `MediaEntryActionAvailable`, `MediaEntryActionContext`, `MediaEntryActionReason`, `MediaEntryActionRefused`, `MediaEntryActionUnavailable`, `MediaEntryActions`, `MediaEntryProviderUnavailable`, `OpenDrafts`, `PageAccess`, `RenderOpening`, `SaveFailedException`, `authorLabelProvider`, `browserProvider`, `catalogueProvider`, `insertionServiceProvider`, `jobViewsProvider`, `mediaStoreProvider`, `projectClosedProvider`, `projectProvider`, `settingsProvider`
 - **filmopen_insertion** — uses `BlockPlace`, `FilesSource`, `Function`, `InsertionService`, `InsertionSource`, `InsertionTarget`, `MediaImportException`, `SlotPlace`, `producerFailureOf`, `producerJobKind`
 - **filmopen_jobs** — uses `JobAction`, `JobActionAck`, `JobPhase`, `JobUnavailable`, `JobView`, `describeJobError`
 - **filmopen_media** — uses `MediaInput`, `MediaProvenance`, `MediaRef`, `MediaStatus`, `MediaStore`, `ProjectMedia`, `mediaTagHolder`, `taggedMedia`
-- **filmopen_media_ui** — uses `Function`, `MediaBatchFrame`, `MediaTile`, `MediaTileButton`, `ViewerTake`, `ViewerUpdate`, `canChooseFiles`, `chooseMediaFiles`, `factLines`, `mediaPlaceGap`, `mediaPropertiesItem`, `mediaStateOf`, `mediaTileEdge`, `mediaTileEdgeFor`, `mediaTileGap`, `provenanceLines`, `provenanceText`, `showMediaViewer`
+- **filmopen_media_ui** — uses `Function`, `MediaBatchFrame`, `MediaTile`, `MediaTileButton`, `ViewerTake`, `ViewerUpdate`, `canChooseFiles`, `chooseMediaFiles`, `factLines`, `mediaPlaceGap`, `mediaPropertiesItem`, `mediaReportItem`, `mediaStateOf`, `mediaTileEdge`, `mediaTileEdgeFor`, `mediaTileGap`, `provenanceLines`, `provenanceText`, `showMediaViewer`
 - **filmopen_ui** — uses `AppColors`, `EmptyState`, `kLongMessage`, `scopedId`, `showMessage`, `showMessageOn`
 - **filmopen_l10n** — uses `PluginCallOutcomeWords`
 - **filmopen_store** — uses `AppLog`, `LogLevel`
@@ -78,6 +78,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/media_place.dart`
 
+- **class `VoiceUploadAction`** — A voice panel's existing keep door, prepared before upload and also offered on an unbound sample's menu.
+  - `bool matches(InsertionTarget target)` — Whether this panel offers a keeper for the exact upload target.
+  - `Future<Future<void> Function(String)?> prepare(String from, {int recordings = 1})` — Asks once where the recording will be kept; null means cancel without importing.
 - **class `MediaPlace`** — One place of a page's media, as wide as what it draws: the add tile where no live take stands, then its takes.
   - `const MediaPlace({ super.key, required this.target, required this.document, required this.onDocument, required this.editable, required this.title,…`
   - `final InsertionTarget target` — Where an insertion goes: the entity's version, and a [SlotPlace] naming a group of its `media` or a [BlockPlace] naming a group of a block's.

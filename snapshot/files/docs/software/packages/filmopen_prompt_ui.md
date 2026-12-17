@@ -4,13 +4,13 @@
 
 The Prompt card (Software Specification §9.3): one prompt of a document (Project Specification §9.0) as a card of its own, on every editor that holds a prompt. It sits below its three consumers, `filmopen_forms`, `filmopen_render_ui` and `filmopen_browser`, and imports none; it imports `filmopen_insertion` and `filmopen_insertion_ui` for the box below. It also holds the shared model picker, `ModelPicker` (`model_picker.dart`), which the render popup, Compare models and Settings → Models draw, and *Runs with*, `RunsWith` (`runs_with.dart`): the picker with its place, which the render popup draws; both sit here so that the assistant can use them too. Both groupings have accessible collapsible headings; opening or regrouping opens only the selected row’s group, and none without a selection. Group and option labels use the same typography as the project navigation tree.
 
-**Flutter.** 11 files, 2,847 lines under `lib/`; 158 tests in 8 files. Barrel: `lib/filmopen_prompt_ui.dart`.
+**Flutter.** 11 files, 2,868 lines under `lib/`; 158 tests in 8 files. Barrel: `lib/filmopen_prompt_ui.dart`.
 
 ## Depends on
 
 - **filmopen_format** — uses `Author`, `ClipType`, `Entity`, `EntityGroup`, `EntityType`, `ExactDecimal`, `FilmProject`, `MediaKind`, `MediaLocation`, `MediaSlot`, `MediaStage`, `PathValue`, `PromptPath`, `PromptState`, `ReferenceKind`, `ReferenceTarget`, `baseEpoch`, `copyDocument`, `effectiveEntityOf`, `entityPlacePrompts`, `isGroupDeleted`, `mediaContainerKey`, `naturalCompare`, `parseInstant`, `pathFits`, `projectKeyOf`, `promptAnswersKey`, `promptAt`, `promptCreatedKey`, `promptForAnotherModel` and 18 more
 - **filmopen_store** — uses `AppLog`, `LogLevel`
-- **filmopen_state** — uses `DraftRefusal`, `EditableDraft`, `EntitySelection`, `OpenDrafts`, `PluginCallControl`, `PluginCallDone`, `PluginCallFailed`, `PluginInvocation`, `PromptLlm`, `PromptLlmChoice`, `PromptWriter`, `WriterToken`, `basicPromptWriter`, `canOpenEntity`, `pluginRouteLine`, `selectionToJson`, `startingPromptWriter`
+- **filmopen_state** — uses `DraftRefusal`, `EditableDraft`, `EntitySelection`, `Function`, `OpenDrafts`, `PluginCallControl`, `PluginCallDone`, `PluginCallFailed`, `PluginInvocation`, `PromptLlm`, `PromptLlmChoice`, `PromptWriter`, `WriterPicture`, `WriterToken`, `basicPromptWriter`, `canOpenEntity`, `pluginRouteLine`, `selectionToJson`, `startingPromptWriter`
 - **filmopen_media** — uses `MediaFetch`, `ProjectMedia`, `PromptToken`, `TaggedMediaScan`, `promptKindNamesMedia`, `promptTokenCandidates`, `promptTokenGroups`, `scopedTokensOf`, `taggedMedia`
 - **filmopen_media_ui** — uses `Function`, `StageBorder`, `showMediaPreview`, `stageBorder`
 - **filmopen_text_ui** — uses `MentionCandidate`, `MentionCandidates`, `MentionOpener`, `mentionCandidateId`, `shownMentions`
@@ -71,6 +71,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `PromptCard`** — One prompt of a document as a card of its own (§9.3), framing the boxes of its words.
   - `const PromptCard({ super.key, required String this.kind, this.title, required PromptPath this.at, required Entity this.entity, required Map<String,…` — The card of the prompt at [at] in [entity], read through [read], written through [binding] where there is one.
   - `const factory PromptCard.request({Key? key, String? title, required List<PromptField> fields})` — A card of words that are the request's own (§9.3) — a Design's, a continued take's, a final render's —: the same frame and header around [fields], which its owner holds and logs.
+  - `final String Function(String handle)? authorName` — Names the person who wrote the words by the author's label (§9.2), where no plug-in's writer is named.
   - `final String? kind` — The writers' target: `character-reference`, `character-sheet`, `first-frame`, … (revision 12).
   - `final String? title` — The header's title; null for the prompt's own ([promptTitleOf]): the render dialog's says just *Prompt*.
   - `final PromptPath? at` — Where the prompt stands in the document: its path, or a block's id and its path within the block.
@@ -92,8 +93,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<String>? routeInputs` — The inputs the render's chosen route gives its model (its row's mapping), by which the writer is told whether each sound is sent; null where no route is chosen yet (§6.11).
   - `final Map<String, Object?>? routeInputsFrom` — Where its owner read [routeInputs] — the model, the route, the way and the source —, logged as it is.
   - `final String? audio` — At a shot, the voice line the render sends as its audio input where its owner chose one; null for the fed line.
+  - `final Future<PromptSee> Function()? see` — What its owner hands the writer to look at, asked as Generate starts and before the draft is read (§9.3, §9.4): the pictures, none where the person did not ask for them, or a refusal's code and the line said for it; n…
   - `final String? held` — Why its owner holds Generate, or null: the Render box's questions asked, refused or failed (§9.3).
   - `final bool asksWriter` — Whether the card asks the writer question, *Who should write your prompt?* (§9.3): a page's card does; the Render box asks it once, above its questions, and its card does not.
+- **typedef** `typedef PromptSee` — What a card's [PromptCard.see] answers: the [pictures] for the writer, null where none were asked for; or, where they could not be made, the refusal's [code] and the [line] the card says, Generate asking no writer.
 
 ### `lib/src/prompt_generate.dart`
 

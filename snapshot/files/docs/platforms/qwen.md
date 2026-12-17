@@ -49,11 +49,32 @@ Qwen's answers say what each call used, such as pictures, seconds or tokens, but
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses Qwen Cloud's API in Singapore, at ap-southeast-1.maas.qwencloudapi.com, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How each kind of call is charged**
+
+- A picture is charged by the picture at Qwen Cloud's Singapore price: $0.015 on Z-Image Turbo, $0.016 on Qwen-Image 2.1 Turbo and $0.03 on Qwen-Image 3.0. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. *Exact: Qwen Cloud's published price.*
+- A clip is charged the seconds Qwen Cloud reports at its Singapore price for the resolution, with the limited-time 30% off Wan that Qwen Cloud offers: a second of Wan 3.0 costs $0.035 at 480p, $0.07 at 720p and $0.14 at 1080p; of HappyHorse 1.1, text or picture to video, $0.07, $0.14 and $0.18. While a clip renders, FilmOpen holds its price from your balance; a clip you stop once Qwen Cloud has started it is charged that hold, and so is one FilmOpen cannot check when you end it, or whose cancel Qwen Cloud refuses. *Exact: Qwen Cloud's published price.*
+- A spoken line is charged the tokens Qwen Cloud reports: $0.23 a million input tokens and $1.87 a million output tokens on Qwen Audio 3.1 TTS Flash. Cloning a character's voice from a sample is free at Qwen Cloud, and FilmOpen charges nothing for it. *Exact: Qwen Cloud's published price.*
+- Dictation through Qwen Cloud is charged the tokens it reports when each stretch of speech ends: $0.93 a million input tokens and $0.70 a million output tokens. *Exact: Qwen Cloud's published price.*
+
+**Qwen Cloud's pages**
+
+- **Prices:** [Qwen Cloud's pricing page](https://docs.qwencloud.com/developer-guides/getting-started/model-prices)
+- **Limits:** No Qwen Cloud page stating its limits has been read for this page yet.
+- **Dashboard, for an account of your own:** [Qwen Cloud's dashboard](https://www.qwencloud.com/)
+
+**Limits on FilmOpen's key**
+
+- **Requests a minute and at once:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: Qwen Cloud's refusal reaches you as Qwen Cloud sent it. When Qwen Cloud refuses one of your calls on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most. For a live dictation session, the alert is raised when Qwen Cloud refuses its start. It is not raised for a limit Qwen Cloud reports inside an open session, or for FilmOpen's own check or cancel of a task when you end it.
+
 You can use FilmOpen credit instead of your own Qwen key: FilmOpen can make pictures, video clips and spoken lines through Qwen Cloud on your balance, and keep a character's voice cloned from a sample, which is free: FilmOpen keeps that voice on its own Qwen account for you.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen charges the Singapore prices above, each render rounded up to a whole cent, and 8% plus the payment processor's fees when you top up. While a clip renders, FilmOpen holds its price from your balance; a clip you stop once Qwen has started it is charged that hold.
+Qwen Cloud reports no price on its answers or in its usage export, so FilmOpen's prices above are Qwen Cloud's published ones, corrected when Qwen Cloud's page changes.
 
 With no Qwen key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and Qwen bills you directly.
+
+FilmOpen can hold a second Qwen Cloud key. When it has one and Qwen Cloud refuses FilmOpen's first key as not valid, FilmOpen sends the same call, the read or cancel of a task you end, or the start of a live dictation session once more with the second key; nothing sent inside an open session is sent again. Any other refusal is not sent again: a call's reaches you as Qwen Cloud sent it, and a refusal of FilmOpen's own read or cancel when you end a task ends that step as this section describes. A call is charged once, whichever key served it.
 
 ## Create your own key
 
@@ -99,7 +120,7 @@ After pasting a key anywhere, clear your clipboard history if your system keeps 
 |---|---|---|
 | Voice design | Not offered: Qwen designs only in Beijing | From a description: up to three previews, one kept |
 | Voice from a recording | Free; WAV, MP3 or M4A, 5 to 60 seconds, at most 10 MB | Not offered in FilmOpen |
-| Speech | About $0.002 per 1,000 English characters, or $0.0014 a minute ($0.23 and $1.87 a million tokens in and out) | $0.10 per 1,000 characters (v3 and v4) |
+| Speech | About $0.002 per 1,000 English characters, or $0.0014 a minute ($0.23 and $1.87 a million tokens in and out) | $0.08 per 1,000 characters (v3 and v4; ElevenLabs' page, read 12 December 2026) |
 | Kept voices | 1,000 an account, no expiry | 2 to 25 by plan |
 | Dialogue in one call | No: one line at a time | Yes, up to 2,000 characters and ten voices |
 | Languages spoken | 67 on Flash | 74 on v3 |

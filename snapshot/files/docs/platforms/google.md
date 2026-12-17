@@ -50,7 +50,32 @@ Output prices include thinking tokens. Prices were checked on 9 November 2026. S
 
 ## FilmOpen credit
 
-FilmOpen credit does not pay for this platform yet; use your own key.
+On FilmOpen credit, FilmOpen uses Google's Gemini API at generativelanguage.googleapis.com: generateContent and its OpenAI-compatible chat, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+FilmOpen's website accepts Google on credit, as this section describes, and the FilmOpen app uses it whenever you have no Google key of your own saved: writing with Gemini through the OpenAI-compatible chat, and Nano Banana pictures through generateContent.
+
+**How each kind of call is charged**
+
+- Each call is charged the input, cached and output tokens Google reports, thinking tokens counted as output, at Google's published standard price for the model. A million input and output tokens cost $4.00 and $20.00 on Gemini 4 Argon, $4.00 and $20.00 on Gemini 4 Carbon, $2.00 and $12.00 on Gemini 3.1 Pro Preview, and $0.75 ($1.50 from 1 January 2027) and $3.75 ($7.50 from 1 January 2027) on Gemini 3.8 Flash. Flex is charged half these prices and Priority 1.8 times. A tier FilmOpen does not know is charged the ordinary prices, and FilmOpen is alerted. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. If you stop a streamed answer before it finishes, or it is cut off before Google reports its usage, the charge is the whole hold. *Exact: Google's published price.*
+- For text models on both generateContent and OpenAI-compatible chat, cached tokens are split from input and charged at the model's published cached-input price. On Gemini 3.1 Pro Preview, a million uncached input, cached input and output tokens cost $2.00, $0.20 and $12.00. Above 200,000 input tokens, including tool-use prompt tokens on generateContent, they cost $4.00, $0.40 and $18.00. *Exact: Google's published price.*
+- A picture made through generateContent is charged its input, text-output and image-output tokens at Google's published price: a million image-output tokens cost $120.00 on Gemini 3 Pro Image and $60.00 on Gemini 3.1 Flash Image. On the OpenAI-compatible chat, where Google does not report image tokens apart, a picture model is charged nothing, and FilmOpen is alerted. *Exact: Google's published price.*
+- On Gemini 3 Pro Image, cached input tokens are split from input and charged $0.20 a million, a tenth of its input price of $2.00. Google's pricing page lists no cached price for this model; that is what FilmOpen was charged for cached input on 14 December 2026, on OpenRouter's bill for a call Google served. *Exact: Google's published price, except the cached rate, which is OpenRouter's bill for a call Google served.*
+- On Gemini 3.1 Flash Image, cached input tokens are charged as ordinary input, at $0.50 a million. Google publishes no cached price for this model, and FilmOpen has not yet seen Google charge one, so that is FilmOpen's estimate. *Estimate: FilmOpen's issue #743.*
+- A call that asks for Priority is held at the Priority price, and if Google answers that it served the call at Standard, it is charged the Standard price. *Exact: Google's published price.*
+
+**Google's pages**
+
+- **Prices:** [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing)
+- **Limits:** [Google's limits page](https://ai.google.dev/gemini-api/docs/rate-limits)
+- **Dashboard, for an account of your own:** [Google's dashboard](https://aistudio.google.com/billing)
+
+**Limits on FilmOpen's key**
+
+- **Requests and tokens a minute, and requests a day:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: Google's refusal reaches you as Google sent it. When Google refuses one of your calls on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most.
+
+If you use your own Google key, Google bills you directly and FilmOpen charges nothing. Google Search and Google Maps grounding are not offered on credit.
+
+FilmOpen can hold a second Google key. When it has one and Google refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key: a call through the OpenAI-compatible chat or generateContent, or a read of the list of models. An answer that has started to stream is not sent again. Any other refusal is not sent again: it reaches you as Google sent it. A call is charged once, whichever key served it.
 
 ## Create your own key
 

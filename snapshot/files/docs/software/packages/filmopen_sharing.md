@@ -4,7 +4,7 @@
 
 How a film is shared: the sync target a film names — Google Drive by the folder id in its manifest, or a folder of this computer kept in its preferences — the Google account it needs and Settings → General's *Cloud providers* card that signs it in and out, the project page's *Share* — the prompt to start FilmOpen Cloud and the dialog's body, which invites people and groups to a FilmOpen Cloud film — and the new-project dialog's cloud choice and director block. A feature package: it imports the sync, the Drive client, the state, the messaging host (for a catch-up after an invitation), the widgets and the words; the application imports it, and `filmopen_tree` for the new-project dialog.
 
-**Flutter.** 15 files, 3,393 lines under `lib/`; 207 tests in 16 files. Barrel: `lib/filmopen_sharing.dart`.
+**Flutter.** 15 files, 3,350 lines under `lib/`; 209 tests in 16 files. Barrel: `lib/filmopen_sharing.dart`.
 
 ## Depends on
 
@@ -13,9 +13,9 @@ How a film is shared: the sync target a film names — Google Drive by the folde
 - **filmopen_drive** — uses `DriveAuth`, `DriveClient`, `DriveError`, `DriveException`, `DriveFile`, `DriveSyncTarget`, `DriveTrail`
 - **filmopen_cloud** — uses `CloudSession`, `R2CloudTarget`
 - **filmopen_messaging** — uses `messagingHostProvider`
-- **filmopen_state** — uses `AccountAccess`, `AccountAuthentication`, `AccountIdentity`, `AccountNames`, `AccountNamesStatus`, `AccountProjects`, `AccountProjectsRefused`, `AccountSnapshot`, `AccountSnapshots`, `KnownAccountBalance`, `ProjectRecord`, `RecordSave`, `Settings`, `ShareInviteResult`, `SharePrincipal`, `accountNamesProvider`, `accountOpenerProvider`, `accountSnapshotProvider`, `incomingLinksProvider`, `kDefaultViewerHandle`, `kFilmOpenDomain`, `projectClosedProvider`, `projectProvider`, `settingsProvider`, `syncServiceProvider`
+- **filmopen_state** — uses `AccountAccess`, `AccountAuthentication`, `AccountIdentity`, `AccountNames`, `AccountNamesStatus`, `AccountProjects`, `AccountProjectsRefused`, `AccountSnapshot`, `AccountSnapshots`, `Function`, `KnownAccountBalance`, `ProjectRecord`, `RecordSave`, `Settings`, `ShareInviteResult`, `SharePrincipal`, `accountNamesProvider`, `accountOpenerProvider`, `accountSnapshotProvider`, `incomingLinksProvider`, `kFilmOpenDomain`, `projectClosedProvider`, `projectProvider`, `settingsProvider`, `syncServiceProvider`
 - **filmopen_store** — uses `AppLog`, `LogLevel`, `ManifestRefused`, `NoManifestException`, `NoViewerException`, `ProjectFolderNotEmptyException`, `kManifestMaxBytes`, `verifiedManifest`
-- **filmopen_format** — uses `FilmProject`, `ProjectArea`, `ShortName`, `StaleFileException`, `SyncSettings`, `canonicalRootPath`, `documentsFolder`, `isMediaFileName`, `newUsageId`, `projectAreaOf`, `projectKeyOf`, `projectManifestFileName`
+- **filmopen_format** — uses `EntityType`, `FileNameParser`, `FilmProject`, `OfficialStem`, `ShortName`, `StaleFileException`, `SyncSettings`, `VersionStem`, `canonicalRootPath`, `isDocumentFilePath`, `isMediaFilePath`, `newUsageId`, `projectKeyOf`, `projectManifestFileName`
 - **filmopen_platform** — uses `IncomingLinks`
 - **filmopen_ui** — uses `AppColors`, `SectionCard`, `ShortNameField`
 - **filmopen_l10n** — uses nothing by name the digest could see
@@ -74,10 +74,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/director_choice.dart`
 
-- **enum `DirectorSource`** — Where the director came from: the username box, or the account's pulldown.
+- **enum `DirectorSource`** — Where the director came from: the device identity, or the account's pulldown.
   - values: `field`, `pulldown`
 - **typedef** `typedef AddAlias` — Claims a new username for the account, the primary where [primary]; answers the identity, or null when cancelled.
-- **class `DirectorChoice`** — The new-project dialog's director block (§9.2): *Director role assigned to:* with a username box signed out, and signed in the account's usernames ([AccountUsernameChoice]), the last item adding another as an alias.
+- **class `DirectorChoice`** — The new-project director: the device's local identity signed out, or an account name signed in.
   - `const DirectorChoice({ super.key, required this.snapshot, required this.value, required this.onChanged, this.addAlias, })` — The block for [snapshot], opening on [value].
   - `final AccountSnapshot snapshot` — The account's public state, which the dialog follows.
   - `final String value` — The director in effect: a valid username.

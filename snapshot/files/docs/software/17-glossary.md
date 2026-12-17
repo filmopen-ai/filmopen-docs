@@ -5,7 +5,7 @@
 | Name | Meaning |
 |---|---|
 | stem | a filename without extension, e.g. `sc_5_john123_v1` |
-| versions key | the stem minus author and version, e.g. `ch_main-hero_30yo`; what an official pointer names |
+| versions key | the stem minus author and version, e.g. `ch_main-hero_30yo`; the key in a picks file |
 | group key | type and tag only, e.g. `ch_main-hero`; every epoch and version of one entity |
 | `EntityGroup` | one entity: all epochs |
 | `EntityVersions` | one entity at one epoch: all authors' versions |
@@ -38,7 +38,7 @@
 | origin | whether an entity file came from the project folder or the library |
 | short name | a segment (§5.2) as a person types it: a folder name, a tag, an epoch |
 | pick | the version of an entity in use for the viewer at one epoch (§6.1 step 2): their `pick` when it names one, else official, else their own highest, else the sole owner's highest, under their plain handle before their derived handles (the project file skips the own step and counts handles, §4.1); an explicit pick wears a green check, official in use wears the star alone |
-| tracking value | `pick` = `<versions key>_official`: the pick follows the official pointer |
+| tracking value | `pick` = `<versions key>_official`: the pick follows the director’s locked official choice |
 | version label | the header's `label`: a short word shown beside the version number in lists |
 | unreviewed | a version the assistant made for its author in a chat, carrying `"unreviewed": true` in its own file until the author picks it, stars it or discards it (Project Specification §7; `Entity.isUnreviewed`); the same word on a media entry is a render nobody has picked or deleted yet (§9.0). Its mark is orange wherever it shows: the tree's dot, the version row's box and pull-down dot, a take's dashed border |
 | session copy | a writable project without a disk root, for one opening: the sample extracted to a fresh folder of its own, or held in memory or in an overlay over bundled assets on the web; writes never reach the bundle |

@@ -4,11 +4,11 @@
 
 Local media storage, playback values and input descriptions.
 
-**pure Dart.** 15 files, 2,073 lines under `lib/`; 180 tests in 17 files. Barrel: `lib/filmopen_media.dart`.
+**pure Dart.** 15 files, 2,104 lines under `lib/`; 185 tests in 17 files. Barrel: `lib/filmopen_media.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `Author`, `EffectiveRead`, `Entity`, `EntityGroup`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaLocation`, `MediaPlaces`, `MediaSpans`, `MediaStage`, `ProjectArea`, `ProjectSource`, `PromptContextReference`, `PromptPath`, `ReferenceCodec`, `ReferenceKind`, `ReferenceTarget`, `RenderBatch`, `RenderItem`, `RenderRequestFacts`, `ScriptBlock`, `ShotSpeech`, `StaleFileException`, `Take`, `TakeName`, `UrlMedia`, `VersionStem` and 64 more
+- **filmopen_format** — uses `Author`, `EffectiveRead`, `Entity`, `EntityGroup`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaLocation`, `MediaPickRule`, `MediaPlaces`, `MediaSpans`, `MediaStage`, `ProjectSource`, `PromptContextReference`, `PromptPath`, `ReferenceCodec`, `ReferenceKind`, `ReferenceTarget`, `RenderBatch`, `RenderItem`, `RenderRequestFacts`, `ScriptBlock`, `ShotSpeech`, `StaleFileException`, `Take`, `TakeName`, `UrlMedia`, `VersionStem` and 66 more
 - **filmopen_store** — uses `AppLog`, `ReadBatch`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
@@ -171,7 +171,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/place_readiness.dart`
 
 - **typedef** `typedef PlaceReading` — One required entity place, its prompt kind and its readiness whole (§9.3).
-- **function** `List<PlaceReading> readinessOf(FilmProject project, EntityType type, Map<String, dynamic> json, {Entity? base, Author? viewer})` — Every required place of a character, an outfit, a location or a prop, each read by `placeNeedOf` (§9.3).
+- **function** `List<PlaceReading> readinessOf(FilmProject project, EntityType type, Map<String, dynamic> json, {Entity? base, Author? viewer, Map<String, int>? sp…` — Every required place of a character, an outfit, a location or a prop, each read by `placeNeedOf` (§9.3).
 - **function** `bool readyIn(List<PlaceReading> places)` — Whether [places] leave nothing outstanding: the one answer the sections and the offered places read (§9.3).
 
 ### `lib/src/project_media.dart`
@@ -244,6 +244,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `TaggedMediaScan taggedMedia(FilmProject project, Author? viewer, {Entity? document})` — The film's tagged media for [viewer]: one tag names one reference across the selected, live versions.
 - **function** `({List<String> own, Map<EntityType, List<String>> film}) promptTokenGroups(String kind)` — The media groups a prompt of the writers' [kind] names, its own file's or the film's per type (§9.8).
 - **function** `List<PromptContextReference> framePromptContext(FilmProject project, Entity scene, {Author? viewer})` — The scene context shared by frame picture offers and recorded-input freshness (§8.2).
+- **function** `Map<String, Object?> anchorWalksLogged(Map<String, Object?> read)` — [read] as a log line writes it: its scene's anchor walks with the steps they share written once (§8.2).
 - **function** `List<PromptToken> scopedTokensOf(Entity holder, String word)` — The tokens that name [holder]'s usable entries of [word]'s group by its stem, `@<type>_<tag>:<word>-<n>`, as a frame names them (§9.8), numbered from 1 in file order.
 - **function** `List<PromptToken> blockSoundTokens(Entity scene, String block)` — The sounds a block's prompt may name (§5): [block]'s own voice lines, music and sound effects, each group's usable entries ([isPromptInput]) numbered from 1 in file order, `@voice_line-n`, `@music-n`, `@sound_effect-n`.
 - **function** `({List<PromptToken> inputs, List<String> missing}) promptInputsOf(String text, List<PromptToken> candidates)` — What [text]'s media tokens name among [candidates], and the tokens that name none.

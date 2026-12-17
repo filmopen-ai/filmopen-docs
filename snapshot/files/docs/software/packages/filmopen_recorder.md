@@ -11,7 +11,7 @@ The issue recorder (Software Specification §6.8). While `Recorder.instance` rec
 - **filmopen_format** — uses `Entity`, `ProjectSource`
 - **filmopen_store** — uses `AppLog`, `LogEntry`, `LogLevel`, `LogSink`, `MemoryLogSink`
 - **filmopen_platform** — uses `reportsDirectory`
-- **filmopen_state** — uses `AutomationHost`, `BrowserState`, `DraftObserver`, `DraftObservers`, `FieldRegistry`, `LifecycleHook`, `NavIndex`, `OpenDrafts`, `RouteChange`, `RouteEvent`, `RouteEvents`, `RouteListener`, `SaveFailedException`, `SemanticsHit`, `Settings`, `browserProvider`, `builtMoment`, `currentTab`, `describeControl`, `findById`, `focusedTextIdentifier`, `isDictationCaption`, `isLiveDictationControl`, `kSettleQuiet`, `localizationsProvider`, `navIndexProvider`, `nextFrame`, `projectProvider`, `selectionToJson`, `semanticsNodeAt` and 5 more
+- **filmopen_state** — uses `AutomationHost`, `BrowserState`, `DraftObserver`, `DraftObservers`, `FieldRegistry`, `Function`, `LifecycleHook`, `NavIndex`, `OpenDrafts`, `RouteChange`, `RouteEvent`, `RouteEvents`, `RouteListener`, `SaveFailedException`, `SemanticsHit`, `Settings`, `browserProvider`, `builtMoment`, `currentTab`, `describeControl`, `findById`, `focusedTextIdentifier`, `isDictationCaption`, `isLiveDictationControl`, `kSettleQuiet`, `localizationsProvider`, `navIndexProvider`, `nextFrame`, `projectProvider`, `selectionToJson` and 6 more
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
 Third-party: flutter_riverpod, image.

@@ -13,7 +13,7 @@ A recording that can be sent to FilmOpen support (Software Specification §6.8):
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_platform** — uses `canRevealFiles`, `reportsDirectory`, `revealInFileManager`
 - **filmopen_recorder** — uses `DirectoryReportFolder`, `Recorder`, `ReportFolder`, `copyLogRuns`, `hasReportFolders`, `isReportPath`, `isReportStamp`, `isSnapshotPath`, `kTapeFile`, `logLengths`, `openReportFolder`, `reportFolderName`, `reportWord`, `snapshotSource`, `stampTime`
-- **filmopen_state** — uses `OpenDrafts`, `SaveFailedException`, `Settings`, `SpeechProvider`, `appVersionProvider`, `kFilmOpenSiteUrl`, `projectProvider`, `runningPlatformName`, `settingsProvider`, `sharedPreferencesProvider`, `speechProviderOf`
+- **filmopen_state** — uses `Function`, `OpenDrafts`, `SaveFailedException`, `Settings`, `SpeechProvider`, `appVersionProvider`, `kFilmOpenSiteUrl`, `projectProvider`, `runningPlatformName`, `settingsProvider`, `sharedPreferencesProvider`, `speechProviderOf`
 - **filmopen_store** — uses `AppLog`, `LogLevel`, `MemoryLogSink`
 - **filmopen_ui** — uses `kLongMessage`, `showMessage`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see

@@ -4,13 +4,13 @@
 
 The agent layer's in-app half (the MCP Specification): Flutter's driver extension, the protocol of its data channel, and the host that answers it.
 
-**Flutter.** 5 files, 1,808 lines under `lib/`; 48 tests in 9 files. Barrel: `lib/filmopen_automation.dart`.
+**Flutter.** 5 files, 1,783 lines under `lib/`; 48 tests in 9 files. Barrel: `lib/filmopen_automation.dart`.
 
 ## Depends on
 
 - **filmopen_format** — uses `Entity`, `EntityType`, `FilmProject`
 - **filmopen_store** — uses `AppLog`, `LogEntry`, `LogSink`
-- **filmopen_state** — uses `AutomationHost`, `BatchSelection`, `CategorySelection`, `ClipboardAsks`, `Command`, `EntitySelection`, `ExitTasks`, `FieldRegistry`, `NavIndex`, `OpenDrafts`, `OpenRefusedException`, `OtherFilesSelection`, `PendingSelection`, `ProjectOverviewSelection`, `SaveFailedException`, `ScriptSelection`, `Selection`, `Settings`, `SettingsWrite`, `ThemePalette`, `ViewerChangeOutcome`, `activationOf`, `browserProvider`, `currentTab`, `entityTabs`, `findById`, `findByIdentifier`, `findByLabel`, `globalRect`, `kSettleQuiet` and 14 more
+- **filmopen_state** — uses `AutomationHost`, `BatchSelection`, `CategorySelection`, `ClipboardAsks`, `Command`, `EntitySelection`, `ExitTasks`, `FieldRegistry`, `Function`, `NavIndex`, `OpenDrafts`, `OpenRefusedException`, `OtherFilesSelection`, `PendingSelection`, `ProjectOverviewSelection`, `SaveFailedException`, `ScriptSelection`, `Selection`, `Settings`, `ThemePalette`, `ViewerChangeOutcome`, `activationOf`, `browserProvider`, `currentTab`, `entityTabs`, `findById`, `findByIdentifier`, `findByLabel`, `globalRect`, `kSettleQuiet` and 14 more
 - **filmopen_recorder** — uses `Recorder`
 
 Third-party: flutter_driver, flutter_test, flutter_riverpod.

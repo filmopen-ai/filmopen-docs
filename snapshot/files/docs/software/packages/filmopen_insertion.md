@@ -4,14 +4,14 @@
 
 Media insertion, separate from storage and playback. This pure Dart package may depend on `filmopen_jobs`, `filmopen_media`, `filmopen_store` and `filmopen_format`, through their public barrels. It imports no state, forms, plug-in host or Flutter package. Consumers import only `filmopen_insertion.dart`.
 
-**pure Dart.** 25 files, 4,296 lines under `lib/`; 298 tests in 34 files. Barrel: `lib/filmopen_insertion.dart`.
+**pure Dart.** 25 files, 4,315 lines under `lib/`; 300 tests in 34 files. Barrel: `lib/filmopen_insertion.dart`.
 
 ## Depends on
 
 - **filmopen_jobs** — uses `JobAction`, `JobActionAck`, `JobCheckpoint`, `JobEngine`, `JobPersistence`, `JobPhase`, `JobRequest`, `JobResult`, `JobRun`, `JobUnavailable`, `JobView`, `JobViews`, `Produced`, `ProducedItem`, `ProducedValue`, `Producer`, `ProducerFailed`, `ProducerRun`, `ProducerState`, `refuseCredentialKeys`
 - **filmopen_media** — uses `BytesInput`, `FileInput`, `LocalMediaStore`, `MediaInput`, `MediaRef`, `MediaStore`, `PlayableBytes`, `PlayableFile`, `PlayableStream`, `PlayableUrl`, `ProjectMedia`, `StoreProblem`, `UrlInput`
-- **filmopen_store** — uses `AppLog`, `Guards`, `LogLevel`, `PluginRun`, `ProjectWriter`, `WriteCancelled`, `WriteRecord`
-- **filmopen_format** — uses `Author`, `BatchStem`, `Entity`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaSlot`, `MediaSpans`, `MediaStage`, `RenderActionStamp`, `RenderBatch`, `ShortName`, `StaleFileException`, `TakeName`, `VersionStem`, `VoiceBinding`, `acceptedKindsFor`, `acceptsFile`, `blockMediaGroups`, `chargedFailureMark`, `coveredBlocksOf`, `documentPath`, `entriesIn`, `entryNaming`, `isDurableProjectKey`, `isMediaGroupName`, `mediaContainerKey`, `mediaExtensionOf` and 14 more
+- **filmopen_store** — uses `AppLog`, `Guards`, `LogLevel`, `PluginRun`, `ProjectWriter`, `WriteCancelled`, `WriteRecord`, `logStep`
+- **filmopen_format** — uses `Author`, `BatchStem`, `Entity`, `EntityType`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaSlot`, `MediaSpans`, `MediaStage`, `RenderActionStamp`, `RenderBatch`, `ShortName`, `StaleFileException`, `TakeName`, `VersionStem`, `VoiceBinding`, `acceptedKindsFor`, `acceptsFile`, `blockMediaGroups`, `chargedFailureMark`, `coveredBlocksOf`, `documentPathForStem`, `entriesIn`, `entryNaming`, `isDurableProjectKey`, `isMediaGroupName`, `mediaContainerKey`, `mediaExtensionOf` and 14 more
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
 Third-party: convert, crypto, http, image.
@@ -153,6 +153,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Future<AudioProbe> Function(String path)? probeAudio` — The binding's measure of a video's sound ([InsertionBinding.probeAudio]); null where there is none.
   - `final Future<AudioMeasured> Function({String? path, Uint8List? bytes, required String ref})? measureAudio` — The binding's measure of a sound ([InsertionBinding.measureAudio]); null where there is none.
   - `final Future<ChunkHasher> Function() startHasher` — Starts one file's hash: on a worker isolate where the platform has threads ([startChunkHasher]); a test's own.
+  - `final LogLevel trail` — The level of an import's own trail (`media.importStart`, `media.imported`, `media.importDone`, `insertion.measure.skipped`): debug for a person's import; trace where a render writes its own sound, one step of an objec…
   - `Future<ImportedMedia> import(Entity entity, List<MediaInput> inputs, { required Author? viewer, required List<String?> groups, List<ImportMeasure?>…` — Imports [inputs] as takes of [entity]'s version, in one batch.
 
 ### `lib/src/producer_failure.dart` — only producerFailureCode, producerFailureOf

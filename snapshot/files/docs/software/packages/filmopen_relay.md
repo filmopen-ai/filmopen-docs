@@ -10,7 +10,7 @@
 
 - **filmopen_format** — uses nothing by name the digest could see
 - **filmopen_l10n** — uses nothing by name the digest could see
-- **filmopen_state** — uses `CommandCaller`, `CommandRegistry`, `CommandResult`, `DeviceRegistration`, `Lending`, `Settings`, `kFilmOpenDomain`, `runningPlatformName`
+- **filmopen_state** — uses `CommandCaller`, `CommandRegistry`, `CommandResult`, `DeviceRegistration`, `Function`, `Lending`, `Settings`, `kFilmOpenDomain`, `runningPlatformName`
 - **filmopen_store** — uses `AppLog`
 - **filmopen_ui** — uses `HelpTip`, `SectionCard`, `showMessage`
 

@@ -37,13 +37,29 @@ FilmOpen's compute-cost display is an estimate from the running time and the hou
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses Salad's API at api.salad.com: FilmOpen creates the server on its own Salad organization, and your FilmOpen balance pays for it. While the server runs, FilmOpen charges its running time from your balance, as below. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How it is charged**
+
+- When you create a server, FilmOpen reads the hourly price of its GPU class and priority from Salad's catalogue and keeps that price for the server's life. FilmOpen holds an hour of it for each replica from your balance, then charges every stretch of running time it samples at that price, refilling the hold to the hour as it goes; a gap between two samples is charged at the larger of the two replica counts, and the total is rounded up once to the next cent. FilmOpen does not read Salad's bill for the server, so nothing corrects this, and it is FilmOpen's estimate. *Estimate: FilmOpen's issue #736.*
+
+**Salad's pages**
+
+- **Prices:** [Salad's pricing page](https://salad.com/pricing/)
+- **Limits:** [Salad's limits page](https://docs.salad.com/reference/api-usage)
+- **Dashboard, for an account of your own:** [Salad's dashboard](https://portal.salad.com/)
+
+**Limits on FilmOpen's key**
+
+- **Replicas and API requests on FilmOpen's organization:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits. Salad's refusal of a request FilmOpen passes on for you reaches you as Salad sent it. When FilmOpen asks Salad for something itself — the GPU price when you create a server, or its regular checks of your server — a refusal ends that step with FilmOpen's own answer, such as *price unavailable*, not Salad's; a refused check is logged. When Salad refuses any of these requests on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most.
+
 You can use FilmOpen credit instead of your own Salad account. On credit, FilmOpen creates the server on its Salad account and pays Salad out of your balance: this is **server compute**, sold by the running hour.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on Salad's actual rate and charges 8% plus the payment processor's fees when you top up.
-
-**How the money works.** FilmOpen holds an hour of the quoted compute from your balance when the server starts. FilmOpen asks Salad to stop the server when your next hour can't be held, or after 81 minutes without a render or other work (a status read doesn't count). The hold limits what you are charged; the server's stop is confirmed from Salad's own state. A server that has stopped stays stopped.
+FilmOpen asks Salad to stop the server when your next hour can't be held, or after 81 minutes without a render or other work (a status read doesn't count). The server's stop is confirmed from Salad's own state. A server that has stopped stays stopped.
 
 The plugin's Organization and Project settings aren't needed on credit.
+
+FilmOpen can hold a second Salad key. When it has one and Salad refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key — your requests to Salad through FilmOpen, and FilmOpen's regular checks that read, stop, list or delete your server.
 
 ## Create your own key
 

@@ -4,24 +4,24 @@
 
 The one render dialog's contract, *Render* on a place's add tile, and the rail's *GPU* page (Software Specification §9.3, §9.7a, §6.15). Only the application and the pages (`filmopen_browser`, for the scene popup's renders) import it. When a render uses shot sound, it composes its covered lines at 48 kHz, keeping singleton beats, keeping the first take’s format and checking it under the captured preparation binding.
 
-**Flutter.** 38 files, 34,366 lines under `lib/`; 2121 tests in 58 files. Barrel: `lib/filmopen_render_ui.dart`.
+**Flutter.** 42 files, 36,988 lines under `lib/`; 2260 tests in 60 files. Barrel: `lib/filmopen_render_ui.dart`.
 
 ## Depends on
 
 - **filmopen_audio** — uses `AudioEncoded`, `AudioException`, `AudioFormat`, `AudioInspection`, `AudioPlacement`, `AudioProcessor`, `AudioRange`, `AudioRecipe`, `AudioSource`
-- **filmopen_format** — uses `Author`, `BatchStem`, `Catalogue`, `CatalogueAccess`, `CatalogueEntry`, `CataloguePrice`, `ClipFit`, `ClipPlanChoice`, `ClipType`, `ComposedTreatment`, `EffectiveRead`, `Entity`, `EntityType`, `ExactDecimal`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaSlot`, `MediaSpans`, `MediaStage`, `Money`, `MoneyBasis`, `PerEpochAnswer`, `Pick`, `PlatformKind`, `PriceBasis`, `PromptPath`, `PromptState`, `ReferenceCodec` and 131 more
-- **filmopen_state** — uses `AccountAuthentication`, `AccountProjects`, `AccountProjectsRefused`, `AccountSnapshot`, `AssistantRequest`, `AssistantRun`, `AssistantService`, `AssistantSession`, `AssistantUnavailable`, `AssistantWhere`, `Attribution`, `AudienceSettings`, `AutoActivity`, `AutoReferencesController`, `AutopilotDriver`, `AutopilotRequest`, `AutopilotStarted`, `AutopilotState`, `AutopilotWhy`, `Command`, `CommandCaller`, `CommandContext`, `CommandRefusal`, `CommandRegistry`, `CommandResult`, `CommunityGroups`, `CommunityGroupsRefused`, `Deadline`, `DeviceRegistration`, `DraftRefusal` and 153 more
-- **filmopen_store** — uses `AppLog`, `Guards`, `LogCited`, `LogLevel`, `NoViewerException`, `ProjectWriter`, `ReadBatch`, `UsageLog`, `rfc3339Now`
+- **filmopen_format** — uses `Author`, `BatchStem`, `Catalogue`, `CatalogueAccess`, `CatalogueEntry`, `CataloguePrice`, `ClipFit`, `ClipPlanChoice`, `ClipType`, `ComposedTreatment`, `EffectiveRead`, `Entity`, `EntityType`, `ExactDecimal`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind`, `MediaSlot`, `MediaSpans`, `MediaStage`, `Money`, `MoneyBasis`, `PerEpochAnswer`, `Pick`, `PlatformKind`, `PriceBasis`, `PromptPath`, `PromptState`, `ReferenceCodec` and 133 more
+- **filmopen_state** — uses `AccountAuthentication`, `AccountProjects`, `AccountProjectsRefused`, `AccountSnapshot`, `AssistantRequest`, `AssistantRun`, `AssistantService`, `AssistantSession`, `AssistantUnavailable`, `AssistantWhere`, `Attribution`, `AudienceSettings`, `AutoActivity`, `AutoReferencesController`, `AutopilotDriver`, `AutopilotRequest`, `AutopilotServers`, `AutopilotStarted`, `AutopilotState`, `AutopilotWhy`, `Command`, `CommandCaller`, `CommandContext`, `CommandRefusal`, `CommandRegistry`, `CommandResult`, `CommunityGroups`, `CommunityGroupsRefused`, `Deadline`, `DeviceRegistration` and 163 more
+- **filmopen_store** — uses `AppLog`, `Guards`, `LogChanges`, `LogCited`, `LogLevel`, `NoViewerException`, `ProjectWriter`, `ReadBatch`, `UsageLog`, `logStep`, `rfc3339Now`
 - **filmopen_machine** — uses `MachineFacts`, `MachineReader`
 - **filmopen_render** — uses `BackendRenderManager`, `ContentHash`, `OutfitRenderComposer`, `RenderAgreement`, `RenderBackend`, `RenderCandidate`, `RenderComposition`, `RenderDestination`, `RenderDestinationKind`, `RenderJob`, `RenderManager`, `RenderNotReady`, `RenderOptions`, `RenderPhase`, `RenderPriceBasis`, `RenderProvidersBackend`, `RenderQuote`, `RenderRefused`, `RenderRequest`, `RenderResource`, `RenderRoute`, `RenderSetupBackend`, `RenderStack`, `ServerCapabilities`, `ServerFailure`, `ServerGpu`, `ServerHold`, `ServerLevelGpus`, `ServerOffer`, `ServerProvider` and 16 more
 - **filmopen_insertion** — uses `BlockPlace`, `FilesSource`, `Function`, `InsertionService`, `InsertionSource`, `InsertionTarget`, `MediaImportException`, `MediaImporter`, `ProducerSource`, `SlotPlace`, `producerFailureOf`, `producerJobKind`
 - **filmopen_jobs** — uses `JobAction`, `JobActionAck`, `JobPhase`, `JobUnavailable`, `JobView`
 - **filmopen_insertion_ui** — uses `ActionAvailability`, `ActionAvailable`, `ActionSaid`, `ActionUnavailable`, `Function`, `InsertionAction`, `InsertionActions`
-- **filmopen_media** — uses `MediaInput`, `MediaProvenance`, `MediaStore`, `PlaceNeedKind`, `PlaceReading`, `ProjectMedia`, `PromptToken`, `ShotVoice`, `ShotVoices`, `blockPromptKinds`, `blockSoundTokens`, `designPromptKind`, `isPromptInput`, `liveMediaOf`, `mediaTagHolder`, `placeNeedOf`, `promptInputReferences`, `promptInputsOf`, `promptTokenCandidates`, `promptTokenNumbers`, `readinessOf`, `shotVoicesOf`, `substitutePromptTokens`, `taggedMedia`, `voiceKeepOf`, `voiceSavedOf`
+- **filmopen_media** — uses `MediaInput`, `MediaProvenance`, `MediaStore`, `PlaceNeedKind`, `PlaceReading`, `ProjectMedia`, `PromptToken`, `ShotVoice`, `ShotVoices`, `anchorWalksLogged`, `blockPromptKinds`, `blockSoundTokens`, `designPromptKind`, `isPromptInput`, `liveMediaOf`, `mediaTagHolder`, `placeNeedOf`, `promptInputReferences`, `promptInputsOf`, `promptTokenCandidates`, `promptTokenNumbers`, `readinessOf`, `shotVoicesOf`, `substitutePromptTokens`, `taggedMedia`, `voiceKeepOf`, `voiceSavedOf`
 - **filmopen_media_ui** — uses `Function`, `MediaTile`
-- **filmopen_ui** — uses `AppColors`, `Breakpoints`, `ChromeClearance`, `EmptyState`, `HelpTip`, `PrototypeBox`, `SectionCard`, `ShotChange`, `ShotGesture`, `kLongMessage`, `shotChangeOf`, `showMessage`, `showMessageOn`, `treeLabelStyle`
+- **filmopen_ui** — uses `AppColors`, `Breakpoints`, `ChromeClearance`, `EmptyState`, `HelpTip`, `OnDemandLine`, `PrototypeBox`, `SectionCard`, `ShotChange`, `ShotGesture`, `kLongMessage`, `shotChangeOf`, `showMessage`, `showMessageOn`, `treeLabelStyle`
 - **filmopen_l10n** — uses `fieldLabel`
-- **filmopen_prompt_ui** — uses `ModelPicker`, `ModelPickerRow`, `PromptCard`, `PromptMentionCandidates`, `PromptWriterShown`, `RunsWith`, `RunsWithRoute`, `TypeChoiceLine`, `WriterAnswer`, `WriterChoice`, `askWriter`, `generateKey`, `generateReads`, `mentionOpenerWith`, `mentionPreviewIn`, `promptByWriter`, `promptFieldFocused`, `promptTokenName`, `promptWriterTarget`, `promptWritten`, `withPictureTypeChanged`, `withPromptAnswersChanged`, `withPromptNotesChanged`, `withPromptOwnChanged`, `withPromptTypeChanged`, `withPromptWordChanged`, `withWords`, `writerAnswerLine`
+- **filmopen_prompt_ui** — uses `ModelPicker`, `ModelPickerRow`, `PromptCard`, `PromptMentionCandidates`, `PromptSee`, `PromptWriterShown`, `RunsWith`, `RunsWithRoute`, `TypeChoiceLine`, `WriterAnswer`, `WriterChoice`, `askWriter`, `generateKey`, `generateReads`, `mentionOpenerWith`, `mentionPreviewIn`, `promptByWriter`, `promptFieldFocused`, `promptTokenName`, `promptWriterTarget`, `promptWritten`, `withPictureTypeChanged`, `withPromptAnswersChanged`, `withPromptNotesChanged`, `withPromptOwnChanged`, `withPromptTypeChanged`, `withPromptWordChanged`, `withWords`, `writerAnswerLine`
 - **filmopen_text_ui** — uses `MentionCandidate`, `MentionOpener`, `ProseController`, `ProseEditor`, `mentionCandidateId`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 - **filmopen_forms (dev)** — uses nothing by name the digest could see
@@ -44,8 +44,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final RenderOpening opening` — What the action asked.
   - `final String group` — The group of the entity it lands in.
   - `final RenderRequest? request` — The request frozen for it, exactly as it is sent; null where it is left out.
-  - `final String? code` — Why it is left out: `tag-taken`, `tag-in-flight`, `tag-repeated`, `bad-place`, `actionNotBuilt` or a preparation's own code.
-  - `final String? holder` — The name of the version whose picture holds the tag, for `tag-taken`; the batch in flight, for `tag-in-flight`.
+  - `final String? code` — Why it is left out: `tag-in-flight`, `bad-place`, `actionNotBuilt` or a preparation's own code.
+  - `final String? holder` — The batch in flight that asked for the tag, for `tag-in-flight`.
   - `final String? modelName` — The model's name in the catalogue, where it has one.
   - `final String? platform` — The platform its preparation opened, where it opened one: the place a route's refusal names.
   - `final Map<String, Object?>? detail` — What its preparation's refusal says beyond its code (a server's name, a speaker), as the render pages read it.
@@ -56,7 +56,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Map<String, Object?> toJson()` — The item whole, for a log line.
 - **function** `({int count, ExactDecimal sum, int unknown}) actionBatchTotal(List<ActionBatchItem> items)` — The count of [items] that are ready, their exact sum in US dollars, and how many of them are not in it: an hourly rent, an unknown price, or an amount in another currency.
 - **function** `Future<bool> showActionBatchDialog(BuildContext context, {required String label, required List<ActionBatchItem> items})` — The one approval of an action's batch (§9.3): every item listed — where it lands, its tag, its model and route, its price —, the refused ones with their reason and marked as left out; the count of ready items and thei…
-- **function** `String actionBatchReasonText(AppLocalizations l10n, ActionBatchItem item)` — Why [item] is left out, in the person's words: a preparation's own code as the render pages say it.
+- **function** `String actionBatchReasonText(AppLocalizations l10n, ActionBatchItem item, {required String Function(String handle) author})` — Why [item] is left out, in the person's words: a preparation's own code as the render pages say it.
 
 ### `lib/src/auto_references.dart` — only AutoReferencesEngine, registerAutoReferences
 
@@ -70,22 +70,24 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `void askLine({String why = 'dock'})` — Reads the line again; one read at a time, a request during it reading once more after it.
   - `void heard(EntityWritten event)` — Decides a landed write, synchronously: an entity is marked busy before the first await.
   - `void turnEnded(String session, String? outcome)` — The end of a turn of the chat [session], [outcome] null where it was answered (§6.15): an `after_turn` chat's entities changed in it render once each, on the data as it now stands — a turn that failed or was stopped t…
+  - `void stopChat(String session)` — Drops only [session]'s unsent work and follow-ups; submitted jobs finish and global Stop keeps its meaning.
   - `void stop()` — Stops all of the engine's work (§6.15), the dock header's Stop: a writer waiting its turn is removed and a running one signalled through its call's control, a submitted render asked to stop through its job, and the fo…
 
 ### `lib/src/autopilot_assets.dart`
 
 - **typedef** `typedef AutopilotItem` — One planned asset, retaining its identity when its epoch version or render becomes ready.
 - **variable** `final autopilotItemsProvider` — The live run's planned rows and their observed phases, without another persisted record.
-- **function** `AutopilotItem autopilotSubmittedItem(AutopilotItem row, Map<String, dynamic> item, QueueRunner runner, BatchStem run)` — Projects a submitted row from its recorded outcome and existing live job, never from a retained planned phase.
+- **function** `Map<Object?, RenderJob> autopilotRendersOf(List<RenderJob> jobs, BatchStem run)` — The run's provider renders by item `n`, the first of the newest-first list kept, from one reading (§6.15).
+- **function** `AutopilotItem autopilotSubmittedItem(AutopilotItem row, Map<String, dynamic> item, {required Map<String, QueueJob> jobs, required Map<Object?, Rend…` — Projects a submitted row from its recorded outcome and the pass's one reading of the jobs, never a retained phase.
 - **class `AutopilotItems`** — Publishes each changed asset phase and logs the row with its decision and elapsed time.
   - `void plan(String run, List<AutopilotItem> rows)` — Retains completed and active rows while a fresh asset wave resolves waiting dependencies.
   - `void phase(String run, String place, String phase, {String? reason})` — Changes only the planned row whose actual target matches this operation's place.
   - `void stop(String run)` — Ends unsent waiting or writing rows when the run stops, without changing submitted jobs.
-  - `void observe(String run, SetRecord record, QueueRunner runner)` — Observes the last item of each place through the existing queue and manager, retaining its refusal code.
+  - `void observe(String run, SetRecord record, QueueRunner runner)` — Observes each place's last item from one jobs/renders reading, publishing changed phases once per non-stopped pass (#2602).
 - **function** `Future<List<InsertionTarget>> Function(SetRecord record, WorkflowScope scope, AutopilotStep step) autopilotAssetsPartOver(Ref ref)` — Prepares scoped asset versions, picks and voices through their existing write doors.
 - **function** `List<AutopilotWork> autopilotAssetWork(FilmProject project, WorkflowScope scope, String viewer, Guards guards, {ScriptUsage? usage})` — The scope's images and voices to make before speech, and the epoch versions to create first.
 - **function** `List<({String stem, String code})> autopilotAssetsBlocked(FilmProject project, WorkflowScope scope, String viewer, Guards guards, {ScriptUsage? usa…` — Lists each selected file the viewer may not write once, when it has outstanding asset work.
-- **typedef** `typedef AutopilotAssetVersion` — A scene-used epoch with no version, of an entity whose person chose a version at each epoch (§8.2), and the selected base its new version will overlay.
+- **typedef** `typedef AutopilotAssetVersion` — A scene-used epoch version to create, with its base and whether the shared rule requires a voice (§8.2).
 - **typedef** `typedef AutopilotAssetWaiting` — An outstanding entity place waiting for an input, with the reason it cannot run yet.
 - **typedef** `typedef AutopilotAssetBlocked` — An outstanding place whose selected file the viewer may not write.
 - **class `AutopilotAssets`** — The scope's images and voices to make, their dependencies and their epoch versions (§9.3).
@@ -101,7 +103,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **function** `({ExactDecimal? usd, String? why, List<String> chains}) usageOfBatch(Iterable<UsageChain> chains, String stem, {int? n})` — Reads each matching Usage chain once at its last record, retaining absent costs and their reason.
 - **typedef** `typedef AutopilotCostLine` — One numbered render or action, with its known, pending, unknown, free, rented or failed cost state.
-- **typedef** `typedef AutopilotSession` — A rented server's own session figure, shown once beside the batch's sums.
+- **typedef** `typedef AutopilotSession` — A rented server's own session figure.
+- **typedef** `typedef AutopilotRent` — One server the run started, with its rent.
+- **typedef** `typedef AutopilotVideoHour` — What an hour of the run's rendered clips cost, from their records: the sums, each record's decision, the figure.
 - **class `AutopilotCosts`** — A batch's known subtotal, unresolved costs and session estimates, derived at each read.
   - `final List<AutopilotCostLine> lines` — Each numbered item and action, in record order.
   - `ExactDecimal get total` — The exact known amounts, with rented time excluded.
@@ -111,6 +115,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final ExactDecimal? usage` — This device's Usage amount, absent when any matching chain is unresolved.
   - `bool get usageDiffers` — Whether this device's known Usage amount differs from the record's known subtotal.
   - `final List<AutopilotSession> sessions` — Each server's own session estimate, kept out of every sum.
+  - `final List<AutopilotRent> rent` — The servers the run started, by their actions, in number order (§6.15).
+  - `ExactDecimal get rentKnown` — The known rent.
+  - `int get rentUnknown` — How many servers' rent is not known.
+  - `bool get rentGrowing` — Whether a server's rent still grows: its session is live, or its stop is not confirmed.
+  - `ExactDecimal get inAll` — The total with the known rent; a lower bound where [inAllAtLeast].
+  - `bool get inAllAtLeast` — Whether an amount is pending or not known, so that [inAll] is said *at least*.
+  - `final AutopilotVideoHour videoHour` — One hour of the run's clips, from their render records.
   - `String get rentalShare` — The batch's rental share cannot be measured without a metering journal.
   - `Map<String, Object?> toLog()` — Every source, decision and amount, for the caller's timed `autopilot.costs` event.
 - **function** `AutopilotCosts autopilotCosts(FilmProject project, SetRecord record, {required Iterable<UsageChain> chains, required List<AutopilotSession> sessions})` — Reads costs from render records, action amounts and this device's chains, keeping every unknown explicit.
@@ -121,13 +132,34 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `AutopilotWhy? autopilotFundingWhy(String code, {required String at})` — Maps only the host's three funding refusals, preserving the original code and stage.
 - **function** `List<AutopilotSession> autopilotSessionsOf(SetRecord record, ServerSessions service)` — Reads each named server session once, keeping its own time and estimate outside the batch's sums.
 
+### `lib/src/autopilot_kinds.dart`
+
+- **function** `String? autopilotStageForMedia(String media)` — The render stage consuming a medium, with planning dependencies added by server groups.
+- **function** `Future<bool> startServesWay(Map<String, Object?> entry, String way)` — Whether the declared rented template's plan contains the render way, without asking a provider.
+- **function** `Set<ClipType> autopilotServedClipTypes(Map<String, Map<String, Object?>> choices, Map<String, Object?> recommendations, MediaStage stage)` — The clip types selected at the press's stage, including cold recommendations and excluding absent or disabled choices.
+- **typedef** `typedef AutopilotServerCount` — One entry's inclusion and count, with unknown timed places making the number a lower bound.
+- **function** `Future<List<AutopilotServerCount>> autopilotServerCounts({required List<Map<String, Object?>> entries, required Set<String> stages, required List<A…` — Counts outstanding work from the press's clocks and choices without reading a price or route readiness.
+
+### `lib/src/autopilot_offer.dart`
+
+- **function** `MediaStage autopilotStageOf(FilmProject project, WorkflowScope scope, {required bool prototyping})` — The stage the driver renders [scope] at: its first scene's, Final where prototyping is off.
+- **function** `Map<String, String> autopilotServedFrom(Set<ClipType> served, Map<String, Map<String, Object?>> choices, MediaStage stage)` — Where each of [served] was chosen at [stage]: `person` where the person chose its type, else `recommendation`.
+- **typedef** `typedef AutopilotServerLine` — One kind's server line, as the press would start it.
+- **typedef** `typedef AutopilotServerOffer` — The press's servers, one line per included kind.
+- **function** `Future<AutopilotServerOffer> autopilotServerOffer({required Set<String> stages, required List<AutopilotWork> work, required FilmProject project, re…` — Reads the press's servers, one line per included kind.
+- **function** `Future<AutopilotServerOffer> autopilotServerOfferIn(ProviderContainer container, {required FilmProject project, required WorkflowScope scope, requi…` — [autopilotServerOffer] over [container]'s choices, recommendation, prototyping and sessions, with one clock per distinct scene [work] renders shots of, read once for this reading.
+- **function** `String autopilotServerSelection(ProviderContainer container, {required FilmProject? project, required WorkflowScope? scope, required Iterable<Strin…` — The selection a server reading is made from: the recommendation, the choices, the stages, the effective stage.
+- **function** `bool autopilotServerRefused(AutopilotServerLine line)` — Whether [line] refuses the press, where it has a refusal.
+- **function** `int autopilotServerShown(AutopilotServerLine line, Map<String, int> typed)` — The count a press sends for [line]: the person's for this press, by its entry, else the rule's.
+- **function** `Map<String, Object?> autopilotServerOfferLog(AutopilotServerOffer? offer, Map<String, int> typed)` — [offer] whole for a log line, with each line's count as shown and its on-demand mark's decision.
+
 ### `lib/src/autopilot_plan.dart`
 
 - **function** `String? autopilotDirector(ProviderContainer container)` — Reads the chosen assistant's director by its declared job ([chosenDirector]); the caller logs the decision.
 - **function** `Entity? autopilotPlanPreflight(FilmProject project, WorkflowScope scope, {required Author? viewer, required Iterable<String> stages, required Strin…` — Names the working container to inspect and Pick when planning would hand the host a different scene order.
 - **function** `({bool agreed, String why}) autopilotPlanAgreed({required bool timed, required Iterable<String?> quoted, required String model})` — Whether Autopilot's planner may start on a scene, and why, for the log (§6.15).
 - **function** `({AssistantRequest request, String opening}) autopilotPlanRequest(AppLocalizations l10n, WorkflowScope scope, String director, Map<String, Object?>…` — Builds the popup's planning action at the scope's level, without a page, tab or field.
-- **function** `List<InsertionTarget> autopilotFirstFrames(FilmProject project, WorkflowScope scope, {Map<String, Object?>? plan})` — Lists each live head's missing first frame while its non-text-only shot remains outstanding.
+- **function** `List<InsertionTarget> autopilotFirstFrames(FilmProject project, WorkflowScope scope, {Map<String, Object?>? plan, RenderStages? reading})` — Lists each live head's missing first frame unless its outstanding shot's recognised type needs none.
 
 ### `lib/src/autopilot_quote.dart`
 
@@ -144,10 +176,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `List<AutopilotQuoteLine> get unpriced` — Operations with no known price, with rented work shown separately.
   - `num get estimateUsd` — The known subtotal as the queue record's numeric estimate.
   - `Map<String, Object?> toLog()` — The complete estimate and the reason for each line's classification.
-- **function** `List<AutopilotWork> autopilotBlockWork(FilmProject project, WorkflowScope scope, {Map<String, RenderOverReading> over = const {}})` — Derives outstanding block targets and one provisional shot and first frame per unplanned block.
+- **function** `List<AutopilotWork> autopilotBlockWork(FilmProject project, WorkflowScope scope, {Map<String, RenderOverReading> over = const {}, RenderStages? rea…` — Derives outstanding block targets, with provisional frames following the served clip types where supplied.
 - **function** `bool autopilotSamePlace(String left, String right)` — Compares scene blocks by tag, block id and media group within their film, ignoring versions.
 - **function** `bool autopilotSkippedTarget(InsertionTarget target, Set<String> skipped)` — Matches skipped scene places across versions and maps unplanned blocks to frames and shots.
 - **function** `Future<Map<String, RenderOverReading>> autopilotOverOf(ProviderContainer container, Iterable<String> stems, {Map<String, Object?> video = const {},…` — Reads current route choices and clocks only for stored red blocks, then applies the shared standing-red predicate.
+- **class `AutopilotQuoteSuperseded`** — A quote ended at a turn because its caller superseded it.
+  - `const AutopilotQuoteSuperseded()` — Marks a superseded quote without treating it as a failed estimate.
 - **function** `Future<AutopilotQuote> autopilotQuote(ProviderContainer container, {required List<AutopilotWork> work, required Set<String> stages, String? directo…` — Prices stored candidates with their selected settings and catalogue rates without discovery.
 - **function** `({String state, ExactDecimal credit, ExactDecimal? available}) autopilotFunds(AutopilotQuote quote, AccountSnapshot account)` — Compares only the quote's credit sum with the observed balance, preserving unknown states.
 - **function** `String? autopilotAgreed(AutopilotQuote quote, String key, QueuePreparation prepared, {bool retyped = false})` — Refuses a model, platform or funding change unless this press saved a changed picture input kind.
@@ -175,6 +209,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `void cancelAutopilotAdmission(AutopilotDriver driver, BatchStem stem, {required bool now})` — Closes this implementation's live Autopilot admission before the common queue cancellation yields.
 - **function** `String? autopilotMovieDestination(AutopilotDriver driver, BatchStem stem)` — Reads this driver's chosen movie destination for the current project's run in this session, before publication too.
 - **function** `({int at, int total})? autopilotWriting(AutopilotDriver driver, String film, String stem)` — Reads only this live run's admitted-writer callback, never an older recorded prompt action.
+- **typedef** `typedef AutopilotFrameJob` — An unended frame job's identity and diagnostic supplied by the driver's queue reading.
+- **typedef** `typedef AutopilotFrameInput` — One required frame's availability and the pending job that accounts for it.
+- **typedef** `typedef AutopilotClipReading` — One outstanding clip's required frames and whether it may be prepared or follows pending work.
+- **function** `List<AutopilotClipReading> autopilotClipReadiness(FilmProject project, WorkflowScope scope, Iterable<InsertionTarget> frames, AutopilotFrameJob? Fu…` — Reads required frame availability without submitting work or changing the film.
 
 ### `lib/src/checked_batches.dart`
 
@@ -327,17 +365,31 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String ids` — What the identifiers start with: `<ids>.stack`, `<ids>.param.<name>`.
   - `final Map<String, Map<String, Object?>> extra` — The person's own choices, by name, drawn after the route's by the same controls and handed to [onValue] alike.
 
+### `lib/src/on_demand.dart`
+
+- **typedef** `typedef OnDemandAsk` — The selection a surface shows, as the on-demand predicate reads it.
+- **typedef** `typedef OnDemandAnswer` — The `start` entry supplying the selection and the engine's minutes until it is ready, or null with [why].
+- **function** `String? onDemandPlaceOf(RenderDestination? destination)` — The place [destination] names, as [OnDemandAsk] reads it: a provider's server is `rented`.
+- **variable** `final onDemandMinutesProvider` — The engine's estimate of the minutes a rented start of `(engine, template)` takes.
+- **variable** `final onDemandProvider` — Whether [ask]'s selection runs on a server started on demand.
+- **class `OnDemandNote`** — The on-demand line of [ask] on [surface], or nothing.
+  - `const OnDemandNote({super.key, required this.ask, required this.surface, required this.identifier})` — The note of [ask], reached by [identifier].
+  - `final OnDemandAsk ask` — The selection shown.
+  - `final String surface` — Where it stands, for the log.
+  - `final String identifier` — The line's semantics identifier.
+
 ### `lib/src/plan_shots_args.dart`
 
 - **variable** `const planShotsTypes` — The six block types whose own Settings choices a default plan uses.
 - **typedef** `typedef PlanShotsRead` — Working scenes keyed by displayed scene line, their uncovered block ids and the option-default evidence.
-- **function** `PlanShotsRead planShotsRead(FilmProject project, WorkflowScope scope, Author viewer)` — Reads planning's working scenes and defaults, comparing uncovered blocks by id within each scene line.
+- **function** `PlanShotsRead planShotsRead(FilmProject project, WorkflowScope scope, Author? viewer)` — Reads planning's working scenes and defaults, comparing uncovered blocks by id within each scene line.
 - **getter** `RenderBackend? get planShotsBackend` — The registered render backend, absent in a build that offers no renders.
 - **function** `Future<List<RenderOffer>> planShotsOffers(Catalogue catalogue, RenderBackend? backend, {ClipType? type, String? scope})` — Reads planning offers for [type], or all selectable silent types and Omni where it is absent.
 - **function** `Future<RenderOptions?> planShotsRoute(RenderBackend? backend, RenderOffer offer, RenderCandidate? candidate, {Map<String, Object?> params = const {…` — Reads the chosen route's options without changing a controller or starting a render.
 - **function** `({Map<String, Object?> spec, Map<String, Object?> grid, num fps})? clipNumericGridOf(RenderOptions? options, String? stack)` — The `duration` spec of [options]' way [stack] where it asks a number on the frame grid its `limits` declare.
 - **function** `num clipOnGrid(num seconds, Map<Object?, Object?> grid, num fps)` — [seconds] as the clip a frame [grid] `{minimum, step, offset}` at [fps] makes of them.
 - **function** `ClipLengths planShotsLengths(RenderModel model, {RenderOptions? options, String? stack, num? maxLength})` — Reads a model's offered lengths from its route's durations or fixed frames and fps, capped by the person's [maxLength], the choice's `settings.max_length_s` ([maxLengthOf], §6.11); a plug-in's `limits` cap nothing.
+- **function** `bool renderVoicesDialogue(RenderModel model, String? stack)` — Whether [model] voices a block's dialogue itself in its own sound on [stack]: its effective `capabilities.audio_output.dialogue`, a variant's `audio_output` replacing the root's whole (Project Specification §14.7).
 - **typedef** `typedef ClipOwnServer` — The clip types the person's running server serves, null where it is not the priority for clips, and each type's reading.
 - **function** `ClipOwnServer clipOwnServerTypes(Map<String, Object?> stored, Map<String, Map<String, Object?>> choices, MediaStage stage)` — Reads which clip types the person's running server serves, where it is the priority for clips (§9.4).
 - **typedef** `typedef ClipOptionsRequest` — One stored clip row's options request, keyed by its model, route, destination and settings.
@@ -423,6 +475,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `void log(String event, Map<String, Object?> data)` — Logs the complete current press identity and admission facts beside the operation's own values.
 - **function** `RenderAgreement? renderCheckedAgreement(QueuePreparation prepared)` — The agreement [prepared] makes — its frozen item's request, else its estimate — with a rented server's rate read from its session ([renderServerHourly]); null where it holds no request with a model and a route (§9.3).
 - **typedef** `typedef RenderCheckedResult` — The press's outcome, submitted places, record stem and item numbers with the places they cover.
+- **class `RenderCheckedFollow`** — The waiting clips of one driven pass and every claimed place's settled fate.
+  - `RenderCheckedFollow(Set<String> keys, {this.refusedCode})` — Keeps [keys] waiting until they are handed in or the driver closes this pass.
+  - `final Set<String> keys` — The clips claimed by this pass that initially wait for the driver.
+  - `final String? Function(String key)? refusedCode` — The driver's original refusal code where a handed writer agreement returns false.
+  - `Set<String> get pending` — The claimed clips not yet handed in.
+  - `bool get open` — Whether the driver admits another hand-in.
+  - `void hand(Set<String> keys)` — Hands each waiting key in once; after closure nothing is admitted.
+  - `void close({String why = 'the driver has no more clips to hand in'})` — Ends hand-ins; the pass answers waiting clips unsent.
 - **typedef** `typedef RenderCheckedTokens` — The forms' media-token reader, supplied by the caller without a forms dependency.
 - **variable** `final workflowRenderHoldProvider` — The places held by an unfinished checked-render press in this app.
 - **class `WorkflowRenderHold`** — Claims place keys synchronously and releases them independently of a caller's lifetime.
@@ -633,6 +693,11 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final ServerStackPickerBuilder stackPicker` — Draws the engine's stack picker.
   - `final DateTime Function() now` — The clock used to refuse expired selected quotes.
 
+### `lib/src/server_start.dart`
+
+- **typedef** `typedef ServerStartPlan` — An exact starting selection's checked setup, price and boot minutes, or its refusal.
+- **function** `Future<ServerStartPlan> planServerStart(Map<String, Object?> start, {required ServerSessions sessions})` — Plans a declared template at its smallest fitting provider disk and checks its declared GPU class and priority, or, with no class declared, the cheapest offer in stock whose VRAM holds the plan.
+
 ### `lib/src/voice_preparation.dart`
 
 - **typedef** `typedef VoiceBind` — One outstanding line's speaker to bind — on Settings' route where it clones first, else on the picker's first ready clone route — with its keeper and price.
@@ -657,7 +722,7 @@ Files under `lib/` the barrel does not reach; nothing outside the package may im
 - `lib/src/first_frames.dart`: `firstFramesOf`, `_frameGroups`, `firstFrameInUse`, `_opensOn`, `clipInputGroups`, `ClipInputs`, `clipInputsOf`, `clipGivenInputs`, `ChosenClipInput`, `clipInputsChosen`, `clipFrameAsReference`, `clipRefusalOf`, +1
 - `lib/src/outfit_composition.dart`: `OutfitParent`, `OutfitBound`, `OutfitComposition`
 - `lib/src/provider_picker.dart`: `lentAnotherUser`, `lentProviderName`, `lentPriceText`, `LentProviderLine`, `showLentProviders`, `_LentProviders`, `_LentProvidersState`
-- `lib/src/render_questions.dart`: `RenderQuestion`, `RenderQuestionsRead`, `renderQuestionsAt`, `RenderTypeOutcome`, `renderOutcomeOf`, `_none`, `renderQuestionFacts`, `renderOutfitFacts`, `RenderDecision`, `renderDecisionAt`, `renderShotRuleFacts`, `RenderShotFacts`, +4
+- `lib/src/render_questions.dart`: `RenderQuestion`, `RenderQuestionsRead`, `renderQuestionsAt`, `RenderTypeOutcome`, `renderOutcomeOf`, `_none`, `renderQuestionFacts`, `renderOutfitFacts`, `RenderDecision`, `renderDecisionAt`, `renderShotRuleFacts`, `RenderShotFacts`, +6
 - `lib/src/share_audience.dart`: `ShareAudience`, `_ShareAudienceState`, `_Progress`
 - `lib/src/share_groups.dart`: `ShareGroups`, `_key`, `_Roster`, `_ShareGroupsState`, `_NameDialog`, `_NameDialogState`
 - `lib/src/shot_sound.dart`: `ShotLine`, `ShotSound`, `ShotSoundReady`, `ShotSoundRefused`, `prepareShotSound`

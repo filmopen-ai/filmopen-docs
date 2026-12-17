@@ -52,11 +52,28 @@ These are the prices in FilmOpen's catalogue, read on Atlas's pricing page on 25
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses Atlas Cloud's API at api.atlascloud.ai, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How each kind of call is charged**
+
+- Before an image, clip or sound starts, FilmOpen asks Atlas Cloud to quote that exact request and holds the quote. If the quote cannot be read, FilmOpen holds its default estimate of half a dollar instead. When the generation finishes, FilmOpen charges the price Atlas Cloud reports for it; if it reports none and there was no quote, the generation is charged nothing, and FilmOpen is alerted. Stopping a generation that had no quote is charged nothing too, and FilmOpen is alerted. A request that is not a generation is charged the price Atlas Cloud reports, where it reports one, and otherwise nothing, and FilmOpen is alerted. *Exact: Atlas Cloud's own figure.*
+- If a finished generation reports no price but was quoted, FilmOpen charges Atlas Cloud's quote for it instead; this has not been seen yet. Stopping a quoted generation also charges its quote: Atlas Cloud cannot cancel one, and bills it. *Estimate: FilmOpen's issue #733.*
+
+**Atlas Cloud's pages**
+
+- **Prices:** [Atlas Cloud's pricing page](https://www.atlascloud.ai/pricing/models)
+- **Limits:** No Atlas Cloud page stating its limits has been read for this page yet.
+- **Dashboard, for an account of your own:** [Atlas Cloud's dashboard](https://www.atlascloud.ai/console/usage-history)
+
+**Limits on FilmOpen's key**
+
+- **Requests at once and a minute:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: Atlas Cloud's refusal reaches you as Atlas Cloud sent it. When Atlas Cloud refuses one of your calls on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most.
+
 You can use FilmOpen credit instead of your own Atlas Cloud key: FilmOpen can make images and video through Atlas Cloud on your balance.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on Atlas Cloud's actual rate and charges 8% plus the payment processor's fees when you top up.
-
 With no Atlas Cloud key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and Atlas Cloud bills you directly.
+
+FilmOpen can hold a second Atlas Cloud key. When it has one and Atlas Cloud refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key: any request FilmOpen accepts on credit, such as a generation you submit, a price calculation you ask Atlas Cloud for, or a read of a generation. FilmOpen's own quote of a generation's price, read before the generation is accepted, is sent with the first key alone: if that key is refused, the quote is not read and FilmOpen holds its default estimate, as above. Ending a generation sends Atlas Cloud nothing. Any other refusal is not sent again: it reaches you as Atlas Cloud sent it. A call is charged once, whichever key served it.
 
 ## Create your own key
 

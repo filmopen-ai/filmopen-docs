@@ -60,11 +60,33 @@ Prices are from FilmOpen's catalogue: GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra, G
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses OpenAI's API at api.openai.com, standard tier, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How each kind of call is charged**
+
+- Writing is charged the input, cached, cache-write and output tokens OpenAI reports, at OpenAI's published standard price for the model, with 30-minute cache writes. A million input and output tokens cost $10.00 and $50.00 on GPT-6 Astra, $2.00 and $10.00 on GPT-6.1 Sol, $1.00 and $5.00 on GPT-6.1 Terra, $2.00 and $10.00 on GPT-6 Sol, $0.10 and $0.50 on GPT-6 Luna, $5.00 and $30.00 on GPT-5.6 Sol, $2.00 and $12.00 on GPT-5.6 Terra, and $5.00 and $30.00 on GPT-5.5. Cached input and cache writes are charged at each model's own published prices for them. A call above 272,000 input tokens takes the model's long-context prices for all its tokens. Flex is charged half these prices, Priority and Fast twice (GPT-5.5 2.5 times), and Ultrafast six times. A tier FilmOpen does not know is charged the ordinary prices, and FilmOpen is alerted. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. If you stop a streamed answer before it finishes, or it is cut off before OpenAI reports its usage, the charge is the whole hold. *Exact: OpenAI's published price.*
+- GPT-5.5's cache writes are charged at its own input price, $5.00 a million tokens ($10.00 above 272,000 input tokens): OpenAI publishes no cache-write price for GPT-5.5. *Estimate: FilmOpen's issue #735.*
+- A picture is charged its text-input, image-input and output tokens at OpenAI's published price. A million output tokens cost $30.00 on GPT Image 2.5 (flare and sunburst alike), $40.00 on GPT Image 1 and $8.00 on GPT Image 1 Mini; a million text-input tokens $5.00, $5.00 and $2.00; a million image-input tokens $8.00, $10.00 and $2.50. *Exact: OpenAI's published price.*
+- Embeddings are charged the input tokens OpenAI reports: $0.02 a million on text-embedding-3-small, $0.13 on text-embedding-3-large and $0.10 on text-embedding-ada-002. *Exact: OpenAI's published price.*
+- Each web search OpenAI reports on the Responses API is charged $0.01 a search, beside the tokens; opening or searching within a page found adds nothing. *Exact: OpenAI's published price.*
+- Dictation through OpenAI is charged the seconds of audio OpenAI reports transcribing, at $0.017 a minute. *Exact: OpenAI's published price.*
+- A spoken conversation with GPT-Realtime 2.1 is charged the tokens OpenAI reports for each turn: a million tokens cost $4.00 of text input, $32.00 of audio input, $0.40 of cached input, $24.00 of text output and $64.00 of audio output, with the transcript of your speech at the dictation price. *Exact: OpenAI's published price.*
+
+**OpenAI's pages**
+
+- **Prices:** [OpenAI's pricing page](https://developers.openai.com/api/docs/pricing)
+- **Limits:** [OpenAI's limits page](https://developers.openai.com/api/docs/guides/rate-limits)
+- **Dashboard, for an account of your own:** [OpenAI's dashboard](https://platform.openai.com/settings/organization/billing/overview)
+
+**Limits on FilmOpen's key**
+
+- **Requests and tokens a minute:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: OpenAI's refusal reaches you as OpenAI sent it. When OpenAI refuses one of your calls on FilmOpen's key for too many requests, or for FilmOpen's credit or spending limit, FilmOpen is alerted, once a day at most. For a live dictation or conversation session, the alert is raised when OpenAI refuses its start, or a conversation's connection or hang-up. It is not raised for a limit OpenAI reports inside an open session.
+
 You can use FilmOpen credit instead of your own OpenAI key: FilmOpen can make images, write, describe pictures and transcribe your voice through OpenAI on your balance. Where a ChatGPT sign-in or Codex is set up, writing uses that first, at no FilmOpen charge.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on OpenAI's actual rate and charges 8% plus the payment processor's fees when you top up.
-
 With no OpenAI key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and OpenAI bills you directly.
+
+FilmOpen can hold a second OpenAI key. When it has one and OpenAI refuses FilmOpen's first key as not valid, FilmOpen sends the same call, or a live conversation's start, its connection or its hang-up, once more with the second key; nothing sent inside an open session is sent again. A live dictation session with OpenAI is not sent again: OpenAI refuses a key that is not valid only after the session has opened. Any other refusal is not sent again, and a call or session is charged once, whichever key served it.
 
 ## Create your own key
 
@@ -175,7 +197,7 @@ For writing only, you can use an eligible ChatGPT Plus or Pro plan instead of a 
 
 ### Or use Codex
 
-For writing only, FilmOpen can run your own copy of Codex, OpenAI's coding program.
+For writing and making pictures, FilmOpen can run your own copy of Codex, OpenAI's coding program.
 
 1. Install Codex from [OpenAI's quickstart](https://learn.chatgpt.com/codex/quickstart) and sign in to it yourself, with ChatGPT or a key.
 2. On the plugin's page, choose its program under **Codex program**.

@@ -4,12 +4,12 @@
 
 Pure Dart vocabulary for exchanging FilmOpen content: ids, field paths, projections and the `$` key codec. The public API is exported through `filmopen_exchange.dart`.
 
-**pure Dart.** 16 files, 3,335 lines under `lib/`; 319 tests in 31 files. Barrel: `lib/filmopen_exchange.dart`.
+**pure Dart.** 16 files, 3,339 lines under `lib/`; 320 tests in 31 files. Barrel: `lib/filmopen_exchange.dart`.
 
 ## Depends on
 
 - **filmopen_format** — uses `AllocationInventory`, `Author`, `Catalogue`, `ChildEntry`, `ChildProblem`, `EffectiveDecision`, `EffectiveRead`, `Entity`, `EntityGroup`, `EntityType`, `EpochDeclaration`, `FileNameParser`, `FilmProject`, `MediaEntry`, `Pick`, `PickReason`, `ProblemKind`, `ScriptOutline`, `ShapeLibrary`, `ShapeProblemCode`, `ShortName`, `StaleFileException`, `VersionStem`, `applySetChanges`, `baseEpoch`, `blockNumber`, `canonicalJson`, `castOf`, `childTypes`, `copyDocument` and 31 more
-- **filmopen_store** — uses `AppLog`, `EntityExistsException`, `Guards`, `IdentityChangedException`, `InvalidContentException`, `NextEpochLoweredException`, `NoViewerException`, `NotYourFileException`, `ProjectReadOnlyException`, `ProjectWriter`, `validateContent`
+- **filmopen_store** — uses `AppLog`, `EntityExistsException`, `Guards`, `IdentityChangedException`, `InvalidContentException`, `NextEpochLoweredException`, `NoViewerException`, `NotYourFileException`, `ProjectReadOnlyException`, `ProjectWriter`, `WriteRecord`, `validateContent`
 - **filmopen_test_support (dev)** — uses nothing by name the digest could see
 
 Third-party: crypto.

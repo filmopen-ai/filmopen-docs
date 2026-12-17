@@ -2,6 +2,22 @@
 
 ## 25. Messaging contracts and local history
 
+### Translation language targets
+
+`translationLanguages` holds Google's NMT codes and English language names, with their published spelling and aliases.
+The device's default target is independent of the application's English-only locale. Chinese with script `Hant`, or
+without a script and region `TW`, `HK` or `MO`, uses `zh-TW`; all other Chinese uses `zh-CN`. Otherwise an exact
+`language-REGION` in the table wins, then the bare language code (`he` and `fil` included). An unknown language has
+no default. This mapping is pure and makes no request.
+
+Settings → General shows *Show messages in my language — Translate with Google*, the NMT language picker and
+Google's mandatory disclaimer verbatim. The local switch defaults on with a supported device target, otherwise
+off; enabling without a target opens the picker and cancellation leaves it off. A saved switch and exact target
+override the device. Changes take effect for the session and persist both preferences; a failed write stays
+inline as unsaved. Load/default, picker selection or cancellation, old and new choices, persistence outcome,
+failure cause and elapsed time are logged. The application interface remains English and these settings make
+no translation call or thread opening.
+
 `MessagingRoutes` in `filmopen_state` is the inert-at-start seam for a film's threads. A thread is
 `(projectId, type, tag)`, shared across versions and epochs; commentary has none. Installing a client
 does not call the account or transport. `NoMessagingRoutes` refuses every call with
@@ -27,6 +43,32 @@ for diagnostics alone, with `partialTail` naming an incomplete final UTF-8 chara
 are never decoded or changed. Bearers and headers never enter the log. No socket, fetch loop or UI is
 started by this layer.
 
+### Direct conversations and translation: the client
+
+A direct conversation is one between two people outside any film, named by its lower-case UUID. Its doors on
+`MessagingRoutes` are `openDirect(to, as)`, `answerDirect(directId, answer)`, `sendDirect(directId, id:, text:)`
+(the conversation, then the line's replay id; no label),
+`rangeDirect`, `markDirectRead`, `directSocket`, `blockDirect`, `unblockDirect` and `blocks()`; translation is
+`translate(projectId, type, tag, line, to)` for a film's thread and `translateDirect(directId, line, to)`, each naming one
+stored `MessageLine` by its id and byte bounds and `to`, a Google NMT code sent as written. Each is non-abstract and
+refuses as `registerPush` does until a client is installed, its request and refusal logged with the values it was
+given (for a translation, the line's id and byte bounds and the target, which is what the request sends), so a
+stand-in that extends `NoMessagingRoutes` needs no change.
+
+`AccountMessagingClient` sends them to `/v1/messaging/direct/…` and the film thread's `…/translations` through the
+same request path as a film's doors: the bearer alone, the request logged whole before credentials, one terminal
+event, the website's code and status passed through, no retry and no bound of the app's own. `directSocket`, like
+`socket`, prepares the `wss` address and upgrade headers and makes no request. The answers are typed:
+`MessagingOpened` (the conversation found or made, the caller's `state` — `waiting`, `request`, `accepted`, or
+`rejected` for a request the caller rejected and may still accept — and `fresh` on 201), the kept answer's state,
+`MessageSend` and `MessageRange` as a film's, `MessagingBlock` (the conversation, the person, the time) and
+`MessageTranslation`, which keeps the website's whole answer as the sidecar line. `MessagingDirect` parses the
+contract's direct summary row, and `MessagingPerson` the other person wherever an
+answer names one; a key the contract requires, `null` or not, must be present.
+`messagingRefusalText` gives every direct and translation code a sentence: `awaiting-answer` and `answer-first`
+both read *waiting for a reply*, since a sender is never told a rejection from a wait; `no-such-direct` says only
+that the conversation is not available; a refused target says translation is unavailable for that language.
+
 ### Local byte history
 
 `filmopen_messaging` is a Flutter package with state, store and format dependencies. `MessageLog`
@@ -39,7 +81,8 @@ and unparsed, including a split UTF-8 character. Bad complete lines are skipped 
 
 Every read and write uses the same process-wide queue keyed by file path and re-reads inside its
 turn. Callers build each path one way only, from the format's messages name functions under the
-film's `data/` folder; the queue uses the path as spelled. The log and outbox have separate paths.
+film's `data/` folder, or for a direct conversation under the account folder's (below); the queue uses
+the path as spelled. The log and outbox have separate paths.
 No other process or background fetch writes these
 files. A failed door logs its path, operation, stage, error and elapsed time, rethrows and releases the
 queue. Start/step/read/append/mismatch diagnostics retain offsets and counts of parsed lines,
@@ -48,6 +91,31 @@ bad lines and ignored partial-tail bytes as applicable. Each bad line is logged 
 line when a range arrives. No retry or repair occurs. On web, the stub logs and
 refuses as unavailable without importing `dart:io`.
 
+### Direct conversations on disk
+
+A conversation between two people outside any film keeps its files in the account folder
+`<app support>/messages/<account id>/data/`, per account since a device may hold several, and the
+sandbox's `messages/<account id>/` where one is set. `directMessagesDirectory(accountId)` makes the
+folder and its `data/` and answers the folder; an account id that is not a UUID's shape is refused,
+since it names a folder. It logs `messages.folder`: its start, the two paths and whether each was found
+or made, a refusal with its code, or a failure with its stage and error, each with the elapsed time;
+on the web it logs and refuses. The files are `dm_<id>.messages.jsonl` and `dm_<id>.messages.outbox.jsonl`
+(`directMessagesFileNameOf`, `directMessagesOutboxFileNameOf`), the id a UUID's shape; `dm` is no
+entity type. Beside a thread file of either family its translations are
+`<stem>.messages.translations.jsonl` (`messagesTranslationsFileNameOf`). All end in `.jsonl`, so the
+loader and the project sync already leave them out. Nothing here deletes a local file.
+
+### Local translation sidecar
+
+`MessageTranslations` addresses a caller-supplied sidecar path beside a thread. Its `append(row)` logs the complete
+website answer before calling `MessageLog.appendLine`, which selects the current length and writes the JSON line
+inside one file turn, so concurrent appends through different instances both remain. The server-offset append is
+unchanged. `read()` uses `MessageLog.lines()` and indexes answers by the exact `(id, to)` strings; the last physical
+line wins. Rows without string `to` and `from` are logged whole and skipped, as are the reader's bad complete lines.
+The read logs its path, every valid row and selection, the earlier offset a duplicate replaces and why, completion
+or failure and elapsed time. File failures propagate with their stage and cause. Sidecars have no expiry, eviction
+or cap; nothing calls a service or uploads them. Platforms without local files log and refuse both doors.
+
 ### Local account outbox
 
 `MessageOutbox` keeps each waiting line's id, type, tag, label, text, account and UTC timestamp.
@@ -55,6 +123,10 @@ refuses as unavailable without importing `dart:io`.
 lines without a refusal code, in file order; `all()` includes other accounts and refused lines.
 `refused(id, code)` retains the line with its code. `clear(id)` removes only the code, leaving the same
 id waiting again; `remove(id)` removes the selected line. Account is local only and never a wire field.
+A direct conversation's box is made with `direct: true`: `addDirect` writes `{id, text, account, at}`
+and its reads require those four strings, as a project box's require its seven. Writing a row of the
+other family is refused inside the file turn and logged as the door's failure, since a project box's
+reads would skip a direct row.
 
 Every door takes the same file queue as the log. Each change re-reads inside its turn; changes other
 than add write a temp file ending `.tmp`, close it and rename it over the outbox. Malformed rows are
@@ -62,7 +134,9 @@ skipped for reading, logged whole with their raw bytes, and retained byte-for-by
 If the last row has no LF, add logs that framing decision and appends a separator before the new row,
 without changing any existing byte; a successful add therefore remains an independently readable row.
 Operation logs carry the whole changed/removed line, path, count left and elapsed time; reads carry
-the requested account, counts by account, refusal codes, parsed/bad row counts and selected count.
+the requested account, counts by account, refusal codes, parsed/bad row counts and selected count;
+a direct box's read also carries its rows whole, the selected ids and each excluded id with its reason
+(another account, or refused with its code). Every outbox line carries its `family`.
 The read-completion step also records counts, leaving each bad row whole only in its `badLine` event.
 Start/step/failure
 logs give the decision, file stage and error. A missing id is logged as unchanged. No line is moved to
@@ -71,12 +145,32 @@ The conditional web stub logs and refuses every door without importing `dart:io`
 
 ### Raw history drain
 
+The engine addresses local threads with the sealed `MessageThread`: `FilmThread(projectId, folder, type, tag)`
+or `DirectThread(id, folder)`. Both compare by their whole address, so equal addresses join the same drain
+and flush. Film paths and routes keep the entity group; direct paths use `dm_<id>` under the account folder's
+`data/` and use the direct routes. `sendDirect(thread, text, id:)` queues a direct row without a label or a
+summary entry. Each engine operation identifies its family and address in the log. The film host forwards
+film changes as before; direct changes notify the host with their conversation and account folder.
+
+The host addresses pages with the sealed `MessagingPlace`: `FilmPlace(folder, identity, type, tag)` or
+`DirectPlace(folder, id)`, each equal by its whole address. Local notifications use the corresponding
+`FilmChange(folder, type, tag)` and `DirectChange(folder, id)` cases of `MessagingChange`.
+History and outbox paths switch on that family; direct sends and resends use the engine's direct thread.
+The film's Messages tab and unread preview accept only a film address, and a direct change cannot reread
+a film tab. Address diagnostics carry `family` and the fields belonging to it.
+
 `MessageSync.fetch` starts at the local history's byte length, checks the served start, and appends
 the untouched bytes. While the served end is below the object size it immediately requests the next
 range; no polling occurs. One fetch runs per local thread: another call joins it and asks for one
 follow-up pass. An empty range or `MessageLogMismatch` ends the pass. All refusals log their code;
 404 `no-such-messaging` removes the film from the in-memory summary and notifies the caller without
 deleting the local file. A later summary may restore it. Neither mismatch nor 416 causes a repair.
+For a direct thread, the visibility refusal is 404 `no-such-direct`: it drops that conversation from
+memory and ends its drain. Catch-up skips its remaining flush work in that pass. On a direct flush the
+same refusal records the row's code, drops the conversation and ends the pass. All history and outbox
+files remain. A family's other 404 codes leave a row waiting and do not change membership. Direct 409s,
+like film 409s, retain a refused row until an explicit resend clears its code; there is no automatic resend.
+Both families log stale visibility answers with their revisions and retain fresh lifecycle membership.
 Unexpected file failures log their stage and propagate. Fetch diagnostics carry offsets, range and
 byte counts and elapsed time; the client's answered event already holds the payload.
 
@@ -101,6 +195,19 @@ event's failed stage, keeping their diagnostics distinct from the local outbox's
 
 ### Summary catch-up
 
+`summary()` returns both `films` and `direct` from one read. A website release that omits `direct` is read
+as an empty direct list, with the reason logged; a present value must be a list of valid rows. The engine
+replaces both lists in memory and notifies each family's callback. `clearSummary` empties both and notifies
+both callbacks; `leftDirect(id)` drops only that conversation from memory and keeps every local file.
+
+The optional synchronous `directFolder` door supplies the current account's local folder. An absent door
+or null answer skips the direct pass and logs which reason applies. Otherwise catch-up drains each known
+conversation from its current raw length, then flushes summarized and locally discovered direct outboxes,
+including a first offline line whose conversation is absent from the summary. Each drain/flush logs the
+family, conversation, folder, offsets or decision and elapsed time. A fresh summary may omit a conversation;
+its history and outbox remain on disk. A direct drain grows only a known row's bytes and update time;
+the newest author and text stay the summary's until another read. A missing row is skipped and logged.
+
 `catchUp(reason)` joins a running catch-up and requests one further pass. Every pass reads the website
 summary and replaces the films, threads, byte sizes and read marks in memory, notifying the caller.
 Films are processed sequentially. The caller resolves `(projectId, owner/tag)` to an existing local
@@ -108,10 +215,20 @@ film folder; a film without one is skipped and logged, without creating a folder
 server bytes than the local raw history are fetched; level threads make no range request. Unknown
 types and tags are logged as supplied and skipped while the rest continue.
 
+Each catch-up trigger receives its serving pass's summary outcome: null when the summary answered,
+or its `MessagingRefused` with code and status. A trigger arriving during a pass requests one further
+pass and receives that pass's outcome; several triggers waiting for it share the pass. An older answered
+pass cannot hide a later refusal. Clearing the account refuses pending waiters as `account-changed`.
+Summary refusals remain logged and leave the current lists unchanged; unexpected failures propagate.
+
 After each film's drains, every summarized or locally discovered outbox thread is flushed. Discovery
 lists `data/` behind the native/stub boundary and admits only filenames reproduced by the format's
 messages-outbox grammar. Thus a first offline message is sent even if the summary has no thread for
-it yet. A 404 removes the film from the current set and stops that film's remaining work; a later
+it yet. `listDirectOutboxes` walks an account folder the same way and answers the ids of its
+`dm_<uuid>` outboxes for the direct pass. Each listing logs its start with the folder
+and family, each admitted thread, the entries skipped and why (not a file, not an outbox, a name the
+grammar refuses), an absent `data/` as such, and its completion or failure with the stage and elapsed
+time. A 404 removes the film from the current set and stops that film's remaining work; a later
 summary may add it again. `clearSummary` empties the account-scoped memory and invalidates pending
 or queued catch-ups on sign-out. Nothing is persisted beyond the existing history and outbox files.
 Fetch/send membership refusals from before that clear are logged with both summary revisions and
@@ -126,14 +243,17 @@ stack; website refusals log at warning, so both survive the warning threshold.
 ### Desktop notice sockets
 
 `MessagingSockets.start` reads the caller's existing summary and listens to connectivity only until
-stop. Each summary film gets one native WebSocket with the headers prepared by `MessagingRoutes.socket`.
+stop. Each summary film and direct conversation gets one native WebSocket, keyed by `(direct, id)` so the
+families remain separate even at the same id. `start` seeds both sets left by the caller's catch-up.
+`MessagingRoutes.socket` prepares film sockets and `directSocket` prepares direct ones.
 Each `connectAll` opening batch asks for one global catch-up. A remote close asks for one new attempt
-for that film and one global catch-up through the same single-flight door. Failure schedules nothing.
-Every summary callback closes removed films and attempts only newly added ones; callbacks while stopped
-do nothing. App closes, including 404 and stop, make no attempt. Stop also clears the film set and
+for that address and one global catch-up through the same single-flight door. Failure schedules nothing.
+The film and direct summary callbacks close removed addresses and attempt only newly added ones; callbacks while stopped
+do nothing. A current direct upgrade 404 calls `leftDirect` and ends that socket; a film 404 calls `left`.
+App closes, including 404 and stop, make no attempt. Stop also clears both sets and
 summary; an opening that completes after stop is closed by the app.
-An asynchronous summary-removal batch rechecks the lifecycle and current film set before each close,
-so a newer summary restoring a film keeps its still-open socket. Skipped stale closes are logged.
+An asynchronous summary-removal batch rechecks the lifecycle and current family set before each close,
+so a newer summary restoring an address keeps its still-open socket. Skipped stale closes are logged.
 
 `connectivity_plus` supplies the default stream. Its first value is a baseline; a transition from no
 connectivity to any closes and replaces open sockets once. Other changes do nothing. Stream errors
@@ -142,17 +262,39 @@ implementation without a system bus, whose asynchronous start throws past the su
 caught by a zone around that subscription alone: `messaging.connectivity.unavailable` (warning: stage, type,
 message and stack, platform, elapsed time since start, the decision *continue without connectivity events*) is
 logged, the subscription is cancelled, and the sockets carry on without connectivity events; socket and
-catch-up failures are not caught there. `messaging.socket.start` says `connectivity: watched`. Resume attempts only films without open sockets; an attempt
+catch-up failures are not caught there. `messaging.socket.start` says `connectivity: watched`. Resume attempts only addresses without open sockets; an attempt
 already in flight suppresses another. The caller does not start the sockets on a phone.
 The web implementation refuses unavailable. No heartbeat, polling or retry timer exists.
 
-Messages notices carry project id, type, tag, size and id. Known local threads fetch immediately;
-unknown types/tags and other frames are logged whole and ignored, while extra notice keys are ignored.
+Film messages notices carry project id, type, tag, size and id. Direct messages notices carry
+`event: messages`, `directId`, `size` and `id`; `directId` must equal that socket's id, `id` must be a
+string and `size` a non-negative integer. Known local threads fetch immediately. A direct notice builds
+`DirectThread(id, folder)` using `sync.directFolder`; an absent folder door or unavailable folder is
+logged with that reason and the notice is ignored. A direct state notice, `event: direct` and the same
+`directId`, requests one global catch-up. My own reject or block closes the socket ordinarily; its one
+reconnect's 404 ends it without inferring anything about the other person. Unknown types/tags, malformed
+notices, cross-family and other frames are logged whole and ignored; extra notice keys are ignored.
 Native upgrade refusals retain their status; their website code is unavailable. Socket lifecycle logs
-carry film, reason, steps, close origin/code, status, frames, errors and elapsed time; prepared bearer
+carry family, project or direct id, reason, steps, close origin/code, status, frames, errors and elapsed time; prepared bearer
 headers are never logged. The connector and connectivity stream are injectable for local stand-ins.
 
 ### The host and its triggers
+
+The host's direct doors are `openDirect(to, as)`, `answer(id, answer)`, `block(id)`, `unblock(id)` and `blocks()`.
+Opening uses the typed username directly and the chosen own name, normally the primary, with no public-name lookup.
+`shownDirect` keeps the open answer, including `rejected`; a matching summary row replaces it, while an absent row
+leaves it available. My own reject or block removes its row and closes that selected conversation before refreshing.
+Each successful action asks one existing catch-up; the blocked-list read asks none. A refused or failed refresh is
+reported even though an already answered action stays applied. A response for a different account is refused without
+selecting its conversation. Sign-out and account changes forget the selection and answered marks.
+
+`readDirectOf(id)` takes the greater of the direct row's `readBytes` and the account's answered `direct/<id>` mark.
+`markRead` chooses the website door by address family and raises no local mark until its answer; stale account
+answers are ignored. Direct rows and read positions are unavailable until the current account's summary answers,
+including during account-change notifications. `unreadDirect` returns the direct rows past those marks; `unreadTotal` remains the film-thread
+count. Direct actions log their start, whole inputs and answers, status or refusal, state changes, refresh decision,
+failure stage and elapsed time through `messaging.host.direct`, `.shownDirect`, `.directChanged` and `.unreadDirect`.
+Read diagnostics carry the family and conversation id through the existing `messaging.read` events.
 
 `MessagingHost`, a `ChangeNotifier`, owns the application's one `MessageSync` and, on Windows, Linux and
 macOS, its `MessagingSockets`; on a phone the sockets are never made. The application makes it off the
@@ -173,6 +315,13 @@ of its own. Signed out, a trigger asks nothing. At sign-out a desktop stops its 
 summary, and a phone empties it; the summary is emptied as the stop begins, so a catch-up in flight stops at once, and
 stops follow one another in order. Another account is a sign-out and then a sign-in, so the first account's summary is
 gone before the second's is read, and the sockets start only for an account still signed in after its catch-up.
+
+At sign-in the host asks its asynchronous account-folder door once, before catch-up. Concurrent triggers
+share that answer. Sign-out or an account switch forgets it; a late answer from the previous account
+cannot replace the current folder or ask its summary. A failed folder is logged with its stage and error;
+the direct door remains null for that sign-in, so its pass is skipped while film catch-up continues.
+The application supplies `directMessagesDirectory`; direct-set callbacks also reach the desktop sockets.
+`NavIndex.messages` is 5, named `messages`; the film unread total remains unchanged.
 
 Before each catch-up the host rebuilds its map from a film's FilmOpen Cloud identity, `<owner>/<tag>`, to
 its folder: the manifests of the remembered projects whose `sync.target` is `filmopen`, and the open film's

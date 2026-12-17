@@ -4,11 +4,11 @@
 
 Pure Dart FilmOpen Cloud: the account's session and its direct R2 sync target, implementing the same `SyncTarget` contract as Drive and folders. The package depends on the format, sync, store, HTTP, crypto and XML packages; it draws no UI and imports no account or platform code. The application holds one `CloudSession` for its life, made and signed in and out with the account by `filmopen_sharing`'s `cloudSessionProvider`; every FilmOpen Cloud target, a film's sync and a project's first open alike, is an `R2CloudTarget` over it.
 
-**pure Dart.** 6 files, 1,351 lines under `lib/`; 133 tests in 7 files. Barrel: `lib/filmopen_cloud.dart`.
+**pure Dart.** 6 files, 1,349 lines under `lib/`; 135 tests in 7 files. Barrel: `lib/filmopen_cloud.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `MediaLocation`, `ProjectArea`, `ProjectSource`, `ShortName`, `SourceUnavailableException`, `UrlMedia`, `isMediaFileName`, `isMessagesFileName`, `newUsageId`, `projectAreaOf`, `projectManifestFileName`
+- **filmopen_format** — uses `MediaLocation`, `ProjectArea`, `ProjectSource`, `ShortName`, `SourceUnavailableException`, `UrlMedia`, `isDocumentFilePath`, `isMediaFilePath`, `newUsageId`, `projectAreaOf`, `projectManifestFileName`
 - **filmopen_sync** — uses `SyncBytes`, `SyncFailure`, `SyncReceipt`, `SyncTarget`, `SyncTargetException`, `TargetEntry`, `TargetInventory`, `ownedTransfer`, `transferChunks`
 - **filmopen_store** — uses `AppLog`, `LogCited`, `LogLevel`
 - **filmopen_jobs (dev)** — uses nothing by name the digest could see

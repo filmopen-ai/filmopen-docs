@@ -4,20 +4,20 @@
 
 `dropSync` removes the manifest's inherited sharing. `ProjectController.forkPublic` copies every public file to the manifest tag (or `project` for an invalid or device tag) and opens the local copy only after that removal; it logs listing, folder choice, copy and open outcomes. `parsePublicLink` parses only the public scheme/host and validates the UUID, `kPublicProjectSites` and an optional `v` (`parsePublishedVersion`: `^[1-9][0-9]*$` within 1 … 2^53 − 1); another consumer's link returns null, and an invalid public link refuses `id`, `site` or `version` before any source is made.
 
-**Flutter.** 109 files, 32,907 lines under `lib/`; 1712 tests in 159 files. Barrel: `lib/filmopen_state.dart`.
+**Flutter.** 109 files, 33,625 lines under `lib/`; 1753 tests in 165 files. Barrel: `lib/filmopen_state.dart`.
 
 ## Depends on
 
 - **filmopen_audio** — uses `AudioException`, `AudioFormat`, `AudioInspection`, `AudioPcm`, `AudioPlacement`, `AudioProcessor`, `AudioRecipe`, `AudioSource`, `FakeAudioProcessor`, `FfmpegAudioProcessor`, `LoggingAudioProcessor`
-- **filmopen_format** — uses `AllocatedId`, `AssetMedia`, `Author`, `BatchStem`, `Beat`, `BlockMerge`, `BlockMergeProblem`, `BytesMedia`, `Catalogue`, `CatalogueEntry`, `ChildEntry`, `ChildProblem`, `ClipType`, `ContentCheckMode`, `Deliverable`, `DocumentLink`, `EffectiveDecision`, `EffectiveRead`, `Entity`, `EntityCategory`, `EntityGroup`, `EntityType`, `EntityVersions`, `EpochDeclaration`, `ExactDecimal`, `FileMedia`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind` and 133 more
-- **filmopen_store** — uses `AppLog`, `ContentProblem`, `DiscardOfficialException`, `EntityExistsException`, `EpochDeclaredPickFailedException`, `EpochInUseException`, `EpochSourceUnavailableException`, `EpochsChangedException`, `GuardRule`, `Guards`, `HeldLibrary`, `IdentityChangedException`, `InvalidContentException`, `LogCited`, `LogLevel`, `NextEpochLoweredException`, `NoSelectedProjectException`, `NoViewerException`, `NotDirectorException`, `NotYourFileException`, `NotYourTakeException`, `OutfitParentUnavailableException`, `ProjectLoader`, `ProjectReadOnlyException`, `ProjectWriter`, `ReadBatch`, `RecordedWrite`, `TakeStillNamedException`, `WriteRecord`, `canCreateProjects` and 13 more
+- **filmopen_format** — uses `AllocatedId`, `AssetMedia`, `Author`, `BatchStem`, `Beat`, `BlockMerge`, `BlockMergeProblem`, `BytesMedia`, `Catalogue`, `CatalogueEntry`, `ChildEntry`, `ChildProblem`, `ClipType`, `ContentCheckMode`, `Deliverable`, `DocumentLink`, `EffectiveDecision`, `EffectiveRead`, `Entity`, `EntityCategory`, `EntityGroup`, `EntityType`, `EntityVersions`, `EpochDeclaration`, `ExactDecimal`, `FileMedia`, `FileNameParser`, `FilmProject`, `MediaEntry`, `MediaKind` and 138 more
+- **filmopen_store** — uses `AppLog`, `ContentProblem`, `DiscardOfficialException`, `EntityExistsException`, `EpochDeclaredPickFailedException`, `EpochInUseException`, `EpochSourceUnavailableException`, `EpochsChangedException`, `GuardRule`, `Guards`, `HeldLibrary`, `IdentityChangedException`, `InvalidContentException`, `LogCited`, `LogLevel`, `NextEpochLoweredException`, `NoSelectedProjectException`, `NoViewerException`, `NotDirectorException`, `NotYourFileException`, `NotYourTakeException`, `OutfitParentUnavailableException`, `ProjectLoader`, `ProjectReadOnlyException`, `ProjectWriter`, `ReadBatch`, `RecordedWrite`, `TakeStillNamedException`, `UsageLog`, `WriteRecord` and 17 more
 - **filmopen_fdx** — uses `DocumentTextException`, `ScriptImportException`, `extractDocumentText`, `importScriptFile`
 - **filmopen_media** — uses `LocalMediaStore`, `MediaFetch`, `MediaFetchProblem`, `MediaFetchState`, `MediaFetchStatus`, `MediaStore`, `PlaceNeedKind`, `ProjectMedia`, `placeNeedOf`
 - **filmopen_insertion** — uses `AudioMeasured`, `AudioProbe`, `BlockPlace`, `Function`, `InsertionBinding`, `InsertionEnvironment`, `InsertionPatchResult`, `InsertionService`, `InsertionTarget`, `producerJobKind`
 - **filmopen_jobs** — uses `JobAction`, `JobActionAck`, `JobEngine`, `JobPhase`, `JobUnavailable`, `JobView`, `Producer`, `describeJobError`
 - **filmopen_sync** — uses `ReconcileIncomplete`, `SyncArrival`, `SyncAvailability`, `SyncBinding`, `SyncEnvironment`, `SyncLane`, `SyncLedger`, `SyncParts`, `SyncPausing`, `SyncRules`, `SyncService`, `SyncStatus`, `SyncTarget`, `syncJobsOf`
 - **filmopen_platform** — uses `AssetProjectSource`, `AudioFormat`, `AudioSource`, `BackgroundTransfers`, `FolderWatch`, `HostEvent`, `HostOutcome`, `HostReport`, `HostStatus`, `IncomingLinks`, `LinkedFileStat`, `SampleFolderSource`, `documentsDirectory`, `folderDialogsAvailable`, `hasAppFiles`, `libraryDirectory`, `linksFilesByPath`, `openInSystemApp`, `preferencesFilePath`, `projectsDirectory`, `projectsInAppFolder`, `readBundledText`, `statLinkedFile`, `watchFolder`
-- **filmopen_l10n** — uses `PluginCallOutcomeWords`, `appStringsByKey`
+- **filmopen_l10n** — uses `PluginCallOutcomeWords`, `appStringsByKey`, `defaultTranslationTarget`, `translationLanguages`
 - **filmopen_exchange** — uses `ArgSpec`, `ExchangeId`, `ExchangeKind`, `ExchangeView`, `ExportDocument`, `FieldPath`, `ImportAction`, `ImportChange`, `ImportPlan`, `ImportProblem`, `ImportResult`, `ImportStage`, `ImportWriter`, `StageOutcome`, `all`, `applyPlan`, `artifactMatches`, `exportEntityDocument`, `exportScope`, `exportView`, `focus`, `planImport`, `scopeRegistry`, `scopes`, `shownAfterWrite`, `shownObjects`, `withoutEchoes`
 - **filmopen_engine** — uses `EngineException`, `EngineTimeline`, `ExportJob`, `ExportSettings`, `FakeEngine`, `LoggingEngine`, `MediaProbe`, `TimelineEngine`, `TrackKind`, `frameStart`
 - **filmopen_timeline** — uses `MediaProber`, `SceneTimeline`, `SpeechSource`, `TimedMark`, `blockClock`
@@ -139,6 +139,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Future<void> removePrincipal(String id, String principalId)` — Removes one principal while keeping the accounts' prior answers.
   - `Future<String> acceptShare(String id)` — Accepts a current invitation and returns the current qualifying author, including on replay.
   - `Future<void> declineShare(String id)` — Declines a pending invitation; an already accepted film is refused by the website.
+  - `Future<String> report(String id, Map<String, Object?> body)` — Reports a film's media to FilmOpen staff (`POST /v1/projects/{id}/reports`) with [body], the uploaded copy's key among it, and answers the report's id.
   - `Future<ProjectRecord> updateRecord(String id, {required String provider, required String location})` — Moves the record [id] to [location] at [provider] (`PUT /v1/projects/{id}`).
 - **class `NoAccountProjects`** — The client of a build that installed none: every call is refused `account-projects-unavailable`; nothing is sent.
   - `const NoAccountProjects()` — The inert client.
@@ -342,7 +343,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String? error` — Why the picture could not be read, a refusal's code and reason; null for a prepared one.
   - `Map<String, Object?> toJson()` — As the log writes it.
 - **class `AssistantPreview`** — What an action would open with where no model route is admitted (§6.11a): *Review the prompt*'s preview, which can be read and copied and never sent.
-  - `const AssistantPreview({required this.id, required this.opening, required this.refusal, this.asks, this.onRelease, this.pendingModeTexts = const {}})` — The [opening] assembled under [id], beside the [refusal] that kept it from being a chat.
+  - `const AssistantPreview({required this.id, required this.opening, required this.refusal, this.asks, this.asksByMode, this.onRelease, this.pendingMod…` — The [opening] assembled under [id], beside the [refusal] that kept it from being a chat.
   - `final Map<String, String> pendingModeTexts` — The composed texts of the modes still to be chosen, by mode, shown beside the prompt (§6.11a); empty otherwise.
   - `final Future<void> Function(String reason)? onRelease` — Releases the preview's staged copies on dismissal or supersession; absent where it owns none.
   - `Future<void> release({String reason = 'dismissed'})` — Releases the files this preview owns, logging the supplied dismissal or supersession reason.
@@ -350,6 +351,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final AssistantOpening opening` — The opening as a model that reads pictures and uses tools would be sent it.
   - `final AssistantUnavailable refusal` — The refusal of the ordinary opening, as it was caught.
   - `final String? asks` — The question the chat would ask before its first call, as the opening decides it; null where it asks none.
+  - `final Map<String, String>? asksByMode` — The question each mode would ask before its first call, where the opening waits for the choice of an `either` action's mode (§6.11a); null where [asks] holds the question, or none.
 - **class `AssistantPicture`** — A message picture's stable encoded bytes and header dimensions, kept only in memory.
   - `const AssistantPicture(this.bytes, this.width, this.height)` — Keeps the encoded picture and its source dimensions without decoding it.
   - `final Uint8List bytes` — The encoded PNG, JPEG or WebP bytes.
@@ -419,6 +421,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final AssistantApply? apply` — What *Apply* will do on the conversation's road, computed by the host on opening; null for a chat, which writes through the commands, and where nothing resolves.
   - `final AssistantRequest? request` — The catalog action this session opened for; null where none was given.
   - `final String? asks` — The question the dock asks before any model call, the action's `asks` or the one its `compose` function answered at this opening (§6.11a); null where the session starts as it opens.
+  - `final Map<String, String>? asksByMode` — The question each mode asks before any model call, where it waits for the person's choice of an `either` action's mode: its `compose` function's for the modes it names (§6.11a); null where [asks] holds the question, o…
+  - `String? get question` — The question this chat asks before its first call in the mode in force: [asksByMode]'s for the chosen mode, else [asks]; null where it asks none, the mode not chosen yet and a mode [asksByMode] names no question for i…
   - `final AssistantAnswers? answers` — The suggested answers drawn under [asks] until the person answers; null: none.
   - `final AssistantQuote? quote` — The action's estimate, one line in the opening where it [asks]; null: none.
   - `final String? opening` — The person's first words, sent as the chat's first turn when it starts: a Render's request (§9.3); null: none.
@@ -761,29 +765,31 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/auto_references_provider.dart`
 
 - **class `AutoActivity`** — One piece of Auto-generate's work, as the dock's activity line names it (§6.15).
-  - `const AutoActivity({required this.film, required this.stem, this.place = 'reference_images', required this.name, this.session, required this.phase,…` — The work on [stem] of [film], named [name], for the chat [session] whose write started it.
+  - `const AutoActivity({required this.film, required this.stem, this.place = 'reference_images', required this.name, this.session, required this.phase,…` — The work on [stem] of [film], named [name], for its owning chat [session].
   - `final String film` — The project key of the film the work is in.
   - `final String stem` — The stem of the entity whose picture it makes.
   - `final String place` — The media group the work renders into: `reference_images`, or a sheet's group.
   - `final String name` — The entity's name as the film reads when the line is set, else its stem: what the line names.
-  - `final String? session` — The assistant session of the chat whose write started the work; null where the write named none.
+  - `final String? session` — The owning chat, independent of receipt attribution; null where no chat owns the work.
   - `final String phase` — `prompt` while its prompt is waited for or written, `render` from the render's preparation to its job's end; `waitingTurn` or `waitingPick` while a chat's write waits for its turn's end or the person's Pick (§6.15).
   - `final String? job` — The insertion job rendering it, once submitted.
   - `final bool stopping` — Whether a Stop was asked and its work is settling.
   - `final String? problem` — Why a Stop could not be confirmed, in words; the work still holds while it is set.
   - `Map<String, Object?> get toLog` — The line as the log carries it.
 - **class `AutoReferences`** — The box as the dock draws it.
-  - `const AutoReferences({this.on = false, this.line, this.last, this.activity = const []})` — The box, the engine's [line], how its [last] render went and its [activity].
-  - `final bool on` — Whether the box is ticked.
+  - `const AutoReferences({this.chats = const {}, this.line, this.last, this.activity = const []})` — The box, the engine's [line], how its [last] render went and its [activity].
+  - `final Map<String, bool> chats` — Each chat's tick, held only for this app's lifetime.
+  - `bool isOn(String? session)` — Whether [session]'s box is ticked; no chat means off.
   - `final String? line` — The sentence naming the work the box agrees to: the prompt writer's route, the picture routes and their quotes; null until the engine has read them.
   - `final String? last` — How the last automatic reference image went, in a sentence; null before the first.
   - `final List<AutoActivity> activity` — The engine's work under way, one line per entity and place, in the order it began.
-- **variable** `final autoReferencesProvider` — The box, this person's on this machine; default off.
+- **variable** `final autoReferencesProvider` — The box, off for each new chat and kept only while this app runs.
 - **class `AutoReferencesController`** — Keeps the box and carries the engine's sentences to the dock (§6.15).
-  - `static const key` — The preference's key.
+  - `String? Function()? shownChat` — Reads the chat shown in the dock, or none; installed by its compact header.
   - `void Function()? onLineAsked` — Asks the engine to read the line; set by the engine, none without one.
   - `void Function()? onStopAsked` — Stops all of the engine's work; set by the engine, none without one.
-  - `void setOn(bool on)` — Ticks or clears the box and keeps it, logged `settings.keep.start` and `settings.kept`.
+  - `void Function(String session)? onChatOff` — Drops this chat's unsent work while submitted jobs finish; installed by the engine.
+  - `void setOn(bool on, {String? session})` — Sets [session]'s box, or the shown chat's, in memory; no shown chat refuses the change.
   - `void showLine(String? line)` — Sets the [line] the box agrees to, null where the engine has none to name.
   - `void showLast(String last)` — Sets how the [last] automatic render went.
   - `void showActivity(List<AutoActivity> activity)` — Sets the engine's [activity], the work under way, logged `assistant.activity.changed` at each change as it is set, whether or not a frame shows it (§6.15).
@@ -827,6 +833,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<String> stages` — The requested stages in order.
   - `final bool prototype` — Whether this press requests prototype work.
   - `final num estimateUsd` — The press's estimate in USD, never a maximum.
+  - `final int retries` — The requested retry passes per stage, a whole number from zero with no maximum.
   - `final String state` — The run's state: running, stopped or done.
   - `final AutopilotWhy? why` — The recorded reason the run stopped, when present.
   - `final List<AutopilotWhy> skipped` — The places this pass skipped, in decision order, on done and stopped runs alike.
@@ -846,7 +853,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final String at` — The operation's target.
   - `final String started` — The start date string, kept as written.
   - `final String? place` — The target place, when present.
-  - `final String? made` — The created object's stem or export filename, when present.
+  - `final String? made` — The created object's stem, export filename or deployed server name, when present.
   - `final String? chat` — The chat's stem, when present.
   - `final String? funding` — The funding route's word, when present.
   - `final num? usd` — The operation's cost in USD, when present.
@@ -855,11 +862,13 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final List<Map<String, Object?>> findings` — What a published movie has that it should not (an export's own findings, §12.7), empty where none.
   - `Map<String, Object?> toJson()` — Writes the operation with the queue record's member names.
   - `static AutopilotAction? fromJson(Object? json)` — Reads an operation, or null when its members have unreadable shapes.
-- **typedef** `typedef AutopilotRequest` — What a press asks of a run; [plan] overrides *Plan shots*' defaults, [movie] is the export's path, kept in memory.
+- **typedef** `typedef AutopilotServers` — The declared starting template, server count and agreed hourly price for one pass.
+- **function** `Future<void> Function() autopilotReadRoutes` — Completes the current server-signature route read, or fails with it; completes immediately until installed.
+- **typedef** `typedef AutopilotRequest` — What a press asks of a run, including its retry count.
 - **typedef** `typedef AutopilotStarted` — A start's or a resume's answer: the run's record, or the code of why nothing started.
 - **class `AutopilotDriver`** — The Autopilot driver: starts, resumes and stops a run, and says when its record changed.
   - `Future<AutopilotStarted> start(AutopilotRequest request)` — Starts a run, answering once its record is written `running`.
-  - `Future<AutopilotStarted> resume(BatchStem stem, {required num estimateUsd, String? movie})` — Resumes a stopped run, or a done one that skipped places: what is outstanding is sent once more.
+  - `Future<AutopilotStarted> resume(BatchStem stem, {required num estimateUsd, String? movie, List<AutopilotServers>? servers})` — Resumes a stopped run, or a done one that skipped places: what is outstanding is sent once more.
   - `Future<void> stop(BatchStem stem)` — Stops a run.
   - `BatchStem? liveIn(String film)` — The run live in [film] in this app, or null.
   - `Stream<void> get changes` — Says when to read the record again.
@@ -923,13 +932,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `final navIndexProvider` — Which page the navigation rail shows: Project at start.
 - **class `NavIndexController`**
   - `void set(int index)`
-- **class `NavIndex`** — The rail's pages (`lib/screens/dashboard.dart`), each by a number nothing stores — readers use the name or the symbol — and the page stack's index: the rail draws them in its own order — Watch, Project, Activity, GPU,…
+- **class `NavIndex`** — The rail's pages, whose numbers are not stored: readers use their name or symbol.
   - `static const project` — The open project, the page the app opens on.
   - `static const activity` — This device's usage and the open film's media being added.
   - `static const settings` — Settings.
   - `static const watch` — Tutorials and featured works.
   - `static const gpu` — The GPU servers started for renders.
-  - `static String nameOf(int index)` — The page's name as the agent layer and the issue recorder tell it: `watch`, `project`, `activity`, `gpu` or `settings`.
+  - `static const messages` — Direct conversations outside a film.
+  - `static String nameOf(int index)` — The page's name for the agent layer and issue recorder: watch, project, activity, gpu, messages or settings.
 - **function** `bool canOpenEntity(FilmProject? project, EntitySelection target, {Author? viewer})` — Whether [project] has what [target] names, so that a reference to it is a link (§9.5): the version where it names a stem — not discarded nor marked `deleted` —, the object at that epoch where it names one, else the ob…
 
 ### `lib/src/build_stamp.dart`
@@ -1198,7 +1208,6 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/consts.dart`
 
 - **variable** `const String kAppName`
-- **variable** `const String kDefaultViewerHandle` — The username every write is made as where none is chosen (§9.4): a literal author handle, valid under the format's rule, and nobody's account.
 - **variable** `const bool kDevelopmentModeAvailable` — Whether this build has development mode at all.
 - **variable** `const String kFilmOpenDomain` — The website the app links to and names: filmopen.ai.
 - **variable** `const kPublicProjectSites` — The public-link sites accepted until the release decision (owner word 1, item 5).
@@ -1362,8 +1371,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final double rateMBps` — The download rate the minutes are reckoned at, in MB a second.
   - `final double? startMinutes` — On a rented server, the minutes from deploy to a ready engine before any file; null locally.
   - `final Map<String, String> families` — The models the options belong to, each family's id with its label in the person's language; empty where the answer names none, and every option is then a model of its own.
+  - `final List<StackTemplate> templates` — Named exact starting selections, empty where the engine declares none.
   - `final List<StackChoice> stacks` — The stacks of the place, in the plug-in's order.
   - `String nameOf(StackOption option, String Function(String model, String variation) both)` — [option]'s name outside its model's tree: the model's label and the variation's, else its label alone (§9.4).
+- **class `StackTemplate`** — A named exact starting selection declared by the engine, whose ticks remain editable.
+  - `final String id` — The template's declared id.
+  - `final String label` — Its name in the person's language.
+  - `final String stack` — The stack selected by this template.
+  - `final List<String> options` — Exactly the options ticked, without the stack's defaults.
 - **class `StackChoice`** — One stack of [StackChoices].
   - `final String id` — The stack's id, as a setup and a plan name it.
   - `final double vramGB` — The video memory the stack is for, in GB.
@@ -1451,7 +1466,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `WorkingRead workingRead(FilmProject project, Author viewer, EntityType type, String tag, {required String epoch})` — The entity [tag] of [type] as the assistant's next change reads it at [epoch], for [viewer], the person (§7.3, §8.2): each chain — the base, and the epoch's overlay where [epoch] is a story epoch — selected by [workin…
 - **function** `bool givesWayToDraft(PickReason? reason)` — Whether a version in use for this [reason] would give way to the person's newer, unpicked draft.
 - **function** `({EntityVersions? versions, String resolved}) versionsNamed(FilmProject project, String id)` — The versions at one epoch that a command's [id] names, with how it was named (`stem`, `exchangeId`), else none and `not-found` (§7.3).
-- **function** `void registerEntityCommands(ProviderContainer container)` — Registers the assistant's write path, `builtin/update-entity`, `builtin/note-media`, `builtin/create-entity`, `builtin/move-entity`, `builtin/declare-epoch` and `builtin/arrange-epochs`, on [container]'s providers, fo…
+- **class `SceneStagingNormalizer`** — Normalizes an assistant scene update after merge, using its explicitly submitted content.
+  - `Future<void> normalize(FilmProject project, Author viewer, Entity entity, Map<String, dynamic> merged, Map<String, Object?> submitted)` — Normalizes explicit staging after merge and before validation.
+- **function** `void registerEntityCommands(ProviderContainer container, {SceneStagingNormalizer normalizeStaging = const _NoopSceneStagingNormalizer()})` — Registers the assistant's entity write commands on the container's providers for every caller alike (§7.3).
 - **variable** `const createTypes` — The types `create-entity` makes (§7.3): the library's — an outfit through its character's own door, its tag allocated there —, and a scene or a folder, listed in the script.
 
 ### `lib/src/entity_patch.dart`
@@ -1583,9 +1600,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final MachineSettingsSnapshot machineSettings` — Null while the plug-ins' settings are read again, when a job is refused `settingsLoading` (§6.13).
   - `final int? maxBytes` — The import cap: the web's, or null on the desktop, which has none.
 - **variable** `final insertionServiceProvider`
+- **variable** `final unfinishedPlacesProvider` — The places with work not done or cancelled, seeded immediately and published only when membership changes.
 - **variable** `final jobViewsProvider` — Subscribe before seeding, so a remounted card cannot miss existing work.
 - **variable** `final filmReplacedRendersProvider` — How many producers' jobs have ended `filmClosed` this session — a render finished for a film with no folder that another film replaced, with nothing written — so that the app can say so as it happens (§6.13), the job…
-- **function** `InsertionService createApplicationInsertionService(ProviderContainer container, { String? directory, required MachineSettingsSnapshot machineSettin…` — Constructs inert insertion ownership with eight active attempts and a separate film mutation gate.
+- **function** `InsertionService createApplicationInsertionService(ProviderContainer container, { String? directory, required MachineSettingsSnapshot machineSettin…` — Constructs inert insertion ownership with uncounted producer/upload lanes and a separate film mutation gate.
 - **class `InsertionAppBinding`** — Owns opening notifications and the bounded exit task, independently of pages.
   - `InsertionAppBinding(this.container, this.service, {required this.settingsChanges, required this.settingsReady})`
   - `final ProviderContainer container`
@@ -1710,6 +1728,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 - **variable** `final localizationsProvider` — The strings in effect, for code that has no BuildContext (the tree builder runs inside a provider): English.
 - **variable** `const shownLocales` — The languages the app carries: English alone, until the language pass adds the others (§10).
+- **variable** `final authorLabelProvider` — Names an author on screen (§9.2): a local id the film's master file lists under a member as that member's username, this device's as *local user*, another device's as *local user (xxxx)*; the log and the identifiers k…
+- **extension `AuthorLabelContext`** — The author's label where a widget has a context and no ref: read, since the page that draws it is rebuilt when the film or the local identity changes.
+  - `String authorName(String handle)` — The screen's name for [handle] (`authorLabelProvider`).
 
 ### `lib/src/media_availability.dart`
 
@@ -1757,6 +1778,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Map<String, Object?> params` — The model's own options.
   - `final String? group` — The group of the same entity a list's take lands in; null for the medium's own place.
   - `String? get tag` — The media tag the take is given at its landing, or null.
+  - `RenderOpening withTag(String tag)` — This opening with [tag] as the media tag its take is given (§9.0): a tag already held, given the next free one.
   - `Map<String, Object?> toJson()` — The opening whole, for a log line.
 - **typedef** `typedef MediaActionRunning` — The place's door that shows a running action's line on its entry's tile, with **Stop** (§9.3): [entry]'s tile, [label] the action's; [stop] is called with who stopped it (`person`, `placeLeft`).
 - **class `MediaEntryActionContext`** — The captured media entry's place and write access, without importing a consumer widget.
@@ -1821,7 +1843,47 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **typedef** `typedef MessageRange` — A range's untouched bytes and the measurements from the same object (§25).
 - **typedef** `typedef MessagingThread` — A thread's committed size, caller's read mark and update time in milliseconds (§25).
 - **typedef** `typedef MessagingFilm` — A film's identity, name, ownership and threads from the messaging summary (§25).
+- **typedef** `typedef MessagingSummary` — The shared films and direct conversations from one messaging summary read (§25).
 - **typedef** `typedef MessagingSocket` — A native socket's address and upgrade headers, never logged as an object (§25).
+- **class `MessagingPerson`** — A person a direct conversation or a block names: the username, and a display name and picture where they have one.
+  - `factory MessagingPerson.fromJson(Object? json)` — Reads `{username, displayName, picture}`, the last two `null` where the person has none (§25).
+  - `final String username` — The username the conversation was opened with.
+  - `final String? displayName` — The person's display name, given only for a primary name.
+  - `final String? picture` — The person's picture URL.
+- **variable** `const kDirectStates` — The states a direct conversation has in the caller's view; `rejected` only the open route answers (§25).
+- **class `MessagingDirect`** — One direct conversation of the messaging summary: who, as which of my names, its state, sizes and newest line.
+  - `factory MessagingDirect.fromJson(Object? json)` — Reads a summary row; `by` and `text` are the newest line's, `null` before one (§25).
+  - `final String id` — The conversation's lower-case UUID.
+  - `final String as` — My own name in this conversation.
+  - `final MessagingPerson person` — The other person.
+  - `final String state` — One of [kDirectStates], as I see it.
+  - `final int bytes` — The conversation's committed size in bytes.
+  - `final int readBytes` — My read mark in bytes.
+  - `final int updatedAt` — The newest change, in milliseconds since the epoch.
+  - `final String? by` — The newest line's author.
+  - `final String? text` — The newest line's text.
+  - `MessagingDirect withBytes(int bytes, int updatedAt)` — Copies only the byte size and update time, retaining the summary's newest author and text (§25).
+- **class `MessagingOpened`** — The open route's answer: the conversation found or made for a username, without the summary's sizes (§25).
+  - `factory MessagingOpened.fromJson(Object? json, {required bool fresh})` — Reads `{id, as, with, state}`; [fresh] is the route's 201, a conversation this call made (§25).
+  - `final String id` — The conversation's lower-case UUID.
+  - `final String as` — My own name in it.
+  - `final MessagingPerson person` — The other person.
+  - `final String state` — One of [kDirectStates]; `rejected` is a request I rejected, which I may still accept.
+  - `final bool fresh` — Whether this call made the conversation.
+- **class `MessagingBlock`** — One of my blocks: the conversation it was made through, the person and when (§25).
+  - `factory MessagingBlock.fromJson(Object? json)` — Reads `{id, username, displayName, picture, at}`, `at` in milliseconds since the epoch (§25).
+  - `final String id` — The conversation the block was made through, the one Unblock names.
+  - `final MessagingPerson person` — The person blocked.
+  - `final int at` — When, in milliseconds since the epoch.
+- **class `MessageTranslation`** — One translated line as the website answers it, which is also the sidecar's line (§25).
+  - `factory MessageTranslation.fromJson(Object? json)` — Requires the six strings and keeps the whole answer, so the sidecar holds exactly what the website said (§25).
+  - `final Map<String, Object?> json` — The whole answer.
+  - `String get id` — The message's id.
+  - `String get to` — The target language, exactly as it was asked for.
+  - `String get from` — The language Google detected; equal to [to] when the line was already in it.
+  - `String get text` — The translation.
+  - `String get by` — The model, `google:nmt`.
+  - `String get at` — When the website translated it.
 - **class `MessagingRefused`** — A messaging refusal's stable code and HTTP status, if a server answered (§25).
   - `const MessagingRefused(this.code, {this.status})` — Carries a website or local refusal without inventing an outcome.
   - `final String code` — The refusal's code.
@@ -1832,11 +1894,22 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `static void install(MessagingRoutes client)` — Replaces the client without calling it.
   - `Future<MessageSend> send(String projectId, String type, String tag, {required String id, required String text, required String label})` — Sends a caller-made replay id, text and alert label to one thread.
   - `Future<MessageRange> range(String projectId, String type, String tag, int from)` — Reads untouched bytes beginning at the requested byte offset.
-  - `Future<List<MessagingFilm>> summary()` — Reads all shared films and their thread sizes and read marks.
+  - `Future<MessagingSummary> summary()` — Reads shared films and direct conversations with their byte sizes and read marks.
   - `Future<int> markRead(String projectId, String type, String tag, int bytes)` — Raises a read mark and returns the value the website kept.
   - `Future<MessagingSocket> socket(String projectId)` — Prepares a native socket's address and bearer without opening it.
   - `Future<void> registerPush(String deviceId, String token)` — Registers [token], this device's push token, for the signed-in account (§25); refused until a client is installed, so every stand-in that extends the seam answers as the inert client does.
   - `Future<void> removePush(String deviceId)` — Removes this device's push token for the signed-in account (§25); refused until a client is installed.
+  - `Future<MessagingOpened> openDirect(String to, String as)` — Finds or makes the conversation between my name [as] and the username [to]; opening never changes a state.
+  - `Future<String> answerDirect(String directId, String answer)` — Accepts or rejects a request made to me ([answer] `accepted` or `rejected`) and returns the state kept.
+  - `Future<MessageSend> sendDirect(String directId, {required String id, required String text})` — Sends a caller-made replay id and text to a conversation; a direct line has no label.
+  - `Future<MessageRange> rangeDirect(String directId, int from)` — Reads a conversation's untouched bytes beginning at the requested byte offset.
+  - `Future<int> markDirectRead(String directId, int bytes)` — Raises my read mark on a conversation and returns the value the website kept.
+  - `Future<MessagingSocket> directSocket(String directId)` — Prepares a conversation's native socket address and bearer without opening it.
+  - `Future<void> blockDirect(String directId)` — Blocks the other person of a conversation, every conversation with them hidden from me until I unblock.
+  - `Future<void> unblockDirect(String directId)` — Removes my block made through a conversation.
+  - `Future<List<MessagingBlock>> blocks()` — Lists my blocks, newest first.
+  - `Future<MessageTranslation> translate(String projectId, String type, String tag, MessageLine line, String to)` — Asks the website to translate one stored line of a film's thread into [to], a Google NMT code.
+  - `Future<MessageTranslation> translateDirect(String directId, MessageLine line, String to)` — Asks the website to translate one stored line of a conversation into [to], a Google NMT code.
 - **function** `Map<String, Object?> pushTokenFacts(String token)` — What a log may say of a push token: whether there is one and its UTF-8 length, never its value (§25).
 - **class `NoMessagingRoutes`** — The uninstalled seam refuses every door without transport or account work (§25).
   - `const NoMessagingRoutes()` — The inert client.
@@ -1872,6 +1945,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `final modelChoicesProvider` — The person's media choices, indexed by media/stage and stored under stage then media.
 - **variable** `const Map<String, Object?> modelChoiceDontUse` — The stored choice that says a place has no model: *Don't use* in Settings → Models (§9.4).
 - **function** `bool isDontUse(Map<String, Object?>? entry)` — Whether the stored choice [entry] is *Don't use*: the place has no model, and nothing chooses one for it (§9.4).
+- **function** `({String source, String? why})? noModelOf(Map<String, Object?>? entry)` — Who said a place has no model (§9.4): `settings` for the person's *Don't use*, `assistant` for the assistant's `none`, with its `why`; null where [entry] is no *Don't use*.
+- **function** `Map<String, Map<String, Object?>> effectiveModelChoices(Map<String, Map<String, Object?>> choices, Map<String, Object?> recommendations)` — The person's [choices] with the assistant's *no model* laid beside them (§9.4): each media/stage the person left to the assistant whose [recommendations] answer `{none: true, why}` there reads as *Don't use*, its sour…
+- **variable** `final effectiveModelChoicesProvider` — [effectiveModelChoices] of the person's choices and the stored recommendation: what a render reads as each place's choice (§9.4).
 - **function** `List<String> dontUseClipTypes(Map<String, Map<String, Object?>> choices, String? stage)` — The clip types, by key, that [choices] set to *Don't use* at [stage] (`prototype` or `final`), in [ClipType]'s order.
 - **class `ModelChoicesController`** — Reads and writes media choices without reading or migrating the former defaults.
   - `static const key` — The device preference holding Final and Prototype choices.
@@ -1880,10 +1956,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `final modelRecommendationsProvider` — The assistant's complete recommendation answer, unchanged from its stored JSON.
 - **class `ModelRecommendationsController`** — Reads recommendations and exposes the setter used by a recommendation refresh.
   - `Future<bool> keep(Map<String, Object?> answer)` — Keeps the whole answer verbatim; a refused write remains this session's answer.
-- **variable** `final modelRecommendedForProvider` — The basis of the last automatic recommendation attempt, ended or not, or of the person's last refresh (§9.4).
+- **variable** `final modelRecommendedForProvider` — The basis of the last automatic recommendation attempt, ended or not, of the person's last refresh, or of their last answered question (§9.4).
 - **class `ModelRecommendedForController`** — Reads and keeps the basis an automatic recommendation is compared with.
   - `static const key` — The device preference holding the basis.
   - `Future<bool> keep(Map<String, Object?> basis)` — Keeps [basis] at once; a refused write holds for this session and answers false.
+- **variable** `final modelRecommendedAnswersProvider` — The person's answers to the assistant's questions, `{question id: answer id}` (§9.4): only what the person chose, kept once an ask with them succeeded; every ask sends them.
+- **class `ModelRecommendedAnswersController`** — Reads and keeps the person's answers to the assistant's questions.
+  - `static const key` — The device preference holding the answers, a flat map.
+  - `Future<bool> keep(Map<String, String> answers)` — Keeps [answers] at once; a refused write holds for this session and answers false.
 - **function** `bool readsPictures(Map<dynamic, dynamic>? entry)` — Whether a catalogue [entry] can be the image analyzer: a text entry whose `capabilities.input_modalities` holds `image` (§9.4).
 - **variable** `final imageAnalyzerProvider` — The image analyzer's setting on this device (§9.4): the person's choice, their *None*, or neither — then the assistant's recommendation, which it carries, so that a new recommendation is a change of the setting.
 - **class `ImageAnalyzerSetting`** — What Settings → Models' image analyzer holds (§9.4): [chosen], the person's catalogue id; [none], the person's *None*; else the stored recommendation's `by_media.image_analyzer` row, [recommended], which it follows.
@@ -1989,7 +2069,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `const PageAccess({ required this.editable, required this.canSetOfficial, required this.canPick, required this.choosesNothing, required this.canLabe…`
   - `factory PageAccess.of(FilmProject project, Entity entity, Author? viewer, Guards guards)`
   - `final bool editable` — The form writes: the viewer's own version, or — in development mode — anybody's, the shared library's included where the library can be written.
-  - `final bool canSetOfficial` — The star can be pressed: never on a discarded version, which a pointer would name as none (§6.1).
+  - `final bool canSetOfficial` — The star can be pressed: never on a discarded version, which a locked pick would name as none (§6.1).
   - `final bool canPick` — The check can choose the version in use: never on a plug-in (§6.11), nor on a discarded version (§6.1).
   - `final bool choosesNothing` — Neither the check nor the star chooses anything here: a plug-in, whose installed version runs whatever the film (§6.11).
   - `final bool canLabel` — The version label can be edited.
@@ -2177,6 +2257,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **variable** `const (String, String) basicPromptWriter` — The stock free writer the Workflow tab's *Render* asks (§9.3).
 - **function** `({(String, String)? pair, PromptLlm? llm, String? unreachable}) startingPromptWriter(List<PromptWriter> offered)` — The AI Assistant's writer a prompt card, Workflow Render, Autopilot, the director or a popup starts on, of those [offered] (§9.3, §6.11).
 - **typedef** `typedef WriterToken` — One media token a prompt writer is handed: as it is written in a prompt, and the person's name for it.
+- **typedef** `typedef WriterPicture` — One picture a prompt writer is handed to look at (§6.11's `see`): a [media] reference its source's file names, its [kind] — `clay`, the camera's framing the 3D set drew, or `take`, the Camera view's rendered picture i…
 - **typedef** `typedef DecidedModel` — A step's decided text model and rate, with its selection reason or unavailability.
 - **class `PluginInvocation`** — **What may be run**: the calls a page, a card or the app itself makes.
   - `const PluginInvocation()`
@@ -2498,7 +2579,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **typedef** `typedef EngineControl` — An engine FilmOpen starts, as its GPU row shows it (§9.7a): the program setting, the address it serves, the pid of the copy FilmOpen started with Start (null where FilmOpen runs none — which never proves that nothing…
 - **class `NoPluginRuntime`** — The runtime of a build that installs none: no plug-in exists.
   - `const NoPluginRuntime()`
-- **function** `Future<List<Map<String, Object?>>> directorClock(ProviderContainer container, String stem)` — The clock of the scene version [stem] as a director reads it (§6.11), from the scene's timeline ([sceneTimelineProvider]): each block's id, its seconds in the scene's output and why, where somebody speaks its line's s…
+- **function** `Future<List<Map<String, Object?>>> directorClock(ProviderContainer container, String stem)` — The scene version [stem]'s director clock reads the timeline's placement (§6.11).
+- **function** `num? shotSecondsFromClock(List<String> ids, List<Map<String, Object?>> clock)` — Exact shot-relative running end, or null when a required clock value is unknown.
 
 ### `lib/src/project_provider.dart`
 
@@ -2579,7 +2661,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Future<({List<String> removed, List<EpochDeclaration> periods, VersionStem? project})> arrangeEpochs(List<String> order, {List<String> remove = con…` — Writes the declared epochs in [order], the first the default, removing those in [remove] (§8.2), into the project version [declareEpoch] would write a period into; answers the tokens removed, the periods as written —…
   - `Future<VersionStem> createAtEpoch(EntityGroup group, String target, {required String film, required Author viewer, String? draftLabel, Map<String,…` — Makes the viewer's overlay of a library entity at the declared epoch [target], empty or with [content], one gesture (§8.2).
   - `Future<VersionStem> createOutfit(String character, String name, {required String film, required Author viewer, String? draftLabel, Future<void> Fun…` — Creates the viewer's outfit named [name] for [character] at the base, one gesture (Project Specification §9.2).
-  - `Future<bool> setOfficial(Entity entity, {required bool official})` — Makes [entity] official (§13.2), or clears the pointer when [official] is false.
+  - `Future<bool> setOfficial(Entity entity, {required bool official})` — Sets or clears the director's locked pick, retaining the entry that supplies official (§13.2).
   - `Future<bool> setPick(Entity entity, {Author? viewer, bool unlessExplicitInUse = false, String? Function(Entity now)? unusable})` — Makes [entity] the viewer's pick (§13.4): the version used from now on.
   - `Future<bool> reviewOnly(Entity entity, {Author? viewer})` — Reviews [entity] without picking it, in its queue turn ([_review], door `pick-all`): *Pick all*'s answer where a newer version of the object is the person's pick already (the owner's word 31).
   - `Future<bool> pickFromCheck(Entity entity)` — The check on the version row (§13.4): [entity] becomes the viewer's choice, even where it is already in use.
@@ -2589,6 +2671,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `bool isCurrent(String film)` — Whether [film] is the film open now: not closed, not replaced, and not being left — another source asked, or opening.
   - `Future<bool> visit(Entity entity)` — Records that the viewer has [entity]'s media on screen (§13.4): the one door a page's visit goes through.
   - `Future<bool> deleteTake(String reference)` — Deletes the file of the viewer's own take [reference] names, and its thumbnail, one gesture (§9.0).
+  - `String computedUsername({String? username})` — Computes the effective author from the open film's member mapping and existing author folders.
 - **class `EpochBindingChangedException`** — What an epoch's write was bound to changed while it waited, so nothing was written (§8.2).
   - `const EpochBindingChangedException({this.reason = 'viewerChanged'})` — Refuses an epoch's write whose binding changed, for [reason]: the viewer's, unless another is said.
   - `final String reason` — What changed, as a code: `viewerChanged`, `projectNotBound`, `projectChanged`, `sourceChanged`, `targetUndeclared` or `targetExists` (an epoch whose every version is discarded is free, §7).
@@ -2782,6 +2865,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **typedef** `typedef RenderOverReading` — A stored diagnostic compared with what the director's clock would write on the current inputs.
 - **function** `RenderOverReading renderOverOf(Map block, {required List<Map<String, Object?>> clock, required Map<String, Object?> video, required Map<String, Obj…` — Recomputes a block's diagnostic with the clock's existing planner or own-shot rule.
 - **function** `Map<String, List<String>> protectedBlocksOf(Map<String, dynamic> scene)` — The blocks covered by usable shot takes, each with the take references that protect it (§9.3).
+- **function** `Map<String, int>? scopeSpeakingLines(FilmProject project, WorkflowScope scope)` — Spoken lines by tag over the scope's scenes, or null where the scope has no scenes.
 - **function** `RenderStages renderStagesOf(FilmProject project, WorkflowScope scope, Set<String> blocked, {Map<String, RenderOverReading> over = const {}})` — Reads eligible outstanding work on the scope's displayed versions for its viewer (§9.3).
 - **function** `Map<String, Object?> renderStagesLog(RenderStages stages)` — The stage decision whole for the caller's `render.stages` event.
 
@@ -2808,7 +2892,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `String? renderEngineHost(String tag, {List<PluginSummary>? plugins})` — Names a local engine's host; loopback and absent addresses retain this computer.
 - **function** `String? renderAddressHost(Object? address)` — Names an engine address's host; absent addresses and loopback retain this computer.
 - **function** `String routeOrigin(AppLocalizations l10n, Map<String, Object?> route, {String? slotLabel, String? programLabel, String? destinationLabel})` — Formats the decided origin without choosing or checking any route.
-- **function** `String pluginRouteLine(AppLocalizations l10n, String tag, Map<String, Object?> route, {String? destinationLabel, String? pluginLabel})` — Names the plug-in and the exact decided slot, program, funding or destination, including a refused choice.
+- **function** `String pluginRouteLine(AppLocalizations l10n, String tag, Map<String, Object?> route, {String? destinationLabel, String? pluginLabel, List<PluginSu…` — Names the plug-in and the exact decided slot, program, funding or destination, including a refused choice.
 - **function** `String renderRouteLine(AppLocalizations l10n, String tag, {required String funding, String? programLabel, String? planLabel, String? destinationLab…` — Names a render route by its plug-in and origin (§9.4).
 
 ### `lib/src/scene_blocks_drag.dart`
@@ -2903,7 +2987,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final Selection? selection` — The page the row opens; null for an entry that names nothing the project has.
   - `final bool hasProblem`
   - `final bool isDeleted` — The version drawn is in the recycle bin (§7): the row keeps its place, struck, with *deleted* as its detail, and opens that very version.
-  - `factory ScriptRowText.of(AppLocalizations l10n, ScriptRow row)` — The words for [row].
+  - `factory ScriptRowText.of(AppLocalizations l10n, ScriptRow row, {required String Function(String handle) author})` — The words for [row].
 - **function** `String? folderKindDetail(AppLocalizations l10n, Entity folder)` — A folder's kind in words: the vocabulary's in the reader's language and in lower case, as every detail of the tree is.
 
 ### `lib/src/script_view.dart`
@@ -3017,7 +3101,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `List<(String, SemanticsNode)> entityTabs(SemanticsNode root, AppLocalizations l10n)` — The tabs on screen under [root], an entity page's or Settings', each with its id.
 - **function** `String? currentTab(SemanticsNode root, AppLocalizations l10n)` — The id of the selected tab, an entity page's or Settings', or null when none is on screen.
 - **variable** `const settingsPagePicker` — The identifier of Settings' pull-down of pages, which stands in for its list beside the page below 700 px of window (§9.4).
-- **function** `String? settingsPickerPage(SemanticsNode root, AppLocalizations l10n)` — The page id — `general`, `keys` or `plugins` — that Settings' pull-down of pages shows under [root], or null where it is not on screen.
+- **function** `String? settingsPickerPage(SemanticsNode root, AppLocalizations l10n)` — The page id — `general`, `plugins`, `recommendations` or `models` — that Settings' pull-down of pages shows under [root], or null where it is not on screen.
 - **function** `Map<String, String> settingsPageIds(AppLocalizations l10n)` — Settings' page ids by the name each wears in [l10n]: what a tab or the pull-down of pages says, and what a choice of one is found by.
 - **class `SemanticsHit`** — What a pointer at a point reaches, as the issue recorder names it (§6.8).
   - `const SemanticsHit({ this.identifier, this.label, this.tooltip, this.within, required this.role, this.action, this.rect, this.reachedByLabel = fals…`
@@ -3099,14 +3183,14 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 
 ### `lib/src/settings_provider.dart`
 
+- **function** `String filmUsername({required String? localId, required String? username, Set<String> folders = const {}, Map<Object?, Object?> members = const {},…` — The author a film uses: its member's local id, this device's folder, the kept username, then the device id.
 - **variable** `final sharedPreferencesProvider` — The preference store, supplied by `main`.
+- **variable** `final translationDeviceLocaleProvider` — The device locale used for message translation's initial target, independently of the app's locale.
 - **function** `String? dictationDeviceLabelFor(String? id, String? stored)` — The name kept for the microphone [id], from its preference [stored] — the id and the name together — or null where the two do not belong together (§9.6).
 - **variable** `final developmentModeDefaultProvider` — Whether development mode is on before anyone has chosen (§9.5): off, in every build.
 - **variable** `final developmentModeAvailableProvider` — Whether this build has development mode ([kDevelopmentModeAvailable]).
-- **enum `SettingsWrite`** — A preference whose last write did not reach the store (§9.4): its value stays for the session, and Settings says so — with *Try again* for the username and the new project's folder.
-  - values: `viewerHandle`, `newProjectParent`, `exportEncoder`, `warnInsteadOfRefuse`
-- **enum `ViewerFallback`** — Why a stored username stood for [kDefaultViewerHandle] when the preferences were read (§9.4); logged by name.
-  - values: `missing`, `blank`, `invalid`, `unreadable`
+- **enum `SettingsWrite`** — A preference whose last write did not reach the store (§9.4): its value stays for the session, and Settings says so, with *Try again* for the new project's folder.
+  - values: `newProjectParent`, `exportEncoder`, `warnInsteadOfRefuse`, `messageTranslation`
 - **enum `ViewerChangeOutcome`** — What a change of the username came to ([SettingsController.setViewerHandle]).
   - values: `changed`, `unchanged`, `invalid`, `refused`, `superseded`
 - **class `ViewerChange`** — The answer of [SettingsController.setViewerHandle]: what the change came to, and why where it did not happen.
@@ -3130,24 +3214,30 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **enum `ThemePalette`** — The palette family used in both light and dark appearances (§9.1).
   - values: `blackAndWhite`, `filmOpen`
 - **class `Settings`** — User preferences.
-  - `const Settings({ this.themeMode = ThemeMode.system, this.themePalette = ThemePalette.blackAndWhite, this.viewerHandle = kDefaultViewerHandle, this.…`
+  - `const Settings({ this.themeMode = ThemeMode.system, this.themePalette = ThemePalette.blackAndWhite, this.viewerHandle = '', this.localId, this.user…`
   - `static const double defaultSidebarWidth`
   - `static const double defaultAssistantWidth` — The docked assistant's width until the person drags it: its minimum, which leaves the page the most (§9.1).
   - `static const double defaultTimelineHeight` — The timeline dock's height until the person sets one, tall enough for its picture beside the tracks (§9.1).
   - `static const exportEncoders` — The export encoder's values a person may choose (§9.4, §19): `auto`, the engine's own choice, and `software`.
   - `final ThemeMode themeMode` — Whether appearance follows the platform or uses a fixed brightness.
   - `final ThemePalette themePalette` — The palette used independently of the brightness choice.
-  - `final String viewerHandle` — The username: the handle this session writes as and whose versions count as "mine" (§6.1 author-first resolution, §13.3 column one) — [kDefaultViewerHandle] where none is chosen (§9.4).
+  - `final String viewerHandle` — The effective author for this film; empty where no identity is readable.
+  - `final String? localId` — This installation's persistent v4 UUID, or null where it could not be read.
+  - `final String? username` — The account username kept across sign-out, independent of this film's author.
+  - `final String? identityProblem` — Why the local identity could not be read or kept; Settings reports it inline.
   - `final double sidebarWidth`
   - `final double assistantWidth` — The docked assistant's width, as the person last dragged it; the frame lays it out narrower where the window cannot hold it beside the page's floor, and keeps this (§9.1).
   - `final double timelineHeight` — The scene page's timeline dock's height, as the person last dragged it; the page lays it out between its narrow row and half the page, and keeps this (§9.1).
   - `final String exportEncoder` — The encoder the dock's MP4 export asks for, one of [exportEncoders]: `auto` (the graphics card's where one opens, else the software one) or `software` (§9.4, §19).
   - `final Locale? locale` — The chosen language, or null to follow the platform.
+  - `final bool messageTranslationOn` — Whether messages are shown in the reader's chosen language when a translation is available (§25).
+  - `final String? messageTranslationTarget` — The exact NMT target code, or null when no supported device default or chosen language exists (§25).
   - `final bool verboseLogs` — Log at debug level instead of info (`filmopen_store`'s `app_log.dart`).
   - `final List<RecentProject> recentProjects` — Most recent first.
   - `final bool accountSignedIn` — Whether a filmopen.ai session is kept on this machine.
   - `final bool compareChangesOnly` — Whether Compare hides the rows whose two versions are equal (§9.3's *Show changes only*); true until chosen otherwise.
   - `final bool rendersWithOpen` — Whether *Renders with* opens expanded in every render dialog and popup (§9.3): as the person last left it; false until they expand it.
+  - `final bool promptWriterImages` — Whether a Camera view's Generate gives the scene prompt writer the pictures the 3D set drew, to look at (§9.4, Settings → Models): its clay frame and the pair's take; false until the person checks it.
   - `final bool driveSignedIn` — The Google sign-in hint; drawing it never reads the credential store.
   - `final Map<String, String> sharingFolders` — This machine's sharing folder per film, never written into a manifest.
   - `final bool warnInsteadOfRefuse` — Development mode (§9.5): a rule about who may do what warns instead of refusing.
@@ -3159,11 +3249,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Map<String, ProjectRecordRef> get projectRecords` — The record id kept per project folder on this device (§6.6), apart from [recentProjects], whose menu removes entries.
   - `ProjectRecordRef? recordOf(String path)` — The record id kept for the folder at [path], or null where none was made on this device.
   - `Guards get guards` — The policy every write of this session applies (`ProjectWriter`).
-  - `static ({String handle, ViewerFallback? fallback}) resolveHandle(String? stored)` — The username [stored] stands for (§9.4), with why where it is not [stored] itself.
-  - `Author? get viewer` — The viewer: the author [viewerHandle] names, read by [resolveHandle] — never null, since a username that is not a handle is [kDefaultViewerHandle].
-  - `Settings copyWith({ ThemeMode? themeMode, ThemePalette? themePalette, String? viewerHandle, double? sidebarWidth, double? assistantWidth, double? t…`
+  - `Author? get viewer` — The effective author, or no viewer where the identity is absent or invalid.
+  - `Settings copyWith({ ThemeMode? themeMode, ThemePalette? themePalette, String? viewerHandle, String? localId, String? username, String? identityProb…` — Copies preferences, retaining every choice omitted by the caller.
 - **variable** `final settingsProvider`
-- **class `SettingsController`**
+- **class `SettingsController`** — Keeps preferences and settles effective-author changes through one transition.
   - `Future<void> retryWrite(SettingsWrite which)` — Writes [which] again as it stands for this session: *Try again* under a preference that could not be saved (§9.4).
   - `void rememberNewProjectParent(String path)` — Remembers [path] as the folder *New project* proposes next (§9.2): called once a project was made there and opened, never for a cancel or a refusal.
   - `String? sharingFolderFor(String projectKey)` — This machine's sharing folder for the film, where one was chosen.
@@ -3173,8 +3262,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `void setThemeMode(ThemeMode mode)` — Changes the brightness choice while keeping the active palette.
   - `void setThemePalette(ThemePalette palette)` — Changes the palette while keeping the brightness choice.
   - `void setAppearance({required ThemeMode mode, required ThemePalette palette})` — Applies both appearance choices and persists the pair in a single preference write.
-  - `Future<ViewerChange> setViewerHandle(String handle)` — Changes the username, through the one transition every caller uses — Settings' box, the agent's `set_viewer`, the agent's restore at `quit` — so that nothing typed under one username is written as the next (§9.4).
-  - `Future<bool> viewerStored()` — Waits for the username's last write to the store, a later one begun meanwhile included, and answers whether it reached it: false where it failed, the username then this session's alone ([Settings.unsaved]).
+  - `Future<ViewerChange> setViewerHandle(String handle)` — Changes the session's effective author after writing open drafts; an empty request recomputes the film's name.
+  - `void applyProjectViewer(String handle)` — Applies an open's computed identity synchronously after the departing film's drafts have settled.
+  - `Future<ViewerChange> setUsername(String username, {required String source, String reason = 'chosen', List<String> names = const []})` — Keeps an account username after the effective-author transition succeeds, including an unchanged author.
   - `void supersedeViewerChange({required String reason})` — Supersedes the change of the username waiting on the open drafts, if any, so that it never commits — what an account's leaving does to a change asked for under it (§6.6).
   - `Future<void> viewerSettled()` — Completes once no change of the username is waiting on the open drafts ([setViewerHandle]), at once where none is: a caller about to write as the username — a dialog that creates a file — reads it after this, so that…
   - `void setSidebarWidth(double width)`
@@ -3183,6 +3273,8 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `Future<void> setExportEncoder(String encoder)` — Keeps [encoder] (one of [Settings.exportEncoders]) as the export's, and answers once the store has it or has failed to; any other value is refused, nothing changed.
   - `Future<void> setCompareChangesOnly(bool value)` — Keeps [value] as Compare's *Show changes only*, and answers once the store has it or has failed to.
   - `Future<void> setRendersWithOpen(bool value)` — Keeps [value] as whether *Renders with* opens expanded (§9.3), and answers once the store has it or has failed to.
+  - `Future<void> setPromptWriterImages(bool on)` — Keeps [on] as whether a Camera view's Generate gives the scene prompt writer the 3D set's pictures (§9.4), and answers once the store has it or has failed to.
+  - `Future<bool> setMessageTranslation({required bool on, required String? target})` — Keeps the local message-translation choice, requiring a listed target before enabling (§25).
   - `void setVerboseLogs(bool verbose)`
   - `void addRecentProject(String path, String name)` — Puts [path] at the top of the recent list, replacing an older entry for the same folder.
   - `Future<RecordSave> keepRecord(String path, String id, {required bool recorded})` — Keeps [id] as the record of the folder at [path], [recorded] or not, and answers once the store has it.
@@ -3197,10 +3289,12 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **class `SettingsTab`** — Settings' tabs, in the order they show (Software Specification §9.4).
   - `static const general` — The cards Settings shows in every build.
   - `static const plugins` — Plugins: what is installed, what each asks to use, and the plug-ins' own keys (§9.4).
+  - `static const recommendations` — Recommendations: the assistant's questions, whose answers make the recommendations Models draws (§9.4).
   - `static const models` — Models: the default model of each kind of render, at Prototype and at Final, and the assistant's text model (§9.4).
+  - `static String nameOf(int tab)` — The tab's name in the log: `general`, `plugins`, `recommendations` or `models`.
 - **variable** `final settingsTabProvider` — Which of Settings' tabs shows.
 - **class `SettingsTabController`** — Holds the index of Settings' tab showing; Settings' bar and the dashboard set it.
-  - `void set(int tab)` — Shows [tab], kept to the tabs there are.
+  - `void set(int tab, {String reason = 'a door elsewhere in the app asked for it'})` — Shows [tab], kept to the tabs there are, for [reason]; logs `settings.tab`.
   - `void openPlugin(String tag)` — Shows Plugins on the page of the plug-in [tag]: a door to a provider's key (§6.7).
   - `void openMarketplace(String tag)` — Shows Plugins with the Marketplace open on the plug-in [tag]'s row: the door from a model whose plug-in's program is not installed (§9.4).
 - **variable** `final settingsMarketplaceToOpenProvider` — The plug-in whose Marketplace row Settings → Plugins opens next; null once the tab has opened it.
@@ -3386,9 +3480,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `int groupVersionCount(EntityGroup group)` — How many versions an entity counts: the retained, or, where every version is discarded, every one.
 - **function** `String? lastNamed(Iterable<Entity> versions)` — The name of the most recently `updated` of [versions] (a version without a readable `updated` counts as the oldest); null where there are none.
 - **class `TreeBuilder`** — Builds the browsable tree of a project.
-  - `TreeBuilder(this.project, this.l10n, {this.viewer, ScriptOutline? outline, this.liveChats = const {}, this.active = const {}})` — Creates the tree with the supplied live chat and render-batch readings.
+  - `TreeBuilder(this.project, this.l10n, {this.viewer, this.localId, ScriptOutline? outline, this.liveChats = const {}, this.active = const {}})` — Creates the tree with the supplied live chat and render-batch readings.
   - `final FilmProject project`
   - `final AppLocalizations l10n`
+  - `final String? localId` — This device's local id, which the rows name *local user* (§9.2).
   - `final Author? viewer` — The current user, for author-first resolution of story references.
   - `final Set<String> liveChats` — The ids of the chats open in this app (`assistantLiveChatsProvider`): a chat record whose `assistant_session` is not among them is *archived* (§8.2).
   - `final Set<String> active` — The render-record stems for which this app holds work, supplied by its live composition.
@@ -3514,7 +3609,7 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 ### `lib/src/write_problem_text.dart`
 
 - **extension `WriteProblemText`** — The sentence for a refused or failed write, wherever it is shown.
-  - `String writeProblemText(Object? error)`
+  - `String writeProblemText(Object? error, {String Function(String handle) author = _asIs})` — The sentence for [error], its author named as [author] labels it (§9.2); where no label is given, as the handle.
 
 ## Internal
 

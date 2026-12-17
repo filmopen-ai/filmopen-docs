@@ -4,11 +4,11 @@
 
 Google sign-in, the Drive HTTP client and a resumable target for sharing a film. The application's root package does not import it — `filmopen_sharing` does — and Drive is never a media root. The package has no media store, source panel, folder-id preferences or cache.
 
-**Flutter.** 10 files, 2,548 lines under `lib/`; 206 tests in 14 files. Barrel: `lib/filmopen_drive.dart`.
+**Flutter.** 10 files, 2,566 lines under `lib/`; 207 tests in 14 files. Barrel: `lib/filmopen_drive.dart`.
 
 ## Depends on
 
-- **filmopen_format** — uses `ProjectArea`, `documentsFolder`, `isMediaFileName`, `isMessagesFileName`, `mediaFolder`, `newUsageId`, `projectAreaOf`, `projectManifestFileName`
+- **filmopen_format** — uses `ProjectArea`, `ShortName`, `documentsFolder`, `isDocumentFilePath`, `isMediaFileName`, `isMediaFilePath`, `isMessagesFileName`, `mediaFolder`, `newUsageId`, `projectAreaOf`, `projectManifestFileName`
 - **filmopen_media** — uses `StoreProblem`
 - **filmopen_platform** — uses `CredentialStore`, `IncomingLinks`
 - **filmopen_store** — uses `AppLog`

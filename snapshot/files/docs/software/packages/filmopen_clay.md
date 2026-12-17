@@ -4,7 +4,7 @@
 
 The renderer boundary: Flutter Scene 0.24.3 pinned exactly, scenes from plain values, a view and offscreen raster-thread capture. It owns no project, persistence, provider or product page. Callers install an event sink and supply their own unavailable presentation.
 
-**Flutter.** 6 files, 994 lines under `lib/`; 39 tests in 10 files. Barrel: `lib/filmopen_clay.dart`.
+**Flutter.** 6 files, 1,172 lines under `lib/`; 45 tests in 11 files. Barrel: `lib/filmopen_clay.dart`.
 
 ## Depends on
 
@@ -56,8 +56,9 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
   - `final int height` — Physical height in pixels.
   - `final Uint8List rgba` — Premultiplied RGBA bytes in top-left row order.
 - **class `ClayRenderer`** — Owns a frozen scene and manual target, serializing captures and final release.
-  - `ClayRenderer({required this.backend, required List<ClayObject> objects, List<ClayPosed> figures = const [], this._depthOfFieldBackdropGray})` — Builds an isolated scene only after backend initialization has succeeded.
+  - `ClayRenderer({required this.backend, required List<ClayObject> objects, List<ClayPosed> figures = const [], this._depthOfFieldBackdropGray, this.ou…` — Builds an isolated scene only after backend initialization has succeeded.
   - `final ClayBackend backend` — The initialized capability and event sink.
+  - `final ClayOutput output` — What every capture of this renderer draws.
   - `final List<ClayObject> objects` — The scene's immutable inputs.
   - `final List<ClayPosed> figures` — Frozen posed figures, cloned independently into this scene.
   - `Future<ClayFrame> capture(ClayCamera camera, int width, int height, {bool wrongReadControl = false})` — Captures values offscreen through the raster thread, never rejecting uniform content.
@@ -106,6 +107,10 @@ What the barrel exports, file by file. A name is `class`, `enum`, `mixin`, `exte
 - **function** `List<ClayObject> clayCapsule({required List<double> position, List<double> rotation = const [0, 0, 0], required double heightM, required int color,…` — Builds the banded capsule standing for a character, facing local +Z.
 - **function** `({double x, double y, double depth})? projectClayPoint(ClayCamera camera, List<double> point, int width, int height)` — Projects to top-left-origin pixels, returning no point at or behind the camera.
 - **function** `void validateClayPose({List<double> position = const [0, 0, 0], List<double> rotation = const [0, 0, 0], int color = 0xffaaaaaa, Map<String, List<d…` — Checks finite pose triples, local quaternions, ARGB bounds and a scale above 0 without loading a figure.
+- **enum `ClayOutput`** — What a capture draws (§21): the lit clay, each surface's own colour flat, or each pixel's distance from the camera.
+  - values: `clay`, `flat`, `depth`
+- **function** `double clayFarthestM(List<double> eye, List<ClayObject> objects, {List<List<double>> points = const []})` — The farthest a corner of any of [objects], or any of [points], stands from [eye], in metres: the far end a depth pass measures to (§21).
+- **function** `({List<int> rgba, double? nearM, double? farM, int covered}) clayDepthPicture(List<int> rgba, int width, int height, {required double rangeM, requi…` — Decodes an opaque depth picture on the capture's eye-to-[rangeM] scale, with observed depths and coverage (§21).
 
 ## Internal
 

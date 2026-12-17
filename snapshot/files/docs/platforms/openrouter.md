@@ -59,11 +59,27 @@ OpenRouter's prices were checked on 15 September 2026 and match FilmOpen's catal
 
 ## FilmOpen credit
 
+On FilmOpen credit, FilmOpen uses OpenRouter's API at openrouter.ai, and your FilmOpen balance pays for it. While a call runs, FilmOpen holds an estimate of its price from your balance. When it finishes, FilmOpen charges what it actually cost, as below, rounded up once to the next cent, and lets go of the rest of the hold; a call that cost more than the hold is still charged what it cost. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+
+**How each kind of call is charged**
+
+- Each call is charged the cost OpenRouter reports for it on its answer, or in its record of the call when the answer has none; FilmOpen converts that dollar figure to the nearest billionth of a dollar, which is not a price of FilmOpen's. A clip is charged the cost OpenRouter reports when it is done, and if it ends without one, or you stop it before OpenRouter reports one, the charge is the whole hold. A finished answer with no cost and no record of the call is charged nothing, and FilmOpen is alerted. If you stop a streamed answer before it finishes, or it is cut off before OpenRouter reports its cost, and the answer carried OpenRouter's generation id, FilmOpen reads OpenRouter's record of the call before closing it and charges the cost the record reports, which can be below or above the hold. Without that id, or if no cost is read before the call closes, the charge is the whole hold. *Exact: OpenRouter's own figure.*
+
+**OpenRouter's pages**
+
+- **Prices:** [OpenRouter's pricing page](https://openrouter.ai/models)
+- **Limits:** [OpenRouter's limits page](https://openrouter.ai/docs/api_reference/limits)
+- **Dashboard, for an account of your own:** [OpenRouter's dashboard](https://openrouter.ai/settings/credits)
+
+**Limits on FilmOpen's key**
+
+- **Requests a minute and at once:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: OpenRouter's refusal reaches you as OpenRouter sent it. When OpenRouter refuses one of your calls on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most. This alert is not raised for FilmOpen's own later read of OpenRouter's record of a call's cost, or of a video's cost when you end it; if either read leaves the cost unknown, FilmOpen is alerted of that instead.
+
 You can use FilmOpen credit instead of your own OpenRouter key: FilmOpen can write and read text through OpenRouter on your balance.
 
-**Top up your FilmOpen account on filmopen.ai.** FilmOpen passes on OpenRouter's actual rate and charges 8% plus the payment processor's fees when you top up.
-
 With no OpenRouter key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and OpenRouter bills you directly.
+
+FilmOpen can hold a second OpenRouter key. When it has one and OpenRouter refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key: a call, the later read of OpenRouter's record of a call's cost, or the read of a video's cost when you end it. Any other refusal is not sent again: a call's reaches you as OpenRouter sent it, and a refusal of FilmOpen's own read ends that read as this section describes. A call is held and charged once, whichever key served it.
 
 ## Create your own key
 

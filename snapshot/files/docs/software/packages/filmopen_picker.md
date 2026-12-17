@@ -10,7 +10,7 @@ The prompt-builder picker: its model — resolved catalogs, deferred pictures, s
 
 - **filmopen_l10n** — uses nothing by name the digest could see
 - **filmopen_ui** — uses `AppColors`
-- **filmopen_state** — uses `PluginCatalogueView`, `PluginFileRefused`
+- **filmopen_state** — uses `Function`, `PluginCatalogueView`, `PluginFileRefused`
 - **filmopen_store** — uses `AppLog`
 - **filmopen_media_ui** — uses `ViewerAction`, `ViewerOutcome`, `showPictureViewer`
 

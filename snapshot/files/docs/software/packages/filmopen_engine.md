@@ -4,7 +4,7 @@
 
 The timeline engine interface as pure Dart (Software Specification §19): `EngineTimeline` — one flat, fully resolved timeline with its tracks, items and markers, its JSON (`timeline.dart`) and `validate()`'s codes —, the one frame arithmetic `frameAt` / `frameStart` (`time.dart`), the `TimelineEngine` interface with the presentation record `EnginePresented`, the clock, the native events, the export job and the one error type `EngineException` (`engine.dart`), `FakeEngine` (`fake_engine.dart`) and `LoggingEngine` (`logging_engine.dart`).
 
-**pure Dart.** 8 files, 1,554 lines under `lib/`; 65 tests in 7 files. Barrel: `lib/filmopen_engine.dart`.
+**pure Dart.** 8 files, 1,555 lines under `lib/`; 65 tests in 7 files. Barrel: `lib/filmopen_engine.dart`.
 
 ## Depends on
 
