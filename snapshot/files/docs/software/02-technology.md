@@ -93,7 +93,7 @@ flutter pub get            # resolves the whole workspace: one lockfile at the r
 flutter analyze            # the root and every package
 flutter test               # the application's own tests (test/); a package's run inside it
 scripts/test_all.sh        # every suite: dart test in the pure packages, flutter test in the others and at the root (test_all.ps1 on PowerShell)
-python scripts/check_catalogue.py   # the model catalogue (Project Specification §14.6–§14.9) and the pages in docs/platforms
+python scripts/check_catalogue.py   # the model catalogue (Project Specification §14.6–§14.9) and the documentation site's platform pages (FILMOPEN_DOCS, else filmopen-docs beside this checkout or beside a worktree's main checkout; without one the pages are skipped, and the log says so)
 python3 scripts/gen_plugin_api.py   # the plug-in types and reference from the interface definition; --check runs in test_all
 cd packages/filmopen_l10n && flutter gen-l10n   # after editing an ARB file; commit the generated files
 flutter run -d windows

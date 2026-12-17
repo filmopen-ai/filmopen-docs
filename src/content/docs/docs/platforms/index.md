@@ -46,6 +46,7 @@ Every page dates its prices. Platforms change them often, so each page links to 
 | [RunPod](/docs/platforms/runpod/) | A rented GPU pod for ComfyUI, the models kept on your volume | `fo-runpod` | Not yet |
 | [ComfyUI](/docs/platforms/comfyui/) | Images and video on your own machine or a server | `fo-cui` | Runs on your machine |
 | [WanGP](/docs/platforms/wan2gp/) | Frames, clips and writing on your own machine or a server | `fo-wan2gp` | Runs on your machine |
+| [vLLM](/docs/platforms/vllm/) | Writing and assistant tools through a server you run or reach through a tunnel | `fo-vllm` | No; server compute is paid separately |
 | [MiniMax H3 on this computer](/docs/platforms/h3ncnn/) | Pictures and clips by FilmOpen's own local engines | `fo-h3ncnn` | Runs on your machine |
 | [Qwen Cloud](/docs/platforms/qwen/) | Pictures, video and speech from Alibaba's Qwen and Wan models | `fo-qwen` | Not yet |
 | [RunningHub](/docs/platforms/runninghub/) | FilmOpen's ComfyUI pictures and clips on RunningHub's GPUs | `fo-runninghub` | Yes |

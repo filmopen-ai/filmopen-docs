@@ -18,7 +18,7 @@ describe('plugin type catalog', () => {
     const guides = readdirSync(root).filter(p => p.startsWith('fo-')).sort();
     const registered = [...new Set(types.flatMap(t => t.packages))].sort();
     expect(registered.filter(tag => !(tag in platformOf))).toEqual(guides);
-    for (const [tag, platform] of Object.entries(platformOf).filter(([tag]) => registered.includes(tag))) expect(existsSync(`snapshot/files/docs/platforms/${platform}.md`), tag).toBe(true);
+    for (const [tag, platform] of Object.entries(platformOf).filter(([tag]) => registered.includes(tag))) expect(existsSync(`src/content/docs/docs/platforms/${platform}.md`), tag).toBe(true);
     expect(new Set(types.map(t => t.slug)).size).toBe(types.length);
     expect(types.map(t => t.slug)).toEqual(expect.arrayContaining(['image-generation', 'video-generation', 'style-analysis', 'character-analysis']));
   });

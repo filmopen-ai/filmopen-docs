@@ -30,6 +30,10 @@ src/content/docs/         the pages written here; a file's place is its address
   docs/guides/            the guides written here — and **a plug-in's own pages, in
                           a folder named after the plug-in** (`guides/fo-cui/`), as
                           the publishing guide says (`guides/publishing.md`)
+  docs/platforms/         the AI platform guides with their pictures, written here
+                          since 17 December 2026 (the owner's word); the app's
+                          `scripts/check_catalogue.py pages` and its platform test
+                          read them from this checkout (`FILMOPEN_DOCS`)
 snapshot/files/           the application's public documents, byte for byte
 snapshot/manifest.json    which commit they are from, and each one's SHA-256
 src/snapshot/             publish.ts (what may be imported), manifest.ts,
@@ -60,8 +64,9 @@ app's builds are in people's hands, and a link in one cannot be edited.
 
 ## 3 Snapshots: never edited, always checkable
 
-The specifications, the platform guides with their pictures and the plug-in
-author's guide are **copies**, and the rule is simple: **nothing under
+The specifications and the plug-in author's guide are **copies** (the platform
+guides were too, until 17 December 2026: they are written here now, §1), and
+the rule is simple: **nothing under
 `snapshot/` is ever edited, added or removed by hand.**
 
 **So a new page is never written there** — it happened once, on 20 September
@@ -115,8 +120,7 @@ arrives here by an import, whole.
   a copy of, and a `<placeholder>` in running text is kept from being read as
   HTML — it used to render as nothing. **A message the app shows is quoted
   letter for letter** in a page written here, from the app's
-  `packages/filmopen_l10n/lib/l10n/app_en.arb`. The platform guides were written as
-  Starlight pages and are copied unchanged.
+  `packages/filmopen_l10n/lib/l10n/app_en.arb`.
 - **A snapshot is refreshed by a person, or at a milestone's close** — never
   by anything automatic. To change a document, change it where it is kept.
 

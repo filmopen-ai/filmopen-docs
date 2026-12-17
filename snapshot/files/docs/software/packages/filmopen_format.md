@@ -4,7 +4,7 @@
 
 The FilmOpen file format as pure Dart, and nothing else: the filename grammar (`stems.dart`), documents (`entity.dart`), the index and resolution — `resolve`, `pickAt`, `nameOf`, `forViewer` — (`project.dart`), epochs, kinds, character age, diagnostics codes, the manifest, short names, copy-left (`copy_left.dart`), the script's one list — the `children` entry grammar, what a reader reports about an entry, the five edits of the list — `withChildAdded`, `withChildrenAdded`, `withChildRemoved`, `withChildrenRemoved`, `withChildMoved` —, the numbers an application gives what it creates and what a cue belongs to — (`children.dart`), the one walk of the script as a viewer sees it, with what is not in it, its lists read from a working version a reader names (`script_outline.dart`), a scene's `cast` — its entries read or not read, and the edits that keep what an entry holds — (`scene_cast.dart`), a scene's effective epoch — its own, else the nearest folder's above it that sets a declared one, else none, with the walk for its caller's log — (`scene_epoch.dart`), the flat JSON rows, the `ProjectSource` interface with its in-memory implementation, canonical JSON (`json_document.dart`), the model catalogue's platform files with its index's platform listings (`platform_file.dart`) — where a credential may go, its hosts and on each the `paths` its file allows, the path made plain first (`refuseCredentials`) — whose problems are codes, never thrown.
 
-**pure Dart.** 87 files, 19,136 lines under `lib/`; 1128 tests in 108 files. Barrel: `lib/filmopen_format.dart`.
+**pure Dart.** 87 files, 19,136 lines under `lib/`; 1129 tests in 108 files. Barrel: `lib/filmopen_format.dart`.
 
 ## Depends on
 

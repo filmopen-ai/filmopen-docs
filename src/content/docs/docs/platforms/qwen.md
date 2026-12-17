@@ -1,11 +1,11 @@
 ---
 title: Qwen Cloud
-description: "Qwen Cloud's pictures, video, speech and voices cloned from a character's sample in FilmOpen: what they cost, on your own key or FilmOpen credit, and how to make your own key."
+description: "Qwen Cloud's pictures, video, speech, voices designed from a description and voices cloned from a character's sample in FilmOpen: what they cost, on your own key or FilmOpen credit, and how to make your own key."
 slug: docs/platforms/qwen
 sidebar:
   label: Qwen Cloud
   order: 12
-lastUpdated: 2026-11-17
+lastUpdated: 2026-12-16
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -30,6 +30,9 @@ Qwen Cloud is Alibaba's own service for its Qwen and Wan models. FilmOpen uses i
 | HappyHorse 1.1 | Makes a shot from a prompt or a first frame |
 | Qwen-Audio 3.1 TTS Flash | Speaks a line in one of its 70 voices, or in a character's own voice cloned on Qwen |
 | Qwen-Audio 3.1 TTS Flash voice from a recording | Clones a character's voice sample into a voice of your Qwen account, or of FilmOpen's on credit |
+| Qwen-Audio 3.1 TTS Next voice design | Designs a character's voice from a description and an audition line; the audition FilmOpen keeps is the voice |
+| Qwen-Audio 3.1 TTS Next | Speaks a line, or a scene's lines together, from each character's kept audition |
+| Fun-ASR | Hears a scene's take spoken by TTS Next, so that FilmOpen can cut it into each line's clip |
 
 ## Pricing
 
@@ -44,6 +47,8 @@ Qwen Cloud bills what you use to your account. These are the Singapore prices on
 | HappyHorse 1.1 | $0.07 a second at 480P, $0.14 at 720P, $0.18 at 1080P |
 | Qwen-Audio 3.1 TTS Flash | $0.23 a million tokens in and $1.87 a million out: about $0.0002 for a seven-second line, in its voices or a cloned one |
 | Voice cloning | Free; a voice takes one of the account's 1,000 voice slots |
+| Qwen-Audio 3.1 TTS Next | $0.93 a million tokens in and $1.87 a million out, read on 15 December 2026: about $0.003 for a voice's audition, $0.001 to $0.004 for a line, about $0.0034 for eight lines spoken together |
+| Fun-ASR | $0.000035 a second of audio heard, read on 15 December 2026; Qwen's free monthly hours aren't counted in FilmOpen's estimate |
 
 Qwen's answers say what each call used, such as pictures, seconds or tokens, but not what it cost, so FilmOpen's Usage records that use at these prices. A new account's free quota, and a price Qwen changes, aren't seen there: Qwen's console shows what you were actually billed.
 
@@ -56,6 +61,7 @@ On FilmOpen credit, FilmOpen uses Qwen Cloud's API in Singapore, at ap-southeast
 - A picture is charged by the picture at Qwen Cloud's Singapore price: $0.015 on Z-Image Turbo, $0.016 on Qwen-Image 2.1 Turbo and $0.03 on Qwen-Image 3.0. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. *Exact: Qwen Cloud's published price.*
 - A clip is charged the seconds Qwen Cloud reports at its Singapore price for the resolution, with the limited-time 30% off Wan that Qwen Cloud offers: a second of Wan 3.0 costs $0.035 at 480p, $0.07 at 720p and $0.14 at 1080p; of HappyHorse 1.1, text or picture to video, $0.07, $0.14 and $0.18. While a clip renders, FilmOpen holds its price from your balance; a clip you stop once Qwen Cloud has started it is charged that hold, and so is one FilmOpen cannot check when you end it, or whose cancel Qwen Cloud refuses. *Exact: Qwen Cloud's published price.*
 - A spoken line is charged the tokens Qwen Cloud reports: $0.23 a million input tokens and $1.87 a million output tokens on Qwen Audio 3.1 TTS Flash. Cloning a character's voice from a sample is free at Qwen Cloud, and FilmOpen charges nothing for it. *Exact: Qwen Cloud's published price.*
+- Qwen-Audio 3.1 TTS Next and Fun-ASR are not yet in FilmOpen's credit price list, so this page has no FilmOpen credit price to give for them. Use your own Qwen key for them: Qwen bills you directly at its own prices in the table above, which is also what FilmOpen's estimate shows.
 - Dictation through Qwen Cloud is charged the tokens it reports when each stretch of speech ends: $0.93 a million input tokens and $0.70 a million output tokens. *Exact: Qwen Cloud's published price.*
 
 **Qwen Cloud's pages**
@@ -112,19 +118,23 @@ After pasting a key anywhere, clear your clipboard history if your system keeps 
 
 **Voices.** Speech offers Qwen's 70 voices for the model in Singapore: 15 English, 4 multilingual and 51 in other languages.
 
-**A character's own voice on Qwen.** Qwen designs voices only in its Beijing region, which FilmOpen doesn't use, so a character's voice is designed elsewhere, such as on ElevenLabs, or uploaded as a recording. Under the character's **Voice samples**, a sample kept on another platform offers **Keep with Qwen Cloud** while the character has no Qwen voice yet, with your Qwen key or without one; an uploaded recording offers **Use this recording**, where Qwen is one of the models. Either sends the sample once, whole, to be cloned: a WAV, MP3 or M4A recording of 5 to 60 seconds of clear speech, at most 10 MB, at 16 kHz or more. A sample FilmOpen knows to be outside the format, size or length bounds is refused before anything is sent, saying which bound; the sample rate, and a length FilmOpen hasn't measured, are Qwen's to check, and Qwen's refusal is shown in its own words. Qwen takes about 15 seconds to make the voice ready, and FilmOpen waits for it. Cloning is free. On your own key the voice is kept in your Qwen account until you delete it in Qwen's console; without one, FilmOpen keeps it on its own Qwen account and the question before the keep says so. Either way the character keeps its id beside its other platforms' voices, so its ElevenLabs voice stays as it was. A line of that character's dialogue then offers Qwen Cloud beside ElevenLabs, spoken in the clone at the usual speech price, one line at a time. FilmOpen keeps the id without the model's name that Qwen puts before it (`qwen-audio-3.1-tts-flash-`).
+**A character's own voice on Qwen.** Qwen offers two ways, on two models.
 
-**Qwen and ElevenLabs side by side,** at list prices read on 17 November 2026, so you can render a line with each and compare:
+- **TTS Next: a voice designed from a description.** On **Qwen-Audio 3.1 TTS Next**, in Singapore, a voice is designed from a description of the speaker and an audition line, both of which the *Qwen TTS Next voice* writer can write from the character, its notes included. Qwen answers the audition as a short recording, and the recording you keep is the voice: keeping it sends nothing to Qwen and uses none of your account's voice slots. Every line in that voice is then spoken from the kept recording, sent with each call. The audition is written in the language the character's lines are written in, since TTS Next speaks a line in the language of its recording; an accent is described as that language spoken with an accent. TTS Next speaks English and Chinese.
+- **TTS Next: a scene's lines together.** Rendering a scene's dialogue on TTS Next speaks its lines in one call, up to three speakers at once, so that each line follows the one before it. Qwen answers one recording for the whole exchange; FilmOpen has Qwen's **Fun-ASR**, on the same key, hear its words with their times, checks that every line was spoken as written and in order, and cuts the recording just before each line's first word into that line's clip. A take that left out or changed lines, or that came back in Qwen's stretched mode (slow, padded speech), is not used: the render fails with a message saying which, the take is paid, and you render the lines again as after any failed render. FilmOpen does not ask Qwen again within the same render. A line rendered on its own is one call, as before.
+- **Flash: a voice cloned from a recording.** On **Qwen-Audio 3.1 TTS Flash** a character's voice is cloned from a sample, designed elsewhere, such as on ElevenLabs, or uploaded as a recording. Under the character's **Voice samples**, a sample kept on another platform offers **Keep with Qwen Cloud** while the character has no Qwen voice yet, with your Qwen key or without one; an uploaded recording offers **Use this recording**, where Qwen is one of the models. Either sends the sample once, whole, to be cloned: a WAV, MP3 or M4A recording of 5 to 60 seconds of clear speech, at most 10 MB, at 16 kHz or more. A sample FilmOpen knows to be outside the format, size or length bounds is refused before anything is sent, saying which bound; the sample rate, and a length FilmOpen hasn't measured, are Qwen's to check, and Qwen's refusal is shown in its own words. Qwen takes about 15 seconds to make the voice ready, and FilmOpen waits for it. Cloning is free. On your own key the voice is kept in your Qwen account until you delete it in Qwen's console; without one, FilmOpen keeps it on its own Qwen account and the question before the keep says so. Either way the character keeps its id beside its other platforms' voices, so its ElevenLabs voice stays as it was. A line of that character's dialogue then offers Qwen Cloud beside ElevenLabs, spoken in the clone at the usual speech price; Flash speaks one line at a time. FilmOpen keeps the id without the model's name that Qwen puts before it (`qwen-audio-3.1-tts-flash-`).
+
+**Qwen and ElevenLabs side by side,** at list prices read on 17 November 2026 (TTS Next's on 15 December 2026), so you can render a line with each and compare:
 
 | | Qwen Cloud (Singapore) | ElevenLabs |
 |---|---|---|
-| Voice design | Not offered: Qwen designs only in Beijing | From a description: up to three previews, one kept |
+| Voice design | On TTS Next, from a description: one audition, kept as the voice | From a description: up to three previews, one kept |
 | Voice from a recording | Free; WAV, MP3 or M4A, 5 to 60 seconds, at most 10 MB | Not offered in FilmOpen |
-| Speech | About $0.002 per 1,000 English characters, or $0.0014 a minute ($0.23 and $1.87 a million tokens in and out) | $0.08 per 1,000 characters (v3 and v4; ElevenLabs' page, read 12 December 2026) |
+| Speech | Flash: about $0.002 per 1,000 English characters, or $0.0014 a minute ($0.23 and $1.87 a million tokens in and out); TTS Next: $0.93 and $1.87 a million tokens, about $0.001 to $0.004 a line | $0.08 per 1,000 characters (v3 and v4; ElevenLabs' page, read 12 December 2026) |
 | Kept voices | 1,000 an account, no expiry | 2 to 25 by plan |
-| Dialogue in one call | No: one line at a time | Yes, up to 2,000 characters and ten voices |
-| Languages spoken | 67 on Flash | 74 on v3 |
-| FilmOpen credit | Offered for speech and for a voice from a recording, kept on FilmOpen's account | Offered |
+| Dialogue in one call | On TTS Next, up to three voices, cut into lines by Fun-ASR; Flash speaks one line at a time | Yes, up to 2,000 characters and ten voices |
+| Languages spoken | 67 on Flash; English and Chinese on TTS Next | 74 on v3 |
+| FilmOpen credit | Offered for Flash speech and for a voice from a recording, kept on FilmOpen's account; TTS Next and Fun-ASR not yet in FilmOpen's credit price list | Offered |
 
 Which sounds better is for your ear.
 
@@ -135,4 +145,5 @@ Which sounds better is for your ear.
 - **The first render says the key was refused:** the key may be from another region, a Token Plan key, or mistyped. Make a Singapore key and save it again.
 - **A render fails with Qwen's own words:** they are shown as Qwen gave them, such as a prompt its content check refused.
 - **A clip was stopped but still charged:** Qwen cancels only a clip still waiting in its queue.
+- **A scene on TTS Next fails, saying Qwen answered in its stretched mode or a take that is not every line as written:** the take was paid but not used. Render the lines again, or render a line on its own.
 - **Keeping a voice on Qwen (*Keep with Qwen Cloud*, or *Use this recording* with Qwen chosen) says Qwen did not deploy the voice:** Qwen refused the recording after taking it, for example for music, noise or another speaker in it. Try a cleaner sample of one voice.

@@ -32,14 +32,14 @@ A plugin declares a site-absolute documentation route such as `/docs/guides/fo-s
 
 ## Two kinds of page
 
-- **Written here**: the guides, under `src/content/docs/docs/guides/`. A page's place there is its address, letter for letter: `src/content/docs/docs/guides/publishing.md` is `/docs/guides/publishing/`. Anyone can add or correct one. One file in that folder is not written here: `plugins.md`, *Writing a plug-in*, is a copy made at every build, which git ignores, so an edit to it is lost.
-- **Copied here**: the specifications, the AI platform guides and the plug-in author's guide, under `snapshot/`. They are written in FilmOpen's own repository, which is private, and copied here byte for byte by the maintainers. **Nothing under `snapshot/` is ever edited by hand**: the build checks every copy against a manifest and fails. If one is wrong, [open an issue](https://github.com/filmopen-ai/filmopen-docs/issues) saying what and where.
+- **Written here**: the guides, under `src/content/docs/docs/guides/`, and the AI platform guides, under `src/content/docs/docs/platforms/` with their pictures beside them. A page's place there is its address, letter for letter: `src/content/docs/docs/guides/publishing.md` is `/docs/guides/publishing/`. Anyone can add or correct one. One file in that folder is not written here: `plugins.md`, *Writing a plug-in*, is a copy made at every build, which git ignores, so an edit to it is lost.
+- **Copied here**: the specifications and the plug-in author's guide, under `snapshot/`. They are written in FilmOpen's own repository, which is private, and copied here byte for byte by the maintainers. **Nothing under `snapshot/` is ever edited by hand**: the build checks every copy against a manifest and fails. If one is wrong, [open an issue](https://github.com/filmopen-ai/filmopen-docs/issues) saying what and where.
 
 ### A plug-in's own pages
 
 Put them in a folder of their own under `src/content/docs/docs/guides/`, named after your plug-in in lowercase with hyphens, for example `src/content/docs/docs/guides/storyboard-sketcher/index.md`. This page lives at `/docs/guides/storyboard-sketcher/`. Choose the name once: like every address here, it is not moved afterwards. `account`, `plugins`, `publishing`, `plugin-types` and `plugin-packages` are already taken.
 
-Registered FilmOpen packages appear under **Guides → List of plugins**: a plug-in that owns a platform has its page under **Platforms** there, written in the app (`docs/platforms/`), and every other package has a guide of its own. Register a package's capabilities in `src/data/plugin-types.json`: that catalog supplies its sidebar link, and `test/plugin-types.spec.ts` holds the [Types of Plugins](/docs/guides/plugin-types/) pages and the package's own page to it. For another plug-in's guide, or a second page of a plug-in, add its slug to the *List of plugins* group in `astro.config.mjs` — `items: [...pluginGuides, 'docs/guides/storyboard-sketcher']`. The sidebar's groups and labels do not change page addresses.
+Registered FilmOpen packages appear under **Guides → List of plugins**: a plug-in that owns a platform has its page under **Platforms** there, written here (`src/content/docs/docs/platforms/`), and every other package has a guide of its own. Register a package's capabilities in `src/data/plugin-types.json`: that catalog supplies its sidebar link, and `test/plugin-types.spec.ts` holds the [Types of Plugins](/docs/guides/plugin-types/) pages and the package's own page to it. For another plug-in's guide, or a second page of a plug-in, add its slug to the *List of plugins* group in `astro.config.mjs` — `items: [...pluginGuides, 'docs/guides/storyboard-sketcher']`. The sidebar's groups and labels do not change page addresses.
 
 ## Set up once
 
@@ -124,7 +124,7 @@ A maintainer's change follows the same route with one difference: it can be push
 ## Updating a copied document
 
 This is the maintainers' part: a copy can only come from FilmOpen's repository, which is private.
-1. **Change the document where it is kept**, in FilmOpen's repository: a platform guide is `docs/platforms/‹platform›.md`, with its pictures in `docs/platforms/‹platform›/`. Commit it there. What is public is decided there too, by `docs/publish.json`, and nothing it doesn't name can be copied.
+1. **Change the document where it is kept**, in FilmOpen's repository: the Software Specification is `docs/software/`, in parts. Commit it there. What is public is decided there too, by `docs/publish.json`, and nothing it doesn't name can be copied.
 2. **Import it here**, from a checkout of FilmOpen whose `HEAD` is what it publishes today and holds `docs/publish.json`. The maintainers keep one beside this repository as `../filmopen-publish`:
 
    ```bash
@@ -142,7 +142,7 @@ This is the maintainers' part: a copy can only come from FilmOpen's repository, 
 
 ### An example: the xAI guide
 
-The [xAI (Grok) guide](/docs/platforms/xai/) was added on 18 September 2026 this way:
+The [xAI (Grok) guide](/docs/platforms/xai/) was added on 18 September 2026 this way, when the platform guides were still kept in FilmOpen's repository and copied here. Since 17 December 2026 a platform guide is written here, under `src/content/docs/docs/platforms/`, and steps 4 and 5 are a change to this repository with no import:
 1. **An account, step by step.** A new xAI account was opened in a browser, and each page was pictured as it came: sign-up, the team, buying credit (with auto top-up, which is on by default), and creating the key. Each picture was cropped to its step, and the button outlined in red. The key was blacked out on the page before its picture was taken, and the full-screen captures were deleted once cropped. The owner signed in, paid and copied the key; nothing private went through the person taking the pictures.
 2. **FilmOpen's side.** A development build was started without a screen, through its MCP server. Its Provider keys card was pictured with a stand-in value, and so was *Key was accepted*. The owner then saved the real key in their own FilmOpen, and xAI accepted it, to be sure the steps worked.
 3. **Facts, from their sources.** What $5 and $50 buy, whether they are subscriptions (they aren't) and what auto top-up does were checked against xAI's billing pages, and each claim in the guide links to the page it came from.

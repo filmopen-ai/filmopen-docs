@@ -11,9 +11,9 @@ Each branch builds and deploys itself on every push. Every page lives under `/do
 
 ## Two kinds of page
 
-**Written here** — the guides, and the pages about the site itself — under `src/content/docs/`. Corrections and new guides are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
+**Written here** — the guides, the AI platform guides with their pictures, and the pages about the site itself — under `src/content/docs/`. Corrections and new guides are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Snapshots** — the three specifications, the platform guides with their pictures, and the plug-in author's guide — under `snapshot/files/`, **byte for byte** as they stand in the application's repository at one commit, with the SHA-256 of each in [`snapshot/manifest.json`](snapshot/manifest.json). They are never edited here. The application's repository says what is public (its `docs/publish.json`); the importer copies exactly that and refuses anything else; and the pages the site builds are derived from the copies at build time and never committed.
+**Snapshots** — the three specifications and the plug-in author's guide — under `snapshot/files/`, **byte for byte** as they stand in the application's repository at one commit, with the SHA-256 of each in [`snapshot/manifest.json`](snapshot/manifest.json). They are never edited here. The application's repository says what is public (its `docs/publish.json`); the importer copies exactly that and refuses anything else; and the pages the site builds are derived from the copies at build time and never committed.
 
 ```bash
 npm install && scripts/install-hooks.sh

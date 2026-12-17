@@ -79,11 +79,9 @@ export const DOCUMENT_FOLDERS: readonly PlacedDocumentFolder[] = [
   { sourceFolder: 'docs/software', folder: 'docs/specifications/software', kind: 'specification' },
 ];
 
-export const FOLDERS: readonly PlacedFolder[] = [
-  // The platform guides say their own slugs — `docs/platforms/fal` — which is
-  // also where this puts them, so the two cannot disagree.
-  { sourceFolder: 'docs/platforms', folder: 'docs/platforms' },
-];
+// None today: the platform guides, once copied as a folder, are written here under
+// `src/content/docs/docs/platforms/` since 17 December 2026 (the owner's word).
+export const FOLDERS: readonly PlacedFolder[] = [];
 
 /** Everything the generator writes, for `.gitignore` and for cleaning up. */
 export const GENERATED: readonly string[] = [
