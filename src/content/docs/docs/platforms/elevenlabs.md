@@ -5,7 +5,7 @@ slug: docs/platforms/elevenlabs
 sidebar:
   label: ElevenLabs
   order: 7
-lastUpdated: 2026-11-09
+lastUpdated: 2026-12-17
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -52,10 +52,10 @@ On FilmOpen credit, FilmOpen uses ElevenLabs' API at api.elevenlabs.io, on FilmO
 **How each kind of call is charged**
 
 - Speech and dialogue are charged the characters of your text at ElevenLabs' published price for the model: $0.08 a thousand characters on Eleven v3, Eleven v4 and Multilingual v2, and $0.04 on Flash, Turbo, v4 Turbo and v3 Conversational. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. *Exact: ElevenLabs' published price.*
-- Designing a voice is charged $0.08 a thousand characters of the audition text you send with the request, FilmOpen's estimate: ElevenLabs publishes no price for it. A design whose text ElevenLabs generates itself, or that sends none, is charged nothing, and FilmOpen is alerted. Saving a designed voice is free, and so are adding, editing and deleting a voice when ElevenLabs reports no cost for it. *Estimate: FilmOpen's issue #734.*
+- Designing a voice is charged $0.08 a thousand characters of the audition text you send with the request, FilmOpen's estimate: ElevenLabs publishes no price for it. A design whose text ElevenLabs generates itself, or that sends none, is charged nothing, and FilmOpen is alerted. Saving a designed voice is free, and so are adding, editing and deleting a voice when ElevenLabs reports no cost for it. *FilmOpen's estimate, resting on the length of the audition text, since ElevenLabs publishes no price for a design.*
 - Sound effects and music are charged the length you ask for, at ElevenLabs' published price: $0.12 a minute of sound effects and $0.15 a minute of music. The audio ElevenLabs returns can be a little longer or shorter: three seconds of music asked for on 13 December 2026 came back about 2% longer, and three seconds were charged. Music asked for as a stream or with its composition details, and a sound effect or piece of music asked for without a length, are charged by ElevenLabs' credits, as below. *Exact: ElevenLabs' published price, for the length you ask for.*
 - Speech to text is charged the length of the recording that ElevenLabs reports in its answer, at ElevenLabs' base price of $0.20 an hour. FilmOpen charges the base price alone: ElevenLabs' add-ons — key terms, transcript editing, speaker roles and multichannel transcription — are not charged. If the answer reports no length, as when you ask ElevenLabs to send the transcript to a webhook, the call is charged nothing, and FilmOpen is alerted. *Exact: ElevenLabs' published price, its base price only.*
-- Every other call — changing a voice, isolating a voice, and the sound effects and music just named — is charged $0.0003 for each credit ElevenLabs reports it took. That is FilmOpen's estimate, not ElevenLabs' price. A call that reports no credits used is charged nothing; if ElevenLabs' answer reports no credits at all, FilmOpen is alerted too. *Estimate: FilmOpen's issue #732.*
+- Every other call — changing a voice, isolating a voice, and the sound effects and music just named — is charged $0.0003 for each credit ElevenLabs reports it took. That is FilmOpen's estimate, not ElevenLabs' price. A call that reports no credits used is charged nothing; if ElevenLabs' answer reports no credits at all, FilmOpen is alerted too. *FilmOpen's estimate, resting on the credits ElevenLabs reports, since it publishes no price per credit for these calls.*
 
 **ElevenLabs' pages**
 

@@ -5,7 +5,7 @@ slug: docs/platforms/google
 sidebar:
   label: Google AI Studio
   order: 6
-lastUpdated: 2026-11-09
+lastUpdated: 2026-12-17
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -60,7 +60,7 @@ FilmOpen's website accepts Google on credit, as this section describes, and the 
 - For text models on both generateContent and OpenAI-compatible chat, cached tokens are split from input and charged at the model's published cached-input price. On Gemini 3.1 Pro Preview, a million uncached input, cached input and output tokens cost $2.00, $0.20 and $12.00. Above 200,000 input tokens, including tool-use prompt tokens on generateContent, they cost $4.00, $0.40 and $18.00. *Exact: Google's published price.*
 - A picture made through generateContent is charged its input, text-output and image-output tokens at Google's published price: a million image-output tokens cost $120.00 on Gemini 3 Pro Image and $60.00 on Gemini 3.1 Flash Image. On the OpenAI-compatible chat, where Google does not report image tokens apart, a picture model is charged nothing, and FilmOpen is alerted. *Exact: Google's published price.*
 - On Gemini 3 Pro Image, cached input tokens are split from input and charged $0.20 a million, a tenth of its input price of $2.00. Google's pricing page lists no cached price for this model; that is what FilmOpen was charged for cached input on 14 December 2026, on OpenRouter's bill for a call Google served. *Exact: Google's published price, except the cached rate, which is OpenRouter's bill for a call Google served.*
-- On Gemini 3.1 Flash Image, cached input tokens are charged as ordinary input, at $0.50 a million. Google publishes no cached price for this model, and FilmOpen has not yet seen Google charge one, so that is FilmOpen's estimate. *Estimate: FilmOpen's issue #743.*
+- On Gemini 3.1 Flash Image, cached input tokens are charged as ordinary input, at $0.50 a million. Google publishes no cached price for this model, and FilmOpen has not yet seen Google charge one, so that is FilmOpen's estimate. *FilmOpen's estimate, resting on the model's ordinary input price, since Google publishes no cached price for it.*
 - A call that asks for Priority is held at the Priority price, and if Google answers that it served the call at Standard, it is charged the Standard price. *Exact: Google's published price.*
 
 **Google's pages**
