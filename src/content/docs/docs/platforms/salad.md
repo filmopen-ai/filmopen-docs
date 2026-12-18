@@ -5,7 +5,7 @@ slug: docs/platforms/salad
 sidebar:
   label: Salad
   order: 9
-lastUpdated: 2026-11-27
+lastUpdated: 2026-12-17
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -41,7 +41,7 @@ On FilmOpen credit, FilmOpen uses Salad's API at api.salad.com: FilmOpen creates
 
 **How it is charged**
 
-- When you create a server, FilmOpen reads the hourly price of its GPU class and priority from Salad's catalogue and keeps that price for the server's life. FilmOpen holds an hour of it for each replica from your balance, then charges every stretch of running time it samples at that price, refilling the hold to the hour as it goes; a gap between two samples is charged at the larger of the two replica counts, and the total is rounded up once to the next cent. FilmOpen does not read Salad's bill for the server, so nothing corrects this, and it is FilmOpen's estimate. *Estimate: FilmOpen's issue #736.*
+- When you create a server, FilmOpen reads the hourly price of its GPU class and priority from Salad's catalogue and keeps that price for the server's life. FilmOpen holds an hour of it for each replica from your balance, then charges every stretch of running time it samples at that price, refilling the hold to the hour as it goes; a gap between two samples is charged at the larger of the two replica counts, and the total is rounded up once to the next cent. FilmOpen does not read Salad's bill for the server, so nothing corrects this, and it is FilmOpen's estimate. *FilmOpen's estimate, resting on the catalogue's hourly price and the running time FilmOpen samples, since FilmOpen does not read Salad's bill.*
 
 **Salad's pages**
 
