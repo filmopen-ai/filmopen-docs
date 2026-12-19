@@ -6,8 +6,8 @@ This repository is the documentation at [docs.filmopen.ai](https://docs.filmopen
 
 | | |
 |---|---|
-| **Guides** — `src/content/docs/docs/guides/`, and the pages about the site itself | Written here. Corrections, clarifications and new guides are all welcome. |
-| **The specifications, the platform guides and the plug-in author's guide** — everything under `snapshot/` | **Copies.** They are maintained with the application and imported here byte for byte; a pull request that edits one is not merged: the next import would undo it, and the build fails on a copy that no longer matches the manifest. **What that check cannot know is where a file came from** — the application's repository is private, and the check runs without it — so a pull request that touches `snapshot/` at all, the manifest included, is merged only by a maintainer who has run `npm run snapshot:verify -- --source <checkout>` on it, against the checkout of the application whose `HEAD` is what it publishes today. [Open an issue](https://github.com/filmopen-ai/filmopen-docs/issues) saying what is wrong and where, and it is taken up where the document is kept. |
+| **Guides** — `src/content/docs/docs/guides/`, the AI platform guides — `src/content/docs/docs/platforms/` — and the pages about the site itself | Written here. Corrections, clarifications and new guides are all welcome. |
+| **The specifications and the plug-in author's guide** — everything under `snapshot/` | **Copies.** They are maintained with the application and imported here byte for byte; a pull request that edits one is not merged: the next import would undo it, and the build fails on a copy that no longer matches the manifest. **What that check cannot know is where a file came from** — the application's repository is private, and the check runs without it — so a pull request that touches `snapshot/` at all, the manifest included, is merged only by a maintainer who has run `npm run snapshot:verify -- --source <checkout>` on it, against the checkout of the application whose `HEAD` is what it publishes today. [Open an issue](https://github.com/filmopen-ai/filmopen-docs/issues) saying what is wrong and where, and it is taken up where the document is kept. |
 | **The site's code** — `scripts/`, `src/snapshot/`, `src/config/`, `wrangler.jsonc` | Open an issue first. `wrangler.jsonc` in particular is held to an exact shape, and a change to it is a change to how the site is deployed. |
 
 ## Making a change
@@ -29,7 +29,7 @@ This repository is the documentation at [docs.filmopen.ai](https://docs.filmopen
 
 ## What happens next
 
-A merge into `dev` is built and live at [docs.dev.filmopen.ai](https://docs.dev.filmopen.ai) within a few minutes. `dev` is merged into `main` — which is [docs.filmopen.ai](https://docs.filmopen.ai) — by the maintainers, with a release of the application or when the guides have changed enough to be worth it.
+A merge into `dev` is built and live at [docs.dev.filmopen.ai](https://docs.dev.filmopen.ai) within about a minute. `dev` is merged into `main` — which is [docs.filmopen.ai](https://docs.filmopen.ai) — by the maintainers, with a release of the application or when the guides have changed enough to be worth it.
 
 ## Licence
 
