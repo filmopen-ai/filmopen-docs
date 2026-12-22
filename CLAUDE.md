@@ -58,9 +58,10 @@ The app opens `‹site›/docs/platforms/‹id›`, `‹site›/docs/guides/acco
 `‹site›/spec`, and the website redirects `/docs/*` to this host **keeping the
 path**. So every page lives under `/docs/…`, a page's place under
 `src/content/docs/` is its address letter for letter (hence
-`src/content/docs/docs/…`), and **an address that exists is not moved**: the
-app's builds are in people's hands, and a link in one cannot be edited.
-`test/site.spec.ts` holds the ones the app opens.
+`src/content/docs/docs/…`). **A page may move** (the owner's word of 22 December
+2026): its old address then leaves a redirect behind (`redirects` in
+`astro.config.mjs`), because the app's builds are in people's hands and a link in
+one cannot be edited. `test/site.spec.ts` holds the ones the app opens.
 
 ## 3 Snapshots: never edited, always checkable
 
@@ -234,6 +235,6 @@ The owner's rules of 20 September 2026, the same in the four repositories that s
 Stop and ask the owner: anything that would make a **private document public**
 — a new entry in the application's `publish.json` is the owner's; a key, a
 token, an e-mail address or an address of ours in a page, a picture, a test or
-a commit; moving or removing an address the app opens; deleting a Worker, a DNS
+a commit; removing an address the app opens; deleting a Worker, a DNS
 record, or a branch that is unmerged, or one on the remote other than a retired milestone's whose archive tag is pushed (§7); a change to the branch rules; a sign-in or an account
 creation by a session; and merging anything into `main`.
