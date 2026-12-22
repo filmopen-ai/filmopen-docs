@@ -23,7 +23,7 @@ Each style has a title, a description, its words and a picture of the kind of fi
 
 [Install and allow](../plugin-packages/#install-and-allow) **fo-directing-styles** in **Settings → Plugins**. It needs no key and no setup. Open the **Directing styles** pull-down on the project's **General** card; it reads **Select a directing style** while none is chosen. The project file stores the style you choose.
 
-A folder's and a scene's **General** card end on the same pull-down. Until you choose one there, it shows the style it inherits — the nearest folder's above it, else the project's — with **Default, from …** under it. A style chosen on a folder, such as Act 1, is the default of every folder and scene inside it, and a scene can have its own: a flashback timed apart from the rest. **Use the default**, beside a style of its own, gives it back to what is above it.
+A folder's and a scene's **General** card end on the same pull-down. Until you choose one there, it shows the style it inherits — the nearest folder's above it, else the project's — with **Default, from …** under it. A style chosen on a folder, such as Act 1, is the default of every folder and scene inside it, and a scene can have its own: a flashback timed apart from the rest. **Use the default**, beside a style of its own, drops it, so it inherits again.
 
 ## What it changes
 

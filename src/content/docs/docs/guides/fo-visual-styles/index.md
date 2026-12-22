@@ -21,6 +21,6 @@ Each style has a title, a description, the words it adds to a prompt and a pictu
 
 ## Choose a style
 
-[Install and allow](../plugin-packages/#install-and-allow) **fo-visual-styles** in **Settings → Plugins**. It needs no key and no setup. Open the **Visual styles** pull-down on the project's **General** card, or at the foot of a folder's or a scene's **General** card; it reads **Select a visual style** while none is chosen. A folder or a scene without a style of its own shows the one it inherits, with **Default, from …** under it, and **Use the default** gives back a style of its own. A tile's **Show full size** icon opens its full view, where **Use this** chooses the style and **Copy** copies its prompt.
+[Install and allow](../plugin-packages/#install-and-allow) **fo-visual-styles** in **Settings → Plugins**. It needs no key and no setup. Open the **Visual styles** pull-down on the project's **General** card, or at the foot of a folder's or a scene's **General** card; it reads **Select a visual style** while none is chosen. A folder or a scene without a style of its own shows the one it inherits, with **Default, from …** under it. **Use the default**, beside a style of its own, drops it, so it inherits again. A tile's **Show full size** icon opens its full view, where **Use this** chooses the style and **Copy** copies its prompt.
 
 The words, the titles and the small pictures come with the package. The full-size pictures are online, so showing one needs a connection; the plug-in itself fetches nothing and renders nothing.

@@ -30,7 +30,7 @@ A grand adventure that gives its world room to breathe, cut briskly all the same
 
 ## Glossy Romantic Comedy
 
-![A glamorous young woman laughs with her fiancé at a lavish evening garden wedding banquet while his poised mother and a row of gossiping aunties watch across the table.](./romantic-comedy.jpg)
+![A young woman in an emerald dress laughs with a man in a cream dinner jacket at a candlelit garden party on a villa terrace above a city at dusk, their friends raising glasses around the table.](./romantic-comedy.jpg)
 
 **Prompt**
 
@@ -38,11 +38,11 @@ A grand adventure that gives its world room to breathe, cut briskly all the same
 DIRECTING STYLE: GLOSSY ROMANTIC COMEDY
 Talk drives the film: nearly half its running time is someone speaking, and the jokes land on the cut.
 - The cut: the view changes about every 3 to 4 seconds. Most talk is shot and reverse shot, the view on whoever speaks, with the listener's face cut in where a line lands.
-- Lines: quick, about 210 words a minute; banter tumbles, and aunties and friends talk over one another. A line of more than 4 seconds usually cuts away once or twice while it is spoken: to the listener's reaction, a raised eyebrow, a friend's look. Plan about two views for every 10 seconds of speech.
+- Lines: quick, about 210 words a minute; banter tumbles, and friends and family talk over one another. A line of more than 4 seconds usually cuts away once or twice while it is spoken: to the listener's reaction, a raised eyebrow, a friend's look. Plan about two views for every 10 seconds of speech.
 - Between lines: tight. When the speaker changes, usually well under a second, and often a reply comes at once. Only about one turn in seven takes 3 seconds or more: the look after a put-down, an awkward silence, a stare across the table. In banter and family arguments, let replies cut in on one another, overlapping the line before by a quarter to half a second.
 - Openings and endings: a scene opens about 4 seconds before its first line — the city skyline, the mansion, the party — and ends on a punchline or a look held for under a second.
 - Spectacle: the parties, the food, the wedding, the fashion and the city at night get stretches of their own with music, in views of 2 to 4 seconds each: dishes, jewels, dresses, lights, the guests' reactions.
-- Business: people eat, cook, pour drinks, check their phones, adjust clothes and jewellery and glance at one another while they talk; gossip spreads through phones and looks. Invent such business freely where the script leaves the screen still, as long as it never changes what happens.
+- Business: people eat, cook, pour drinks, check their phones, adjust clothes and jewellery and glance at one another while they talk; a secret travels the room in whispers and looks. Invent such business freely where the script leaves the screen still, as long as it never changes what happens.
 - Framing: close views of faces for every reaction, two people together for couples and pairs of friends, wide views of lavish rooms and crowds; the camera glides through parties.
 ```
 
@@ -57,7 +57,7 @@ Quick banter that lands on the cut, lavish parties and feasts given their own ti
 ```text wrap
 DIRECTING STYLE: HIGH-OCTANE ACTION
 Relentless energy: the camera never rests and nothing holds still.
-- The cut: the view changes about every 3 seconds across the film, as such blockbusters average 3 to 3.4 seconds a shot: about every 2 to 3 seconds in talk, cut on the lines, and in bursts of a second or less when something hits, explodes or crashes in a chase or a fight.
+- The cut: the view changes about every 3 seconds across the film, as big action films average 3 to 3.4 seconds a shot: about every 2 to 3 seconds in talk, cut on the lines, and in bursts of a second or less when something hits, explodes or crashes in a chase or a fight.
 - Lines: fast and overlapping, about 220 words a minute; quips and shouted orders, people talking over one another and over the noise. A line of more than 3 seconds cuts away at least once: to a reaction, an explosion behind them, a vehicle passing.
 - Between lines: almost nothing; replies cut in, overlapping the line before by a quarter to half a second. Only a hero's moment gets a pause: a slow push in, a look up at the sky, about 2 seconds.
 - Openings and endings: a scene opens on movement — a sweeping aerial, a vehicle arriving, a crane shot over a crowd — about 3 seconds, and ends on an impact or a one-liner.
