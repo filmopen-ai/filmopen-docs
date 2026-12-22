@@ -28,7 +28,7 @@ Current FilmOpen builds open the documentation host directly, for example from *
 - **A released FilmOpen** opens **docs.filmopen.ai**.
 - **A development build of FilmOpen** with development mode available opens **docs.dev.filmopen.ai**, the live `dev` branch.
 
-A plugin declares a site-absolute documentation route such as `/docs/guides/fo-styles/` or `/docs/platforms/comfyui/`; the application chooses the documentation host for its build. A page merged into `dev` is available to development builds after deployment. Release builds see it after the next merge into `main`. A guide on an unmerged feature branch is not published merely because its plugin links to it. **An address that exists is never moved or removed:** builds of the app are in people's hands, and a link inside one cannot be changed.
+A plugin declares a site-absolute documentation route such as `/docs/guides/fo-visual-styles/` or `/docs/platforms/comfyui/`; the application chooses the documentation host for its build. A page merged into `dev` is available to development builds after deployment. Release builds see it after the next merge into `main`. A guide on an unmerged feature branch is not published merely because its plugin links to it. **An address that exists is never removed:** builds of the app are in people's hands, and a link inside one cannot be changed, so a page that moves leaves a redirect at its old address.
 
 ## Two kinds of page
 

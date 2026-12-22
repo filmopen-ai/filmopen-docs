@@ -175,11 +175,13 @@
     "slug": "prompt-builders",
     "title": "Prompt Builders",
     "packages": [
-      "fo-styles"
+      "fo-directing-styles",
+      "fo-visual-styles"
     ],
-    "description": "Offer ready-made prompt words to add to a render, such as a visual style.",
+    "description": "Offer ready-made words for a render's prompt or for the assistant's directions, such as a visual style or a directing style.",
     "subtypes": [
-      "Visual style catalogue to render prompt — implemented"
+      "Visual style catalogue to render prompt — implemented",
+      "Directing style catalogue to the assistant's timing and the prompt writers — implemented"
     ]
   },
   {

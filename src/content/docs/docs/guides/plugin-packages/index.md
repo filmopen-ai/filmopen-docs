@@ -36,7 +36,8 @@ For generation, open a writable character in **Edit**, find the relevant media g
 | [fo-director](../fo-director/) | Timing for every block of your scenes |
 | [fo-model-picker](../fo-model-picker/) | Fixed model and route defaults for render kinds and stages |
 | [fo-prompts](../fo-prompts/) | Default prompts for every kind of Prompt card |
-| [fo-styles](../fo-styles/) | 50 visual treatment styles to add to a render's prompt |
+| [fo-visual-styles](../fo-visual-styles/) | 50 visual treatment styles to add to a render's prompt |
+| [fo-directing-styles](../fo-directing-styles/) | Five directing styles: the pace the assistant times and stages your film in |
 
 The plug-ins that connect a platform are on [their platform's page](/docs/platforms/), one per platform.
 

@@ -24,7 +24,7 @@ A **type** describes what a plugin does. A **subtype** describes its input/outpu
 | [Directors](./directors/) | [fo-director](../fo-director/) |
 | [Model Pickers](./model-pickers/) | [fo-model-picker](../fo-model-picker/) |
 | [Prompt Writers](./prompt-writers/) | [fo-prompts](../fo-prompts/) |
-| [Prompt Builders](./prompt-builders/) | [fo-styles](../fo-styles/) |
+| [Prompt Builders](./prompt-builders/) | [fo-directing-styles](../fo-directing-styles/), [fo-visual-styles](../fo-visual-styles/) |
 | [Script Writers](./script-writers/) | [fo-parse-script](../fo-parse-script/), [fo-script-aid](../fo-script-aid/), [fo-script-aid-lite](../fo-script-aid-lite/) |
 
 Each type page lists implemented and planned subtypes separately. The [package index](../plugin-packages/) gives installation steps; individual guides explain the permanent milestone 6-9 controls, requirements and remaining limitations. Older app builds may not have these controls. Installing a package does not supply a missing application feature.
