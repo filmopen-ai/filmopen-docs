@@ -23,8 +23,10 @@ Each style has a title, a description, its words and a picture of the kind of fi
 
 [Install and allow](../plugin-packages/#install-and-allow) **fo-directing-styles** in **Settings → Plugins**. It needs no key and no setup. Open the **Directing styles** pull-down on the project's **General** card; it reads **Select a directing style** while none is chosen. The project file stores the style you choose.
 
+A folder's and a scene's **General** card end on the same pull-down. Until you choose one there, it shows the style it inherits — the nearest folder's above it, else the project's — with **Default, from …** under it. A style chosen on a folder, such as Act 1, is the default of every folder and scene inside it, and a scene can have its own: a flashback timed apart from the rest. **Use the default**, beside a style of its own, gives it back to what is above it.
+
 ## What it changes
 
-The chosen style's words go to the assistant and to the [prompt writers](../plugin-types/prompt-writers/). **v2 Add Voice Directions and Timing** times and stages every scene in that style, with whatever you type in its box after the style's words; where the two differ, yours win. A prompt writer is handed the same words beside what you ask of it. A render does not add them.
+The chosen style's words go to the assistant and to the [prompt writers](../plugin-types/prompt-writers/). **v2 Add Voice Directions and Timing** times and stages every scene in the style that applies to it, with whatever you type in its box after the style's words; where the two differ, yours win. A prompt writer is handed the same words beside what you ask of it. A render does not add them.
 
 The words come with the package; the plug-in itself fetches nothing and renders nothing.
