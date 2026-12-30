@@ -70,6 +70,7 @@ On FilmOpen credit, FilmOpen uses xAI's API at api.x.ai, and your FilmOpen balan
 
 - Writing and pictures are charged the cost xAI reports on each answer, which xAI gives in ten-billionths of a dollar; FilmOpen converts it to dollars, which is not a price of FilmOpen's. An answer with no cost is charged nothing, and FilmOpen is alerted. If you stop a streamed answer before it finishes, or it is cut off before xAI reports its cost, the charge is the whole hold. *Exact: xAI's own figure.*
 - A clip is held at xAI's published price for its seconds and resolution — a second of Grok Imagine Video 1.5 at $0.08, $0.14 and $0.25 at 480p, 720p and 1080p; of 1.5 Lite at $0.02, $0.03 and $0.14; of Grok Imagine Video at $0.05 and $0.07 at 480p and 720p — and charged the cost xAI reports when it is done. A clip that ends without a cost, as a failed one does, or that you stop before xAI reports its cost, is charged the whole hold. *Exact: xAI's own figure.*
+- Grok speech is charged at $0.015 per thousand characters of the text you send, counting Unicode code points, including speech tags and spaces. *Exact: xAI's published price.*
 - Transcribing a recording is charged the cost xAI reports where it reports one, and otherwise the seconds of audio xAI reports at $0.10 an hour. *Exact: xAI's published price.*
 - Dictation through Grok Voice Transcribe 2.0 is charged the seconds of audio xAI reports for each stretch of speech, at $0.20 an hour. *Exact: xAI's published price.*
 
