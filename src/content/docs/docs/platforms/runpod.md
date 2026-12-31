@@ -61,13 +61,13 @@ What we measured in November 2026, on one RunPod RTX 4090 (Secure Cloud, $0.89 a
 
 ## FilmOpen credit
 
-On FilmOpen credit, FilmOpen uses RunPod's API at api.runpod.io: FilmOpen starts the pod on its own RunPod account, in RunPod's Secure Cloud, and your FilmOpen balance pays for it. While the server runs, FilmOpen charges its running time from your balance, as below. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
+On FilmOpen credit, FilmOpen uses RunPod's API at api.runpod.io: FilmOpen starts the pod on its own RunPod account, in RunPod's Secure Cloud, or in its Community Cloud where that is asked for, and your FilmOpen balance pays for it. While the server runs, FilmOpen charges its running time from your balance, as below. FilmOpen's commission is added when you top up, not to a call; the top-up page shows it before you pay.
 
-FilmOpen's website accepts RunPod on credit, as this section describes, and the FilmOpen app uses it whenever you have no RunPod key of your own saved: a ComfyUI or WanGP server, with room for its models of 50, 100 or 250 GB. On credit there is no volume: the models are downloaded to the pod's own disk at every start, and go when the pod does.
+FilmOpen's website accepts RunPod on credit, as this section describes, and the FilmOpen app uses it whenever you have no RunPod key of your own saved: a ComfyUI or WanGP server, with room for its models of 50, 100 or 250 GB. The app asks for no volume on credit: the models are downloaded to the pod's own disk at every start, and go when the pod does.
 
 **How it is charged**
 
-- When you start a pod, FilmOpen reads the GPU's hourly price from RunPod's catalogue, adds $0.000139 a gigabyte of disk an hour, FilmOpen's storage rate, and starts the pod only if that is no more than the price you agreed to. FilmOpen holds an hour of it from your balance and charges every stretch of running time it observes as it goes; the time between two of its observations is charged as running if the pod was running at either. FilmOpen reads RunPod's bill for the pod at least two hours after the pod stops, and corrects the charge to that bill, rounded up once to the next cent. If the bill is empty at that check, the running-time charge stands, even if a bill appears later. *Exact: RunPod's own figure, once RunPod's bill is read; otherwise FilmOpen's running-time charge.*
+- When you start a pod, FilmOpen reads the hourly price of its GPUs in the cloud asked for, or of its CPUs, from RunPod's catalogue, adds $0.000139 a gigabyte of disk an hour, FilmOpen's storage rate, and starts the pod only if that is no more than the price you agreed to. FilmOpen holds an hour of it from your balance and charges every stretch of running time it observes as it goes; the time between two of its observations is charged as running if the pod was running at either. FilmOpen reads RunPod's bill for the pod at least two hours after the pod stops, and corrects the charge to that bill, rounded up once to the next cent. A volume of the pod's own, or a disk size only a template names, is not in the hourly rate and is charged with that correction. If the bill is empty at that check, the running-time charge stands, even if a bill appears later. *Exact: RunPod's own figure, once RunPod's bill is read; otherwise FilmOpen's running-time charge.*
 
 **RunPod's pages**
 
@@ -77,7 +77,7 @@ FilmOpen's website accepts RunPod on credit, as this section describes, and the 
 
 **Limits on FilmOpen's key**
 
-- **API requests a minute, an hour and a day:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits. RunPod's refusal of a request FilmOpen passes on for you reaches you as RunPod sent it. When FilmOpen asks RunPod for something itself — the GPU's price when you start a pod, each pod's details when you list them, or its own checks and bill reads — a refusal ends that step with FilmOpen's own answer, such as *price unavailable*, not RunPod's. When RunPod refuses any of these requests on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most.
+- **API requests a minute, an hour and a day:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits. RunPod's refusal of a request FilmOpen passes on for you reaches you as RunPod sent it. When FilmOpen asks RunPod for something itself — the GPU's or CPU's price when you start a pod, each pod's details when you list them, or its own checks and bill reads — a refusal ends that step with FilmOpen's own answer, such as *price unavailable*, not RunPod's. When RunPod refuses any of these requests on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most.
 
 FilmOpen asks RunPod to stop the pod when your next hour can't be held, or after 81 minutes idle. A pod that has stopped stays stopped.
 

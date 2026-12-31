@@ -39,13 +39,14 @@ Every page dates its prices. Platforms change them often, so each page links to 
 | [fal](/docs/platforms/fal/) | Images, video and voices, from many makers | `fo-fal` | Yes, but not its MiniMax or Qwen voices |
 | [OpenAI](/docs/platforms/openai/) | Images, writing, analysis and dictation | `fo-openai` | Yes |
 | [xAI (Grok)](/docs/platforms/xai/) | Writing with Grok, and dictation | `fo-xai` | Yes for writing; dictation takes your own key |
-| [Anthropic (Claude)](/docs/platforms/anthropic/) | Writing, on your key or your Claude Code | `fo-anthropic` | Not yet |
-| [Google AI Studio](/docs/platforms/google/) | Gemini text and Nano Banana pictures | `fo-google` | Not yet |
+| [Anthropic (Claude)](/docs/platforms/anthropic/) | Writing, on your key or your Claude Code | `fo-anthropic` | Yes |
+| [Google AI Studio](/docs/platforms/google/) | Gemini text and Nano Banana pictures | `fo-google` | Yes |
 | [ElevenLabs](/docs/platforms/elevenlabs/) | Voice design and speech | `fo-elevenlabs` | Yes |
 | [Fish Audio](/docs/platforms/fishaudio/) | Voice design, speech and dialogue | `fo-fish` | Yes |
 | [Atlas Cloud](/docs/platforms/atlascloud/) | Images and video, from many makers | `fo-atlascloud` | Yes |
 | [Salad](/docs/platforms/salad/) | A rented GPU server for ComfyUI | `fo-salad` | Yes, as server compute |
-| [RunPod](/docs/platforms/runpod/) | A rented GPU pod for ComfyUI, the models kept on your volume | `fo-runpod` | Not yet |
+| [RunPod](/docs/platforms/runpod/) | A rented GPU pod for ComfyUI | `fo-runpod` | Yes, as server compute |
+| [Vast.ai](/docs/platforms/vast/) | A rented GPU server for ComfyUI | `fo-vast` | Not yet |
 | [ComfyUI](/docs/platforms/comfyui/) | Images and video on your own machine or a server | `fo-cui` | Runs on your machine |
 | [WanGP](/docs/platforms/wan2gp/) | Frames, clips and writing on your own machine or a server | `fo-wan2gp` | Runs on your machine |
 | [vLLM](/docs/platforms/vllm/) | Writing and assistant tools through a server you run or reach through a tunnel | `fo-vllm` | No; server compute is paid separately |

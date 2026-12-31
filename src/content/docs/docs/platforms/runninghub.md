@@ -63,7 +63,8 @@ On FilmOpen credit, FilmOpen uses RunningHub's API at www.runninghub.ai, on Film
 
 **How each kind of call is charged**
 
-- Each task is charged the cost RunningHub reports when it is done. While it runs, FilmOpen holds ten minutes of RunningHub's machine from your balance: $0.0156 a minute on the standard machine, $0.0198 on the larger one and $0.0396 on the 84 GB card, FilmOpen's measure of RunningHub's own charges, not a price. When the task ends, FilmOpen lets go of the rest. A task that finishes without a cost, fails without one, or that you stop before it finishes, is charged nothing. A cost RunningHub reports apart for third-party nodes is not charged. FilmOpen charges the reserved amount for a task still open in its records, neither finished nor stopped by FilmOpen's deadline, including one you send as you close the app. *Exact: RunningHub's own figure.*
+- Each task is charged the cost RunningHub reports when it is done. While it runs, FilmOpen holds ten minutes of RunningHub's machine from your balance: $0.0156 a minute on the standard machine, $0.0198 on the larger one and $0.0396 on the 84 GB card, FilmOpen's measure of RunningHub's own charges, not a price. When the task ends, FilmOpen lets go of the rest. A task that finishes without a cost, fails without one, or that you stop before it finishes, is charged nothing. A cost RunningHub reports apart for third-party nodes is not charged. *Exact: RunningHub's own figure.*
+- FilmOpen charges the reserved amount for a task still open in its records, neither finished nor stopped by FilmOpen's deadline, including one you send as you close the app.
 
 **RunningHub's pages**
 
