@@ -52,7 +52,7 @@ On FilmOpen credit, FilmOpen uses Fish Audio's API at api.fish.audio, on FilmOpe
 
 **How each kind of call is charged**
 
-- A spoken line is charged the bytes of its text, in UTF-8, at Fish Audio's price for the model: $15.00 a million bytes on S3 Pro, $15.00 on S2.1 Pro, $15.00 on S2 Pro, $15.00 on S1, $50.00 on Drama 3, and nothing on the free tiers of S3 Pro and S2.1 Pro. An accented letter takes two bytes or more. Drama 3 is charged its list price: Fish Audio's launch price of a fifth of it, until 15 December 2026 at 08:00 UTC, is not applied. A model FilmOpen has no price for yet is charged nothing, and FilmOpen is alerted to add its price. *Exact: Fish Audio's published price.*
+- A spoken line is charged the bytes of its text, in UTF-8, at Fish Audio's price for the model: $15.00 a million bytes on S3 Pro, $15.00 on S2.1 Pro, $15.00 on S2 Pro, $15.00 on S1, $50.00 on Drama 3, and nothing on the free tiers of S3 Pro and S2.1 Pro. A call that names no model is spoken and charged as S3 Pro. An accented letter takes two bytes or more. Drama 3 is charged its list price: Fish Audio's launch price of a fifth of it, until 15 December 2026 at 08:00 UTC, is not applied. A model FilmOpen has no price for yet is charged nothing, and FilmOpen is alerted to add its price. *Exact: Fish Audio's published price.*
 - Designing a voice is charged $0.01 a design request, however many candidates it returns. Saving a voice is free. *Exact: Fish Audio's published price.*
 
 **Fish Audio's pages**
