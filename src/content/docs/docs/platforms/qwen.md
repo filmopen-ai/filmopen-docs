@@ -1,11 +1,11 @@
 ---
 title: Qwen Cloud
-description: "Qwen Cloud's pictures, video, speech, voices designed from a description and voices cloned from a character's sample in FilmOpen: what they cost, on your own key or FilmOpen credit, and how to make your own key."
+description: "Qwen Cloud's text, pictures, video, speech, voices designed from a description and voices cloned from a character's sample in FilmOpen: what they cost, on your own key or FilmOpen credit, and how to make your own key."
 slug: docs/platforms/qwen
 sidebar:
   label: Qwen Cloud
   order: 12
-lastUpdated: 2026-12-16
+lastUpdated: 2027-01-01
 ---
 
 - [What it is and what FilmOpen uses it for](#what-it-is-and-what-filmopen-uses-it-for)
@@ -19,10 +19,11 @@ Implemented in plugin [`fo-qwen`](#the-plugin).
 
 ## What it is and what FilmOpen uses it for
 
-Qwen Cloud is Alibaba's own service for its Qwen and Wan models. FilmOpen uses it, on your own key or on FilmOpen credit, to make pictures, video clips and spoken lines.
+Qwen Cloud is Alibaba's own service for its Qwen and Wan models. FilmOpen uses it, on your own key or on FilmOpen credit, to write text and make pictures, video clips and spoken lines.
 
 | Model | What it does in FilmOpen |
 |---|---|
+| Qwen4 Max, Qwen3.8 Flash | Write and read text for the assistant and the writers |
 | Z-Image Turbo | Makes a picture from a prompt |
 | Qwen-Image 3.0 | Makes a picture from a prompt |
 | Qwen-Image 2.1 Turbo | Changes one to ten pictures as the prompt says |
@@ -36,10 +37,12 @@ Qwen Cloud is Alibaba's own service for its Qwen and Wan models. FilmOpen uses i
 
 ## Pricing
 
-Qwen Cloud bills what you use to your account. These are the Singapore prices on Qwen's [model prices](https://docs.qwencloud.com/developer-guides/getting-started/model-prices) page, read on 17 November 2026:
+Qwen Cloud bills what you use to your account. These are the Singapore prices on Qwen's [model prices](https://docs.qwencloud.com/developer-guides/getting-started/model-prices) page, read on 17 November 2026 unless a row says otherwise:
 
 | Model | Price |
 |---|---|
+| Qwen4 Max | $1.50 a million tokens in and $4.50 a million out, read on 1 January 2027 |
+| Qwen3.8 Flash | $0.15 a million tokens in and $0.47 a million out, read on 1 January 2027 |
 | Z-Image Turbo | $0.015 a picture |
 | Qwen-Image 3.0 | $0.03 a picture |
 | Qwen-Image 2.1 Turbo | $0.016 a picture made; the pictures you send aren't charged |
@@ -58,6 +61,8 @@ On FilmOpen credit, FilmOpen uses Qwen Cloud's API in Singapore, at ap-southeast
 
 **How each kind of call is charged**
 
+- A text call is charged the tokens Qwen Cloud reports, thinking counted as output and cache reads and writes priced separately, at the price FilmOpen reads from OpenRouter's public list. On 1 January 2027, a million input and output tokens cost $1.425 and $4.275 on Qwen4 Max, and $0.15 and $0.47 on Qwen3.8 Flash. The list can differ from Qwen Cloud's published price, as it does for Qwen4 Max. *FilmOpen's estimate, resting on OpenRouter's public list.*
+- While a text call runs, FilmOpen holds the price of its input and about 50 cents for the answer from your balance, and lets go of the rest when it ends. An answer that finishes, or is cut off, without Qwen Cloud's count of its tokens is charged the amount held; a call Qwen Cloud refuses is charged nothing. Three text calls run at once unless you change **Completions at once, FilmOpen credit** in **Settings → Plugins → Qwen Cloud**, so three hold about $1.50 together, and the price of their input.
 - A picture is charged by the picture at Qwen Cloud's Singapore price: $0.015 on Z-Image Turbo, $0.016 on Qwen-Image 2.1 Turbo and $0.03 on Qwen-Image 3.0. A model FilmOpen has no price for is charged nothing, and FilmOpen is alerted to add its price. A finished picture task is charged the reported image count at the price of the model named when submitted. A task still missing usage at close pays the reserved amount. *Exact: Qwen Cloud's published price.*
 - A clip is charged the seconds Qwen Cloud reports at its Singapore price for the resolution, with the limited-time 30% off Wan that Qwen Cloud offers: a second of Wan 3.0 costs $0.035 at 480p, $0.07 at 720p and $0.14 at 1080p; of HappyHorse 1.1, text, picture or references to video, $0.07, $0.14 and $0.18. While a clip renders, FilmOpen holds its price from your balance; a clip you stop once Qwen Cloud has started it is charged that hold, and so is one FilmOpen cannot check when you end it, or whose cancel Qwen Cloud refuses. *Exact: Qwen Cloud's published price.*
 - FilmOpen charges the reserved amount for a clip still open in its records, neither finished nor stopped by FilmOpen's deadline, including one you send as you close the app.
@@ -75,9 +80,9 @@ On FilmOpen credit, FilmOpen uses Qwen Cloud's API in Singapore, at ap-southeast
 
 - **Requests a minute and at once:** not yet verified. FilmOpen will measure this on its own key and update this page. FilmOpen does not queue or retry a request refused for its limits: Qwen Cloud's refusal reaches you as Qwen Cloud sent it. When Qwen Cloud refuses one of your calls on FilmOpen's key for too many requests, FilmOpen is alerted, once a day at most. For a live dictation session, the alert is raised when Qwen Cloud refuses its start. It is not raised for a limit Qwen Cloud reports inside an open session, or for FilmOpen's own check or cancel of a task when you end it.
 
-You can use FilmOpen credit instead of your own Qwen key: FilmOpen can make pictures, video clips and spoken lines through Qwen Cloud on your balance, and keep a character's voice cloned from a sample, which is free: FilmOpen keeps that voice on its own Qwen account for you.
+You can use FilmOpen credit instead of your own Qwen key: FilmOpen can write text and make pictures, video clips and spoken lines through Qwen Cloud on your balance, and keep a character's voice cloned from a sample, which is free: FilmOpen keeps that voice on its own Qwen account for you.
 
-Qwen Cloud reports no price on its answers or in its usage export, so FilmOpen's prices above are Qwen Cloud's published ones, corrected when Qwen Cloud's page changes.
+Qwen Cloud reports no price on its answers or in its usage export, so FilmOpen's prices above, except for text, are Qwen Cloud's published ones, corrected when Qwen Cloud's page changes.
 
 With no Qwen key of your own saved, the plugin's page says **Ready on FilmOpen credit.** once you are signed in and have a balance; **Sign in to filmopen.ai to use FilmOpen credit.** or **FilmOpen credit: top up on filmopen.ai.** say what is missing. A key of your own wins: once you save one, FilmOpen uses it and Qwen bills you directly.
 
@@ -111,7 +116,7 @@ After pasting a key anywhere, clear your clipboard history if your system keeps 
 
 ## The plugin
 
-**fo-qwen** renders Qwen Cloud's pictures, video and speech from FilmOpen's catalogue. Turn the plugin on in **Settings → Plugins**; [Installing plugins](/docs/guides/plugin-packages/) explains installing and allowing one.
+**fo-qwen** runs Qwen Cloud's text, pictures, video and speech from FilmOpen's catalogue. Turn the plugin on in **Settings → Plugins**; [Installing plugins](/docs/guides/plugin-packages/) explains installing and allowing one.
 
 **Rendering.** Open something you can edit, choose **Render**, pick the **Model** and **Runs on**, check the price and press **Render** once. Pictures and speech come back in the same call. A clip is sent once and asked about every ten seconds until it ends; a clip stopped while it still waits in Qwen's queue is cancelled, and one already being made may still finish and be charged.
 
