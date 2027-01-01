@@ -70,7 +70,7 @@ On FilmOpen credit, FilmOpen uses OpenAI's API at api.openai.com, standard tier,
 - Embeddings are charged the input tokens OpenAI reports: $0.02 a million on text-embedding-3-small, $0.13 on text-embedding-3-large and $0.10 on text-embedding-ada-002. *Exact: OpenAI's published price.*
 - Each web search OpenAI reports on the Responses API is charged $0.01 a search, beside the tokens; opening or searching within a page found adds nothing. *Exact: OpenAI's published price.*
 - Dictation through OpenAI is charged the seconds of audio OpenAI reports transcribing, at $0.017 a minute. *Exact: OpenAI's published price.*
-- A spoken conversation with GPT-Realtime 2.1 is charged the tokens OpenAI reports for each turn: a million tokens cost $4.00 of text input, $32.00 of audio input, $0.40 of cached input, $24.00 of text output and $64.00 of audio output, with the transcript of your speech at the dictation price. *Exact: OpenAI's published price.*
+- A spoken conversation with GPT-Realtime 2.1 is charged the tokens OpenAI reports for each turn: a million tokens cost $4.00 of text input, $32.00 of audio input, $0.40 of cached input, $24.00 of text output and $64.00 of audio output, with the transcript of your speech at the dictation price. If the connection that reports usage fails or a FilmOpen website update restarts it, FilmOpen charges for the usage already reported or the whole amount held for it if no usage was reported, and a silent conversation is otherwise free. *Exact: OpenAI's published price.*
 
 **OpenAI's pages**
 
