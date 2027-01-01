@@ -90,6 +90,8 @@ With no xAI key of your own saved, the plugin's page says **Ready on FilmOpen cr
 
 FilmOpen can hold a second xAI key. When it has one and xAI refuses FilmOpen's first key as not valid, FilmOpen sends the same call, the read of a video's cost when you end it, or the start of a live dictation session once more with the second key; nothing sent inside an open session is sent again. Any other refusal is not sent again: a call's reaches you as xAI sent it, and a refusal of FilmOpen's own read ends that read as this section describes.
 
+For a text model FilmOpen keeps no price of its own for, the amount reserved is an estimate from OpenRouter's public price list: your text, and the longest answer you allow or, if you set none, the longest the list gives, with at most 50 cents for the answer. If the list has no usable price, FilmOpen reserves at most 50 cents. You are charged the cost the provider reports, as described above.
+
 ## Create your own key
 
 These steps open an xAI account of your own and put its key into FilmOpen. The screenshots of xAI were taken in its console on 18 September 2026, where the console calls itself the *SpaceXAI Console*. Some steps weren't photographed: the e-mail code at sign-up, finishing a card payment, and deleting a key. Those follow xAI's documentation or what its console showed.

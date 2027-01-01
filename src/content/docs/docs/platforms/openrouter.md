@@ -81,6 +81,8 @@ With no OpenRouter key of your own saved, the plugin's page says **Ready on Film
 
 FilmOpen can hold a second OpenRouter key. When it has one and OpenRouter refuses FilmOpen's first key as not valid, FilmOpen sends the same request once more with the second key: a call, the later read of OpenRouter's record of a call's cost, or the read of a video's cost when you end it. Any other refusal is not sent again: a call's reaches you as OpenRouter sent it, and a refusal of FilmOpen's own read ends that read as this section describes. A call is held and charged once, whichever key served it.
 
+For a text model FilmOpen keeps no price of its own for, the amount reserved is an estimate from OpenRouter's public price list: your text, and the longest answer you allow or, if you set none, the longest the list gives, with at most 50 cents for the answer. If the list has no usable price, FilmOpen reserves at most 50 cents. You are charged the cost the provider reports, as described above.
+
 ## Create your own key
 
 These steps open an OpenRouter account of your own and put its key into FilmOpen. The screenshots of OpenRouter were taken on its site on 15 September 2026, while an account was opened with Google. Adding credits and making further keys follow OpenRouter's documentation, without screenshots.
